@@ -84,6 +84,22 @@ function M.updateOwn(current,id,localDays)
     return out
 end
 
+-- Preserve previously published own days if the activity DB was partially
+-- restored. Only explicit, matching removal evidence can remove a known day.
+-- A recorded day also cannot be downgraded by an older estimated snapshot.
+function M.protectDays(prior,localDays,removed)
+    local days=M.normalizeDays(localDays or {})
+    local proof=M.normalizeDays(removed or {})
+    local recovered=0
+    for day,source in pairs(M.normalizeDays(prior or {})) do
+        if not days[day] and proof[day]~=source then
+            days[day]=source; recovered=recovered+1
+        elseif days[day]=='estimated_legacy' and source=='recorded' then
+            days[day]=source; recovered=recovered+1
+        end
+    end
+    return days,recovered
+end
 function M.remoteDays(snapshot,own_id)
     local data=M.normalize(snapshot)
     local days={}

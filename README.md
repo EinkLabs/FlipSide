@@ -4,7 +4,7 @@
 
 FlipSide is a free, cross-platform vocabulary learning plugin for KOReader, extensively tested on Kindle and Android. Turn words and sentences from your books into flashcards, review them with spaced repetition, and enrich them with optional AI-generated or manually saved dictionary meanings.
 
-**FlipSide 2.0.0 is being prepared for release.** The screenshots and features below describe the upcoming version, not the currently published 1.0.1 release.
+**FlipSide 2.0.0** — [Download the latest release](https://github.com/EinkLabs/FlipSide/releases/tag/v2.0.0).
 
 ## AI-powered vocabulary learning
 
@@ -70,7 +70,7 @@ Use matching destinations on both devices, update both devices to the same versi
 ## Installation & Update
 
 1. Close KOReader. Back up its settings and databases, including `koreader/settings/flipside/` if present, and keep your previous plugin folder.
-2. Download and extract the installation ZIP from [Releases](https://github.com/EinkLabs/FlipSide/releases) when version 2.0.0 is available. Place `flipside.koplugin/` in `koreader/plugins/`. For an update, replace only the plugin folder, not settings or databases; avoid nesting the plugin folder.
+2. Download and extract the installation ZIP from [Releases](https://github.com/EinkLabs/FlipSide/releases/tag/v2.0.0). Place `flipside.koplugin/` in `koreader/plugins/`. For an update, replace only the plugin folder, not settings or databases; avoid nesting the plugin folder.
 3. Restart KOReader, open FlipSide in the search/magnifier menu, and verify your cards, saved meanings and settings before syncing.
 
 ## Compatibility
@@ -81,6 +81,6 @@ Designed for KOReader, including Kindle e-ink and Android. The development host 
 
 AI requests send the word and any context/reference data required by the chosen generation mode to the selected provider. Cloud sync sends the corresponding study data to the configured destination. API keys are stored locally and are not encrypted or synced. Subscription sessions prefer private device storage, with an explicitly consented settings fallback where available. Do not share credentials, personal databases or unsanitized logs.
 
-FlipSide incorporates code derived from KOReader Vocabulary Builder and provider-related components adapted from KOAssistant. AGPL-3.0 and applicable GPL-3.0 notices are retained; see [COPYING](COPYING), [NOTICE.txt](NOTICE.txt) and the third-party notices bundled in the upcoming plugin. The plugin is free; external AI or cloud services may charge separately.
+FlipSide incorporates code derived from KOReader Vocabulary Builder and provider-related components adapted from KOAssistant. AGPL-3.0 and applicable GPL-3.0 notices are retained; see [COPYING](COPYING), [NOTICE.txt](NOTICE.txt) and the third-party notices bundled in the plugin. The plugin is free; external AI or cloud services may charge separately.
 
-[Upcoming 2.0.0 release notes](RELEASE_NOTES.md)
+[2.0.0 release notes](RELEASE_NOTES.md)

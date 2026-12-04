@@ -2,10 +2,19 @@
 -- The module load is guarded: if a private component errors, KOReader still
 -- loads a minimal FlipSide entry with an actionable error message.
 local logger = require("logger")
+-- Bootstrap while KOReader exposes the plugin directory. The scoped searcher
+-- remains available for lazy imports after KOReader restores package.path.
+local Loader = require("lib.core.flipside_loader")
+Loader.install()
 local Diag = require("flipside_diagnostics")
 
 local function loadFlipSide()
     Diag.event("startup", "load_modules")
+    -- Gallery exclusion is best effort and must never prevent startup.
+    local media_ok, media_err = pcall(function()
+        require("lib.ui.flipside_icon_store").ensureGalleryExclusion()
+    end)
+    if not media_ok then logger.warn("FlipSide: gallery exclusion unavailable:", media_err) end
     require("flipside_migrate").ensure()
     local Engine = require("flipside_engine")
     local hooks = require("flipside_compat")
@@ -38,17 +47,17 @@ local ok, result = xpcall(loadFlipSide, function(err)
     return err
 end)
 if ok then
-    logger.info("FlipSide v0.1.6: internal modules loaded")
+    logger.info("FlipSide v2.0.0: internal modules loaded")
     return result
 end
 
 -- Never show the legacy list when an integrated component fails.
 -- Present the actual error in the UI instead of silently disappearing.
 local failure = tostring(result)
-logger.err("FlipSide v0.1.6 load failed: " .. failure)
+logger.err("FlipSide v2.0.0 load failed: " .. failure)
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local UIManager = require("ui/uimanager")
-local InfoMessage = require("ui/widget/infomessage")
+local InfoMessage = require('flipside_ai_batch_typography').class(require("ui/widget/infomessage"))
 local Fallback = WidgetContainer:extend{ name = "flipside" }
 function Fallback:init()
     self.ui.menu:registerToMainMenu(self)

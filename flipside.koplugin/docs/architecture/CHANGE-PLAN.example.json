@@ -1,0 +1,26 @@
+{
+  "actions": [
+    {
+      "action": "edit",
+      "path": "main.lua",
+      "reason": "Example: initialize the loader before the first internal require."
+    },
+    {
+      "action": "add",
+      "path": "lib/core/flipside_loader.lua",
+      "reason": "Example: central module resolution."
+    },
+    {
+      "action": "edit",
+      "path": "docs/architecture/STRUCTURE.json",
+      "reason": "Example: declare approved inventory and module mappings."
+    },
+    {
+      "action": "edit",
+      "path": "docs/architecture/CHANGELOG.md",
+      "reason": "Record stage changes."
+    }
+  ],
+  "description": "Example only; replace actions with independently approved exact paths before running.",
+  "stage": 3
+}

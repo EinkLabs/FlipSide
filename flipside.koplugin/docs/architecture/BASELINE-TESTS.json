@@ -1,0 +1,711 @@
+{
+  "runtime": "This is LuaTeX, Version 1.18.0 (TeX Live 2025/dev/Debian)",
+  "syntax_returncode": 0,
+  "syntax_files": 200,
+  "counts": {
+    "pass": 99,
+    "fail": 1
+  },
+  "tests": [
+    {
+      "test": "ai/tests/advanced_contract.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 8.325,
+      "output": "PASS 2048 valid mode/settings combinations and 18432 incompatible combinations rejected\nPASS malformed, duplicate, numbered and wrong-count examples rejected; abbreviations and decimals preserved\nPASS Add meaning remains definition-only regardless of full settings\nPASS lexical absence marker and list limits\n"
+    },
+    {
+      "test": "ai/tests/ai_sections.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.006,
+      "output": "PASS saved inflected target rendered once, fields separated\nPASS legacy and unrelated text remain untouched\nPASS all requested fields preserved; literal and unknown pipes retained\nPASS no grammatical label when disabled\nPASS preview shows primary meaning, retains advanced fields and draft notice\n"
+    },
+    {
+      "test": "ai/tests/ai_selector_outside.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.19,
+      "output": "PASS individual and dictionary selectors: explicit Back row, outside closes the session, paging and stale native taps safe\n"
+    },
+    {
+      "test": "ai/tests/auto_auth_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.757,
+      "output": "PASS explicit authentication recovery, persisted failure, partial slot, updated credential, repeated rejection, no automatic retry, model/quota safety\n"
+    },
+    {
+      "test": "ai/tests/auto_compaction.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.288,
+      "output": "Compaction bytes: 404639 -> 35128\nPASS compacted queue: bounded slices, enqueue/abort, rename failure, stable identity, history, cursor guard, idle manual polling\n"
+    },
+    {
+      "test": "ai/tests/auto_conflicts.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.77,
+      "output": "PASS stage 7.17: raw identity, resumed job, concurrent manual edits, deletion, unique receipts\n"
+    },
+    {
+      "test": "ai/tests/auto_current_provider.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.678,
+      "output": "PASS auto current provider: persisted API job, subscription switch, API switch between slots, actual provenance, unchanged global preferences, preserved meanings and FIFO\n"
+    },
+    {
+      "test": "ai/tests/auto_deletion.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.743,
+      "output": "PASS auto deletion: partial/queued, late response, atomic failure, unrelated work, restart, new event, interrupted receipt, manual save\n"
+    },
+    {
+      "test": "ai/tests/auto_detection.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.338,
+      "output": "PASS disabled path, committed new card, exact case, existing word, native/review/file-manager/import/AI exclusions, failed write/read, manual post-copy, persistent inbox\n"
+    },
+    {
+      "test": "ai/tests/auto_manual_coordination.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.108,
+      "output": "PASS manual/auto handoff: deferred start, sleep, retained terminal queue, slot boundary, overlap, cancelled wait\n"
+    },
+    {
+      "test": "ai/tests/auto_monitor.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.146,
+      "output": "PASS monitor status, durable receipts, legacy unknown, UI refresh and navigation, corrupt history\n"
+    },
+    {
+      "test": "ai/tests/auto_preferences_ui.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.178,
+      "output": "PASS independent auto preferences, explicit consent, persist, stale callbacks, enable/disable\n"
+    },
+    {
+      "test": "ai/tests/auto_queue.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.258,
+      "output": "PASS auto inbox: disabled, persisted FIFO, exact identity, duplicate, copy isolation, secret exclusion, tail repair, corrupt journal, I/O failure, capacity and byte bounds\n"
+    },
+    {
+      "test": "ai/tests/auto_segment_rollover.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.806,
+      "output": "PASS auto segment rollover: 1024 acknowledged records, pointer failure, restart, archived identity/results, generation and deletion beyond 1024, second rollover, stale cursor guard\n"
+    },
+    {
+      "test": "ai/tests/auto_sleep_network.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 2.104,
+      "output": "PASS auto sleep/network: delayed cover, stale callback, backoff, reconnect, budget, OFF, restart and saved slots\n"
+    },
+    {
+      "test": "ai/tests/auto_stage3_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.907,
+      "output": "PASS stage 3: partial 1/2/3, native, language, skip reason, legacy retry, idempotence, restart, failed retry, deletion guard\n"
+    },
+    {
+      "test": "ai/tests/auto_stage4_backoff.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.594,
+      "output": "PASS stage4: provider cooldown, bounded retries, partial saves, wake/reconnect, persisted journal, manual terminal queue, hard quota, safe metadata\n"
+    },
+    {
+      "test": "ai/tests/auto_stage5_integration.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.602,
+      "output": "PASS stage5 integrated: partial baseline, authentication, current route, cooldown, suspension, FIFO, no duplicate meanings\n"
+    },
+    {
+      "test": "ai/tests/auto_toggle_worker.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.676,
+      "output": "PASS toggle active request, late response, preserved slots, OFF/ON and FIFO\n"
+    },
+    {
+      "test": "ai/tests/auto_worker.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.165,
+      "output": "PASS auto worker: default off, manual exclusion, FIFO, no popup transport, sleep, top-up existing, skipped deleted/unknown native, restart receipt, terminal failure and provider pause\n"
+    },
+    {
+      "test": "ai/tests/auto_worker_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.941,
+      "output": "PASS automatic recovery: duplicate, bounded retry, authorized model fallback, adaptive CEFR, prior meanings, per-job final sweep, FIFO exhaustion and authentication halt\n"
+    },
+    {
+      "test": "ai/tests/batch_adaptive_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 2.672,
+      "output": "PASS adaptive recovery: real store 29/30 to 30/30, persistent fourth attempt, model route, metadata, optional fields, next-card isolation, bounded retries, consent, CEFR-only relaxation\n"
+    },
+    {
+      "test": "ai/tests/batch_append.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.104,
+      "output": "PASS append batch: persistent baseline, native and AI meanings, add-only first slot, duplicate, receipt replay, changed/deleted/manual conflict, original order preserved\n"
+    },
+    {
+      "test": "ai/tests/batch_auto_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 4.099,
+      "output": "PASS final sweep: early failure, other cards first, 29/30 -> 30/30, replay, offline pause, hard errors, stop\nPASS auto recovery: real store 29/30 to 30/30, wrong target, duplicate, stale callback, local JSON recovery, persistent budget, pause/reopen, exhaustion, continuation, authentication, stop, bounded prompt\n"
+    },
+    {
+      "test": "ai/tests/batch_discovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.379,
+      "output": "PASS batch discovery: real meaning snapshots, exact context and language, selected form/tombstones, complete filters, quantity 1–5, no writes, fail closed, 5,000 bounded visits\n"
+    },
+    {
+      "test": "ai/tests/batch_discovery_cache.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.025,
+      "output": "PASS bounded cache: scope, file revisions, mutation invalidation, journal and memory limits\n"
+    },
+    {
+      "test": "ai/tests/batch_gray_layout.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.181,
+      "output": "PASS gray batch layout: six simulated screen geometries, setup, running, paused, completed, stopped, callbacks\nPASS meaning-level rounded progress (0/33/66/100%), partial failure, selected tile, gear and start button backgrounds\nPASS all five inset selections on six geometries and configured popup font family\nPASS compact language picker: no book icons, configured font, six portrait rows, pagination, selection, all languages, six geometries; label clearance\nPASS system typography in all Batch menu types, generic book removal, live font changes, and scoped native dialogs\nPASS Batch actual widget tree centered in review bounds with unchanged native fallback\nPASS requested Back menus, excluded roots, callbacks and six geometries\n"
+    },
+    {
+      "test": "ai/tests/batch_manual_retry.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 2.43,
+      "output": "PASS manual retry: actual store 29/30 to 30/30, isolated card, collective atomic replay, history, no regenerated saved slots\n"
+    },
+    {
+      "test": "ai/tests/batch_model_fallback.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 2.907,
+      "output": "PASS fallback: real queue and meaning store, 29/30 -> 30/30, model route persistence, stale callback, consent, original profile, immediate unavailable, no ping-pong, auth/quota/network, reverse fast route, account catalogue rules\n"
+    },
+    {
+      "test": "ai/tests/batch_popup.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.717,
+      "output": "PASS batch popup: discovery, persistent start, pause, hidden generation, reopen, stop, discard\n"
+    },
+    {
+      "test": "ai/tests/batch_queue.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 3.595,
+      "output": "PASS batch queue: one active token, frozen settings, durable partial slots, individual retry, pause/stop, tail recovery, corruption protection, 5,000 cards / 25,000 simulated saves\n"
+    },
+    {
+      "test": "ai/tests/batch_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.333,
+      "output": "PASS recovery: 20 classifications, 29/30 missing-slot retry, history replay, legacy journal, interruption, privacy\n"
+    },
+    {
+      "test": "ai/tests/batch_recovery_policy.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.754,
+      "output": "PASS recovery policy: persistent preferences, master switch, final sweep switch, caps 1–4, journal freeze/replay, manual retry override, legacy defaults\n"
+    },
+    {
+      "test": "ai/tests/batch_retry_preferences.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 1.594,
+      "output": "PASS retry preferences: 29/30 to 30/30 with language/CEFR/type change, prior text unchanged, replay, receipt, forbidden provider rejection\n"
+    },
+    {
+      "test": "ai/tests/batch_runner.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.333,
+      "output": "PASS batch runner: frozen prefs, sequential slots, prior meanings, pause, failure, retry, cancellation and no phantom saves\n"
+    },
+    {
+      "test": "ai/tests/batch_sleep_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.479,
+      "output": "PASS batch sleep: requeue, delayed wake, cover, duplicate events, manual pause, refresh, restart\n"
+    },
+    {
+      "test": "ai/tests/batch_storage.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.176,
+      "output": "PASS batch storage: atomic receipt, both interruption windows, manual AI/native conflict, deletion, identity, duplicate, rename failure, retry, new job\n"
+    },
+    {
+      "test": "ai/tests/batch_subscription_fallback.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.011,
+      "output": "PASS subscription generation route: verified alternatives, no unknown model, normal generation unchanged, auth error propagation, effective metadata\n"
+    },
+    {
+      "test": "ai/tests/batch_worker.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.431,
+      "output": "PASS batch worker: bounded drains, nonblocking reap, timeout, cancellation, invalid payload, cap, failed pipe, shared transport gate\n"
+    },
+    {
+      "test": "ai/tests/card_dictionary_footer.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.008,
+      "output": "PASS explicit armed card becomes three buttons in one row\nPASS reading still contains all native and plugin controls\nPASS wiki and unrelated popups returned unchanged\nPASS custom order and duplicates are normalized without mutating source\nPASS missing controls fail safely without blank footer\nTOTAL 5 PASS\n"
+    },
+    {
+      "test": "ai/tests/card_meaning_deletion.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.23,
+      "output": "PASS seed multiple AI meanings and languages; old contexts and custom language; dictionary and independent alias\nPASS failed card removal never deletes saved meanings\nPASS confirmed card removal clears every AI context, language and order, and dictionary records\nPASS re-added card with same text does not restore old meanings from either store or inflected alias\nPASS re-added card can save fresh AI and dictionary definitions\nPASS deleting a missing card is a no-op\nPASS storage failure is reported; independent store cleanup still runs\nPASS empty AI store and absent dictionary meanings are successful no-ops\nTOTAL 8 PASS\n"
+    },
+    {
+      "test": "ai/tests/cefr_advisory.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.218,
+      "output": "PASS 18 mode/level combinations, Generate/Regenerate/Add meaning, nonblocking review, privacy, Auto/non-English isolation, structural safeguards and multiword target exemption\n"
+    },
+    {
+      "test": "ai/tests/cefr_prompt.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.302,
+      "output": "PASS 252 level/type/example/provider combinations; all 7 levels in Regenerate, definition-only and non-English language; invalid level fallback\n"
+    },
+    {
+      "test": "ai/tests/context.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.442,
+      "output": "PASS both excerpts, exact inflected target and language, no book or credentials sent\nPASS legacy cards, deduplicate expanded sentence, oversized source rejected\nPASS regenerate requests new wording of the same sense\nPASS context and language isolated, legacy values migrate and approved entries append\nPASS language and source persist without changing API profile\nPASS invalid or blank output rejected\nPASS manual opening sends nothing, duplicate taps blocked, one complete response shown\nPASS failed regeneration keeps draft; Save keeps generator open\nPASS regenerate and save repeatedly in one session, then close manually\nPASS explicit new generation opens empty draft even when saved\nPASS Save updates the current view in place\nPASS storage failure leaves draft open and allows retry\nPASS unsaved draft is not persisted; failed regeneration preserves saved list\nPASS response after card switch discarded, no write\nPASS Android routes to official session; API uses effective model without key change\nPASS closed popup discards late completion\nPASS all generation preferences reachable inside native popup without making a request\nPASS all CEFR levels on one page in portrait and landscape\nPASS all selectors use the configured family with a Back row\nPASS eight advanced switches and separate translation language persist\nPASS failed preference write preserves displayed setting\nPASS changing language preserves old draft storage identity and generates in new language\nPASS preference controls do not open while a generation is pending\nPASS draft navigation preserves results, Save uses the displayed draft, tools close keeps draft\nPASS provider start error visible above AI view; retry and save after settings\nPASS all prompt preferences are consumed and general mode uses source context\nPASS retired preferences migrate and each selection generates one draft\nPASS Both batch storage atomic and exact duplicate safe\nPASS definition only ignores all advanced options and preserves original data\nPASS definition only cancel returns original and discards late response\nPASS partial generation recovers safely and wrong target still fails\nPASS Quick selector generates and saves one meaning\nPASS Quick meanings regenerates with history and accepts repeated lists\nPASS Quick CEFR nonblocking and draft-level isolation in the live popup\nPASS stage 6: full regenerate isolates levels and sends only definition history\nPASS additional context-grounded general explanation, no failure or duplicate write on repeated response\nTOTAL 36 PASS\n"
+    },
+    {
+      "test": "ai/tests/context_sessions.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.022,
+      "output": "PASS device context uses saved model, exact prompt and original credential route\nPASS official Android context uses same official resource and selected model\nPASS official fast mode uses account-listed model\nPASS official refresh persists rotated credentials before inference\nPASS obsolete popup skips inference\nTOTAL 5 PASS\n"
+    },
+    {
+      "test": "ai/tests/deadline.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.008,
+      "output": "PASS stalled Gemini worker: parent timer cancels through native dismissal\nPASS manual cancellation cleans timer and modal, without timeout message\nPASS successful response before deadline cancels timer, no extra kill\nPASS old watchdog cannot cancel new request after prior timeout\nPASS missing timer API fails closed and leaves no busy flag\nPASS model and key preserved; timeout reaches API callback\nTOTAL 6 PASS\nPASS inline Gemini uses existing popup, no extra widget, cancel and watchdog retained\n"
+    },
+    {
+      "test": "ai/tests/definition_mode_switch.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.287,
+      "output": "PASS switch full/definition-only preserves drafts, saves both independently, preferences unchanged, no automatic requests\nTOTAL 1 PASS\nPASS reader flow: Save stays open, definition-only available after first Save, same key, repeat Save blocked, manual close, no automatic generation\nPASS advanced outside closes session on card and reader; no extra generation or save\n"
+    },
+    {
+      "test": "ai/tests/delete_today_ai.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.153,
+      "output": "PASS delete today: API/subscription/batch, local dates, edited/legacy/old preserved, exact order, stale preview, backup failure, rename failure, verified backup\n"
+    },
+    {
+      "test": "ai/tests/device_auth.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.198,
+      "output": "PASS verification QR opens official external site, no loopback or token\nPASS server interval and expiry obeyed, legacy usercode accepted\nPASS invalid or injectable device response rejected\nPASS poll classification only retries documented pending and rate-limit statuses\nPASS valid token routing, no ID token or other credential persisted\nPASS wrong account on refresh and expired access rejected\nPASS automatic polling, pending then slowdown then authorization and exchange\nPASS expiry bounds retries and never exchanges after expiry\nPASS one-time exchange failure never retried\nPASS inference and refresh use separate endpoints and no API key\nPASS Codex-specific headers and formats cannot target a different host\nTOTAL 11 PASS\n"
+    },
+    {
+      "test": "ai/tests/device_menu.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.012,
+      "output": "PASS Kindle menu starts device login only; QR and short code from same attempt\nPASS cancel closes QR/dialog and ignores late completion\nPASS automatic completion closes both widgets, saves device-specific session and model\nPASS restart reads saved device session and generates synthetic definition\nPASS disconnect only clears device session\nPASS code endpoint error never displays QR or starts worker\nTOTAL 6 PASS\n"
+    },
+    {
+      "test": "ai/tests/device_store.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.253,
+      "output": "PASS private Android directory and file permission, atomic write and round trip\nPASS existing insecure file rejected without reading\nPASS symlink rejected\nPASS failed permission change does not persist replacement\nPASS disconnect removes saved record\nPASS Kindle uses private system partition, not USB settings\nPASS unsupported device never stores credentials\nPASS separate device store never clears official SIWC session\nTOTAL 8 PASS\n"
+    },
+    {
+      "test": "ai/tests/device_transport.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.242,
+      "output": "PASS device issuance uses TLS and only the fixed authentication destination\nPASS pending poll is passed to protocol classifier without logging secrets\nPASS token exchange is form encoded; OAuth error enum is preserved\nPASS Codex response is collected once as final definition\nPASS wrong TLS hostname blocks the credential before HTTP write\nTOTAL 5 PASS\n"
+    },
+    {
+      "test": "ai/tests/device_worker.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.113,
+      "output": "PASS reads available chunks before child exits and completes once\nPASS cancel kills child, closes pipe and suppresses late callback\nPASS closed menu settles canceled and frees worker\nPASS parent deadline terminates a stalled worker\nPASS bad worker payload fails closed\nTOTAL 5 PASS\n"
+    },
+    {
+      "test": "ai/tests/dialog_design.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.013,
+      "output": "PASS 119 checks: local design, geometry, native input ownership, search and consent callbacks\n"
+    },
+    {
+      "test": "ai/tests/dictionary_mode.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 4.048,
+      "output": "PASS 1024 valid mode/settings combinations and option mismatch regression checks\nPASS invalid gloss lists, missing/extra components, SAME_SENSE and definition-only\nPASS three-meaning atomic save, duplicate protection, rollback\nPASS eight glosses, menu ordering and exact duplicate set detection\nPASS Quick contextual source, regeneration instructions, General contextual source, and no-context fallback\n"
+    },
+    {
+      "test": "ai/tests/dictionary_numbered_popup.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.166,
+      "output": "PASS numbered dictionary carousel 600x800\nPASS numbered dictionary carousel 1072x1448\nPASS numbered dictionary carousel 1080x2400\nPASS numbered dictionary carousel 800x600\nPASS numbered dictionary carousel 320x480\nPASS numbered dictionary carousel 480x320\nPASS live family changes override legacy meaning font\nPASS mixed source isolation and preserved ordering\nPASS long dictionary meaning remains complete\nPASS configured font sizes 14, 30 and 32\nPASS identical AI/dictionary typography at 14, 21, 30, 32 600x800\nPASS identical AI/dictionary typography at 14, 21, 30, 32 1072x1448\nPASS identical AI/dictionary typography at 14, 21, 30, 32 1080x2400\nPASS identical AI/dictionary typography at 14, 21, 30, 32 800x600\nPASS identical AI/dictionary typography at 14, 21, 30, 32 320x480\nPASS identical AI/dictionary typography at 14, 21, 30, 32 480x320\nPASS AI template envelope, dots, expand/swipe/collapse 600x800\nPASS AI template envelope, dots, expand/swipe/collapse 1072x1448\nPASS AI template envelope, dots, expand/swipe/collapse 1080x2400\nPASS AI template envelope, dots, expand/swipe/collapse 800x600\nPASS AI template envelope, dots, expand/swipe/collapse 320x480\nPASS AI template envelope, dots, expand/swipe/collapse 480x320\nPASS inside/outside swipe routing, start position and stale dialog guard\n"
+    },
+    {
+      "test": "ai/tests/dictionary_split_row.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.014,
+      "output": "PASS original row, width, independent callbacks, idempotence, hidden manual, hidden AI, custom neighbours, duplicate AI, registration, wiki and unrelated readers\n"
+    },
+    {
+      "test": "ai/tests/fast.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.006,
+      "output": "PASS all 14 mapped providers use catalogue entries and do not change keys\nPASS Gemini example exact mapping\nPASS no fallback across gateway or unknown providers\nPASS subscription availability and opt-out\nTOTAL 4 PASS\n"
+    },
+    {
+      "test": "ai/tests/floating_exit_footer.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.027,
+      "output": "PASS 209 checks: compact footer, 7 simulated sizes, paint, font refresh, modal/duplicate/sleep guards and close callback\n"
+    },
+    {
+      "test": "ai/tests/floating_library_management.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.033,
+      "output": "PASS Aa library routing, unchanged filter, reset/clean confirmation, header controls, scoped font\nPASS visible Quick deletion: select, confirmation, only selected word removed, refreshed list, normal category unchanged\n"
+    },
+    {
+      "test": "ai/tests/floating_review_menu.lua",
+      "status": "fail",
+      "exit_code": 1,
+      "seconds": 0.011,
+      "output": "ai/tests/floating_review_menu.lua:53: assertion failed!\n"
+    },
+    {
+      "test": "ai/tests/gemini503.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.206,
+      "output": "PASS same Gemini model and header; official streaming endpoint\nPASS other Gemini models keep default thinking settings\nPASS assemble fragments without invented whitespace and ignore thoughts\nPASS CRLF, comments, and final event without separator\nPASS reject partial stream without terminal finish reason\nPASS reject malformed event, provider error, safety block\nPASS MAX_TOKENS and safety terminal events rejected by definition parser\nPASS actual transport: SSE header, TLS, split chunks, 120s timeout\nPASS 503 fallback uses official Google compatibility API with same prompt and model\nPASS both generation routes fail: read-only model lookup and safe diagnostic\nPASS metadata lookup refused or unsupported generation is not confirmation\nPASS compatibility endpoint not found: native and fallback codes both retained\nPASS no extra request after alternate authentication failure\nPASS no retry on native auth, quota, timeout or incomplete answer\nPASS GET cannot target another domain or arbitrary Google path\nPASS cancellation does not execute fallback or leak a callback\nPASS full A.generate route parses compatibility answer in callback\nPASS 429 quota zero and retry hint are sanitized, no retry\nPASS 30 second retry hint is honored, within cumulative budget\nPASS 60 second retry hint exceeds budget, no extra request\nPASS native JSON third route recovers same model after two 503s\nPASS per-minute quota explicit retry: same route, succeeds\nPASS persistent minute quota stops after 3 attempts, no metadata\nPASS daily, spending and minute-without-hint are never retried\nPASS known model constraints and working models unchanged\nPASS structured quota categories do not expose remote text\nPASS 3.8 test uses synthetic contextual Quick Define format and no card data\nPASS four diagnostic modes isolate two variables; no setting mutation\nPASS diagnostic returns actual modelVersion and request/response IDs in SSE and JSON\nPASS diagnostic on 503 makes exactly one request, no sleep or metadata lookup\nPASS audit excludes unknown fields, unsafe IDs, reflected key and arbitrary tier\nPASS inconsistent modelVersion in SSE is flagged\nPASS ordinary requests do not collect diagnostic metadata\nTOTAL 33 PASS\n"
+    },
+    {
+      "test": "ai/tests/general_context.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.114,
+      "output": "PASS 28 word/level cases x 3 actions; source priority, inflected target, no-context fallback and response compatibility (simulated)\n"
+    },
+    {
+      "test": "ai/tests/generation_log.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.007,
+      "output": "PASS diagnostic reasons, persistent log, logger, private fields never written\n"
+    },
+    {
+      "test": "ai/tests/generation_metadata.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.357,
+      "output": "PASS stage 7: frozen effective preferences, model, legacy, duplicates, order, edit, deletion, language isolation, failed write, restart, actual popup Save/Add and privacy\n"
+    },
+    {
+      "test": "ai/tests/generation_preferences.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.594,
+      "output": "PASS fresh defaults with no disk writes\nPASS fast preference defaults on when absent and respects explicit off\nPASS legacy settings preserve existing language and provider credentials\nPASS all 252 preference combinations persist in JSON\nPASS reject invalid values without changing existing settings\nPASS invalid legacy preference fields normalize independently\nPASS retired combined modes migrate without changing other settings\nPASS provider and language edits preserve all preferences\nPASS general provider menus no longer expose generation preferences\nPASS advanced settings persist and invalid types rejected\nPASS batch settings survive reload, unrelated saves, and remain independent of single generation\nTOTAL 11 PASS\n"
+    },
+    {
+      "test": "ai/tests/meaning_cards.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.161,
+      "output": "PASS collapsed default data, selected details, punctuation and native grouping\nPASS collapsed/expanded geometry and callbacks 600x800\nPASS collapsed/expanded geometry and callbacks 1072x1448\nPASS collapsed/expanded geometry and callbacks 1080x2400\nPASS collapsed/expanded geometry and callbacks 800x600\nPASS collapsed/expanded geometry and callbacks 320x480\nPASS collapsed/expanded geometry and callbacks 480x320\nPASS UTF-8 overflow preserved\nPASS reference-style compact body: collapsed 203 px, expanded 432 px (simulated metrics)\nPASS arrow-only right-aligned toggle and complete Collocations label\nPASS configured face for all AI text, changed font and missing/default fallback\nPASS approved compact/expanded layout, icon centering, unique POS, fallback disclosure\nPASS single-card flush shell preserves geometry and arrow; multi-card layout unchanged\nPASS full configured font sizes with lossless AI pagination in six resolutions\nPASS identical AI card colors, last-card disclosure, independent selection and expanded collapse\nPASS single AI meaning, centered dots and right disclosure, page bounds, all text and selected details preserved\nPASS numbered example lines visible and retained across six simulated resolutions\n"
+    },
+    {
+      "test": "ai/tests/meaning_frame_geometry.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.236,
+      "output": "PASS antialias, uninterrupted border and gray fill at scale 1\nPASS antialias, uninterrupted border and gray fill at scale 2\nPASS antialias, uninterrupted border and gray fill at scale 3\nPASS center on expand/collapse, safe-area clamp and manual anchor\nPASS gray middle band and white compact footer at scale 1\nPASS gray middle band and white compact footer at scale 2\nPASS gray middle band and white compact footer at scale 3\nPASS CEFR badge corner coverage at scale 0.7\nPASS CEFR badge corner coverage at scale 1\nPASS CEFR badge corner coverage at scale 2\nPASS CEFR badge corner coverage at scale 2.4\n"
+    },
+    {
+      "test": "ai/tests/meaning_options_outside.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.019,
+      "output": "PASS Meaning options: interior stays, outside closes dialog and backdrop without queued reopen; explicit Back still navigates\n"
+    },
+    {
+      "test": "ai/tests/meaning_pages.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.114,
+      "output": "PASS all sections and geometry 600x800\nPASS all sections and geometry 1072x1448\nPASS all sections and geometry 1080x2400\nPASS all sections and geometry 800x600\nPASS all sections and geometry 320x480\nPASS all sections and geometry 480x320\nPASS long UTF-8 preserved, no truncation\nTOTAL 7 PASS\n"
+    },
+    {
+      "test": "ai/tests/meaning_popup_toggle.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.014,
+      "output": "PASS upgrade defaults to normal dictionary; no automatic AI request\nPASS Aa switch persists immediately and updates same menu; no lookup\nPASS normal card lookup uses existing contextual popup with both excerpts\nPASS AI mode does not need native dictionary handler\nPASS forced dictionary bypasses toggle and preserves return callback\nPASS saved meanings take precedence in AI mode\nPASS gear launches generation; no automatic saved viewer callback\nPASS toggle OFF still opens saved viewer; forced lookup works\nPASS Aa has no redundant AI Define shortcut; other entries preserved\nPASS direct AI action still works in dictionary mode\nPASS saved viewer remains the next lookup after generation\nPASS busy, closed, non-card or missing-card AI lookup ignored\nPASS Direct AI action opens saved viewer instead of generation regardless of toggle\nPASS Direct AI action recovers selected-form dictionary meaning before checking\nPASS empty saved store still respects toggle on normal lookup and direct AI action\nPASS read error never falls through to generation or dictionary in either mode\nPASS known dictionary meaning remains accessible when AI storage is unreadable\nPASS ordinary lookup performs one saved detection before empty AI editor\nPASS gear remains deliberate generation even with saved rows\nPASS saved viewer uses existing card browsing and reopens only saved meanings\nTOTAL 20 PASS\n"
+    },
+    {
+      "test": "ai/tests/meaning_tabs.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.162,
+      "output": "PASS all sections and geometry 600x800\nPASS all sections and geometry 1072x1448\nPASS all sections and geometry 1080x2400\nPASS all sections and geometry 800x600\nPASS all sections and geometry 320x480\nPASS all sections and geometry 480x320\nPASS long UTF-8 preserved, no truncation\nTOTAL 7 PASS\nPASS grouping preserves native order and correct detail ownership; no forced page breaks\nPASS adaptive measured layout and selectable headings 600x800\nPASS adaptive measured layout and selectable headings 1072x1448\nPASS adaptive measured layout and selectable headings 1080x2400\nPASS adaptive measured layout and selectable headings 800x600\nPASS adaptive measured layout and selectable headings 320x480\nPASS adaptive measured layout and selectable headings 480x320\nNEW TAB CHECKS: 7 PASS\n"
+    },
+    {
+      "test": "ai/tests/menu_typography.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.015,
+      "output": "PASS common 17pt, live family switch, upright companion and scoped constructor restoration\n"
+    },
+    {
+      "test": "ai/tests/native_menu_dismiss.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.046,
+      "output": "PASS: 11 obsolete native-menu integration symbols absent from flashcards\n"
+    },
+    {
+      "test": "ai/tests/native_menu_outside_event.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.024,
+      "output": "PASS: 8 checks: ordinary popup clock pause preserved, no native window mutation\n"
+    },
+    {
+      "test": "ai/tests/native_menu_swipe.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.012,
+      "output": "PASS: 994 swipe checks: 7 resolutions, reader/library, no menu, manual refresh and horizontal navigation\n"
+    },
+    {
+      "test": "ai/tests/native_menu_tap.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.016,
+      "output": "PASS: 854 tap checks: no host menu access, reader/library, 7 resolutions, inert taps, existing card actions\n"
+    },
+    {
+      "test": "ai/tests/native_multiswipe_exit.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.018,
+      "output": "PASS: 1826 checks: multiswipe, 7 resolutions, Back, close lifecycle, busy/modal/sleep guards, no X, alternate exit\n"
+    },
+    {
+      "test": "ai/tests/phase1.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.02,
+      "output": "PASS registry 25 endpoints / no mutation\nPASS language data\nPASS DNS exact and wildcard\nPASS reject unsafe URLs\nPASS reject malicious headers\nPASS success, proxy restored\nPASS reject bad certificate chain before credential send\nPASS reject wrong hostname before credential send\nPASS HTTP statuses\nPASS network failure sanitised\nPASS response limit\nPASS invalid JSON\nPASS one active request and callback once\nPASS cancellation releases busy\nPASS subprocess failure releases busy\nPASS KOReader native CA file with no system trust store\nPASS plugin-relative CA file outside KOReader working directory\nPASS Kindle standard absolute path fallback\nPASS missing CA fails before TLS setup and credential send\nTOTAL 19 PASS\n"
+    },
+    {
+      "test": "ai/tests/phase2.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.183,
+      "output": "PASS defaults do not create credentials file\nPASS all 25 provider model catalogues nonempty\nPASS 25 request builders and exact credential routing\nPASS OpenAI newer and legacy token parameters\nPASS manual model accepted, malicious model and key rejected\nPASS separate profile persistence and actual JSON roundtrip\nPASS key replacement and removal isolated\nPASS OpenAI text, structured blocks, no reasoning disclosure\nPASS Claude ignores thinking blocks\nPASS Gemini ignores thought parts\nPASS truncated responses rejected in all formats\nPASS empty, refused, malformed and tool responses rejected\nPASS test request uses fixed word only, no cards\nPASS invalid profile makes no network request\nPASS failure messages do not expose remote response\nPASS open settings, change provider, masked key, manual model, return\nPASS Gemini diagnostic and duplicate source selector removed\nPASS subscription is one provider; platform routing and persisted source\nPASS existing subscription preference is reflected when reopening settings\nPASS fast mode toggles persist and preserves selected model and key\nPASS menu fast mode sends displayed model; diagnostic not exposed\nPASS corrupt settings not silently reset\nTOTAL 22 PASS\n"
+    },
+    {
+      "test": "ai/tests/popup_dismiss_all.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.007,
+      "output": "PASS nested owned popups, geometry, stale tap, foreign boundary, custom cleanup and preserved base\n"
+    },
+    {
+      "test": "ai/tests/quick_cefr.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.315,
+      "output": "PASS 6 Quick mode/level pairs, 36 cross-level nonblocking cases, mixed gloss lists, disabled POS and Add meaning\nPASS screenshot regressions, grammar, source ranks, non-English and Auto isolation, pure modes, contextual POS agreement\nPASS bounded prompt bank and definition-only nonblocking behavior\nPASS tolerant Quick format, repeated Add meaning and genuinely invalid response safety\nPASS Quick capitalization, punctuation, all 6 mode/level pairs, Unicode, idempotence and definition-only\n"
+    },
+    {
+      "test": "ai/tests/reading_ai.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.016,
+      "output": "PASS reading registration, snapshot before close, no save on open, exact context, new card, existing card SRS untouched, changed context, owner lifetime, rollback\nPASS reading Both batch, single card insert, rollback on failed new card\nPASS same reading session protects deleted card from recreation\n"
+    },
+    {
+      "test": "ai/tests/regenerate_add_meaning.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.301,
+      "output": "PASS 21 mode/CEFR combinations; semantic prompt intent, same-sense regeneration, exact duplicate detection, no advanced fields in Add, bounded history\n"
+    },
+    {
+      "test": "ai/tests/response_recovery.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.28,
+      "output": "PASS 21 mode/CEFR combinations; optional fields, malformed formatting, bounded lists, missing POS, no invented content, wrong target, duplicate keys, multiple objects, oversized response, strict parity and private logs\n"
+    },
+    {
+      "test": "ai/tests/review_mode_persistence.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.025,
+      "output": "PASS 293 checks: Practice/Due migration and durable toggle, failed saves/reload, Advance guard, four per-card modes, persistence and adaptive behavior\n"
+    },
+    {
+      "test": "ai/tests/review_popup_center_mask.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.041,
+      "output": "PASS: 3049 assertions (7 resolutions, 5 style labels, 3 review states, nested popups, restored center, sleep and native refresh)\n"
+    },
+    {
+      "test": "ai/tests/review_popup_position.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.048,
+      "output": "PASS measured review centering, native offset, oversized/external fallback, seven geometries and removal of immersion entry points\n"
+    },
+    {
+      "test": "ai/tests/saved_detection_real.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.305,
+      "output": "PASS legacy on-disk dictionary meaning for supine opens native popup, not AI\nPASS selected form recovery uses actual native data and preserves tombstones\nPASS Add to FlipSide links previously saved selected form even without card highlight\nPASS card dictionary lookup accepts only its explicitly selected form and saves under card key\nPASS disarming clears selected-form association\nPASS fresh load retains linked dictionary records; malformed entries are not empty\nTOTAL 6 PASS\n"
+    },
+    {
+      "test": "ai/tests/sentence_context.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.317,
+      "output": "PASS new first chapter card has only target sentence\nPASS legacy flattened first chapter card repaired on display\nPASS second sentence retains preceding prose but not contents (raw and flattened)\nPASS ordinary prior paragraph is retained\nPASS do not treat heading as prior sentence\nPASS one-word heading and blank paragraph\nPASS soft PDF wraps retained\nPASS abbreviations, decimals and dialogue tags\nPASS no manufactured context or loss of selected inflection\nPASS UTF8 bound for pathological unpunctuated excerpts\nPASS native EPUB capture stops at heading and fragment, restores selection\nPASS unsupported native pointer uses original backend\nPASS native navigation error falls back safely\nTOTAL 13 PASS\n"
+    },
+    {
+      "test": "ai/tests/settings_panel.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.054,
+      "output": "PASS settings fit 600x800\nPASS settings fit 1080x1920\nPASS settings fit 1072x1448\nPASS settings fit 360x640\nPASS settings fit 800x600\nPASS settings fit 300x400\nPASS settings fit 480x320\nPASS four compact categories across seven resolutions, no redundant actions, outside dismissal, native children detached, Back and close return, navigation and duplicate guard, black gear\nPASS font picker replaces parent, restores on selection and cancel, honors close and empty fonts; matched font sizes and black restore icon\nPASS global strategy preserved in More tools\n"
+    },
+    {
+      "test": "ai/tests/siwc.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.103,
+      "output": "PASS base64url vectors and binary round trip\nPASS official dynamic registration and PKCE\nPASS valid callback, state, duplicates and missing registration\nPASS returning client is bound to same registration\nPASS OIDC claims and signature verified\nPASS wrong issuer, audience, nonce, identity rejected\nPASS token exchange fixed destination and no refresh/ID token returned\nPASS identity alone cannot authorize inference\nPASS account-specific catalog filters visibility, deduplicates\nPASS plan request uses public Responses endpoint and no unsupported fields\nPASS stream returns final text only after terminal success\nPASS failed and incomplete streams never return partial answer\nPASS remote browser callback accepts only exact current loopback URL\nPASS remote denied consent is not exchanged\nPASS exchange preserves safe diagnostic without credential contents\nPASS JWKS fetch failure is separate from code exchange\nPASS exchange and signing-key lookup use the same short-lived route hint\nPASS offline consent retains renewable credential\nPASS refresh rotates token with fixed client resource and no scope change\nPASS expired renewal token cannot make a request\nPASS missing replacement refresh token rejected\nPASS removed permission cannot authorize refreshed session\nPASS failed refresh has sanitized error and no automatic retry\nTOTAL 23 PASS\n"
+    },
+    {
+      "test": "ai/tests/siwc_menu.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.012,
+      "output": "PASS Kindle does not start unsupported auth or network listener\nPASS Android local auth opens official browser URL\nPASS invalid local state ignored; valid callback preserves error and peer\nPASS new official auth reuses issued client ID\nPASS cancel closes listener and timer\nPASS failed preflight never opens browser\nPASS manual network test has no credentials\nTOTAL 7 PASS\n"
+    },
+    {
+      "test": "ai/tests/siwc_network.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.039,
+      "output": "PASS IPv6 fallback before transmitting OAuth code\nPASS DNS failure is classified without revealing raw error\nPASS TLS failure does not send authorization code\nPASS read failure never retries one-time code\nPASS preflight uses public signing keys without credentials\nPASS unrecognized diagnostic fields are suppressed\nPASS verified preflight IP survives DNS failure after browser handoff\nPASS expired or non-numeric route hints are rejected\nPASS unreachable preflight route falls back before sending OAuth code\nPASS preflight route still requires hostname and TLS certificate verification\nPASS distinct IPv4 and IPv6 failures remain visible without raw errors\nTOTAL 11 PASS\n"
+    },
+    {
+      "test": "ai/tests/siwc_persistence.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.019,
+      "output": "PASS restart loads saved model and live access without network\nPASS expired access renews before inference and persists replacement\nPASS restart after rotation uses latest access without refreshing again\nPASS invalid grant clears local session without generation\nPASS disconnect removes stored credentials and model\nPASS subscription fast only selects account-listed model; preserves stored choice\nTOTAL 6 PASS\n"
+    },
+    {
+      "test": "ai/tests/siwc_store.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.074,
+      "output": "PASS private Android directory and file permission, atomic write and round trip\nPASS existing insecure file rejected without reading\nPASS symlink rejected\nPASS failed permission change does not persist replacement\nPASS disconnect removes saved record\nPASS Kindle uses private system partition, not USB settings\nPASS unsupported device never stores credentials\nTOTAL 7 PASS\n"
+    },
+    {
+      "test": "ai/tests/standard_menu.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.011,
+      "output": "PASS standard list 600x800\nPASS standard list 1080x1920\nPASS standard list 1072x1448\nPASS standard list 360x640\nPASS standard list 800x600\nPASS standard list 300x400\nPASS standard list 480x320\n"
+    },
+    {
+      "test": "ai/tests/structured_response.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.079,
+      "output": "PASS all fields decoded separately, multiple examples remain an array\nPASS retired combined response fields are no longer accepted\nPASS fenced JSON, UTF-8, escaped punctuation and field order\nPASS reject invalid structure, missing required definition and ambiguous fields\nPASS definition only uses structured input, old save checks and duplicate behavior\nPASS legacy display unchanged; no forced validation of example count in stage 3\nPASS POS enabled: normalize tense and case; never infer missing or ambiguous class\nPASS POS instructions and definition-only obey the current preference\nPASS numbered examples survive save, reopen, edit and batch write, legacy unchanged\nTOTAL 9 PASS\n"
+    },
+    {
+      "test": "ai/tests/ultraminimal_geometry.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.031,
+      "output": "PASS geometry 600x800\nPASS geometry 1072x1448\nPASS geometry 1080x2400\nPASS geometry 800x600\nPASS geometry 320x480\nPASS geometry 480x320\nTOTAL 6 PASS\nPASS shared font, no Close, aligned arrows, smooth frames, gray panel, callback and outside hit test\nPASS extreme font sizes in portrait and landscape\nPASS Android smooth frame path and nil custom-font fallback\nPASS definition-only preview in reader/review, six resolutions, long text, full answer retained\nPASS Tools outside dismisses session; hardware and explicit Back return to parent\nPASS inline status geometry, cancellation and retry in six resolutions\nPASS eight rotating SVG frames, local refresh rectangle, two device cadences and close cleanup\n"
+    },
+    {
+      "test": "ai/tests/unified_meanings.lua",
+      "status": "pass",
+      "exit_code": 0,
+      "seconds": 0.085,
+      "output": "PASS native only viewer uses same font and dictionary id mapping\nPASS old single string and saved arrays appear together in all languages\nPASS prioritize AI above dictionary persists after reload; duplicates do not grow\nPASS edit AI and delete AI do not touch dictionary or other card\nPASS dictionary viewer uses numbered layout and mixed swipes preserve order\nPASS standard gear launches explicit new AI generation only when selected\nPASS AI meanings separate details and keep correct selected entry\nPASS gear no longer exposes definition-only action\nPASS delete all affects current context and native word only\nPASS invalid AI store is distinct from an empty store; native rows remain visible\nTOTAL 10 PASS\n"
+    }
+  ]
+}

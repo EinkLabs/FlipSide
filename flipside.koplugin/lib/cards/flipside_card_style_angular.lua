@@ -23,33 +23,65 @@ local function paint(bb,x,y,w,h,color)
     end
 end
 
--- Double border with four clipped corners; unlike the complicated circuit
--- frame this has only basic rectangles and 45-degree strokes. It never uses
--- SVG, alpha compositing or a temporary image buffer on the Kindle.
-local function beveledBorder(bb,x,y,w,h,cut,pen)
-    cut=math.max(pen+2,math.min(cut,math.floor(w/4),math.floor(h/4)))
-    paint(bb,x+cut,y,w-2*cut,pen)
-    paint(bb,x+cut,y+h-pen,w-2*cut,pen)
-    paint(bb,x,y+cut,pen,h-2*cut)
-    paint(bb,x+w-pen,y+cut,pen,h-2*cut)
-    for i=0,cut-1 do
-        local n=cut-1-i
-        paint(bb,x+i,y+n,pen,pen)
-        paint(bb,x+w-i-pen,y+n,pen,pen)
-        paint(bb,x+i,y+h-n-pen,pen,pen)
-        paint(bb,x+w-i-pen,y+h-n-pen,pen,pen)
+-- A single clipped outline. Sample only the four small corner regions;
+-- straight edges stay integer-aligned and crisp. The inner diagonal is
+-- offset by pen*sqrt(2) for the same perpendicular stroke width as the rails.
+-- Use native grayscale paintRect, never compare FFI colors or allocate an
+-- alpha buffer. Mirror the same runs into all corners for exact symmetry.
+local shades={[0]=WHITE,[15]=BLACK}
+for i=1,14 do
+    local ok,c=pcall(function() return BB.Color8(255-i*17) end)
+    shades[i]=ok and c or (i>=8 and BLACK or WHITE)
+end
+local SAMPLES=8
+local cache,cache_count={},0
+local function cornerRuns(cut,pen,solid,extent,clear)
+    local key=table.concat({cut,pen,solid and 1 or 0,extent,clear and 1 or 0},':')
+    if cache[key] then return cache[key] end
+    local runs={}
+    local inner_cut=cut+pen*math.sqrt(2)
+    for py=0,extent-1 do
+        local last,start=nil,0
+        for px=0,extent do
+            local n
+            if px<extent then
+                local ink=0
+                for sy=0,SAMPLES-1 do for sx=0,SAMPLES-1 do
+                    local xx=px+(sx+0.5)/SAMPLES
+                    local yy=py+(sy+0.5)/SAMPLES
+                    if xx+yy>=cut and (solid or xx<pen or yy<pen or xx+yy<inner_cut) then
+                        ink=ink+1
+                    end
+                end end
+                n=iround(15*ink/(SAMPLES*SAMPLES))
+            end
+            if n~=last then
+                if last~=nil and (clear or last>0) then runs[#runs+1]={start,py,px-start,last} end
+                last,start=n,px
+            end
+        end
+    end
+    if cache_count>=32 then cache,cache_count={},0 end
+    cache[key]=runs;cache_count=cache_count+1
+    return runs
+end
+local function corners(bb,x,y,w,h,runs)
+    for _,op in ipairs(runs) do
+        local a,b,n,c=op[1],op[2],op[3],shades[op[4]]
+        paint(bb,x+a,y+b,n,1,c)
+        paint(bb,x+w-a-n,y+b,n,1,c)
+        paint(bb,x+a,y+h-b-1,n,1,c)
+        paint(bb,x+w-a-n,y+h-b-1,n,1,c)
     end
 end
-
-local function cornerTriangles(bb,x,y,w,h,inset,side)
-    side=math.max(3,math.min(side,math.floor(w/8),math.floor(h/8)))
-    for i=0,side-1 do
-        local extent=side-i
-        paint(bb,x+inset,y+inset+i,extent,1)
-        paint(bb,x+w-inset-extent,y+inset+i,extent,1)
-        paint(bb,x+inset,y+h-inset-1-i,extent,1)
-        paint(bb,x+w-inset-extent,y+h-inset-1-i,extent,1)
-    end
+local function beveledBorder(bb,x,y,w,h,cut,pen)
+    local extent=cut+pen+1
+    if extent*2>=math.min(w,h) then return end
+    paint(bb,x+extent,y,w-2*extent,pen)
+    paint(bb,x+extent,y+h-pen,w-2*extent,pen)
+    paint(bb,x,y+extent,pen,h-2*extent)
+    paint(bb,x+w-pen,y+extent,pen,h-2*extent)
+    corners(bb,x,y,w,h,cornerRuns(cut,pen,false,extent,false))
 end
 
 -- The Technical / circuit side and available-height calculations are kept;
@@ -70,25 +102,56 @@ end
 
 -- Only buttons and the outer frame are styled. Text remains native.
 function M.decorateButton(button, is_negative)
-    return Buttons.decorateButton(button, is_negative)
+    local frame=button and button.frame
+    if not frame then return button end
+    -- Both Angular answer buttons use the same white, outlined style.
+    -- Keep native label colors, callbacks and dimensions.
+    button.background=WHITE
+    frame.background=WHITE
+    frame.color=BLACK
+    frame.radius=0
+    local original=frame.paintTo
+    frame.paintTo=function(self,bb,x,y)
+        original(self,bb,x,y)
+        local dim=self:getSize()
+        local w,h=iround(dim.w),iround(dim.h)
+        local pen=math.max(1,iround(self.bordersize or scale(1)))
+        local cut=math.max(scale(5),math.min(scale(9),math.floor(h*.13)))
+        local extent=cut+pen+1
+        if extent*2>=math.min(w,h) then return end
+        -- Replace only the corner footprints of the native rectangular
+        -- button, preserving the original rails and native label pixels.
+        local label=button.label_widget
+        if label and label.getSize then
+            local l=label:getSize()
+            if l and (w-l.w)/2<extent and (h-l.h)/2<extent then return end
+        end
+        corners(bb,iround(x),iround(y),w,h,cornerRuns(cut,pen,false,extent,true))
+    end
+    return button
 end
 function M.decorateDelete(button)
-    return Buttons.decorateDelete(button)
+    -- Same existing thin underline and rising endpoint, now antialiased.
+    return Buttons.smoothCircuitDelete(button)
 end
 
 function M.decorateCenter(center,w,h,margin,content_h,progress)
     if not center or type(center.paintTo)~="function" then return center end
     local frame=frameGeometry(w,h,margin,content_h)
     if not frame then return center end
-    local pen=math.max(1,scale(2))
-    local inset=math.max(scale(4),pen+scale(2))
-    local corner=math.max(scale(12),math.min(scale(19),iround(frame.w*0.028)))
-    local inner_pen=math.max(1,scale(1))
-    local count_y=frame.y+iround(frame.h*0.12)
+    local pen=math.max(1,scale(1))
+    local corner=math.max(scale(9),math.min(scale(15),iround(frame.w*0.025)))
     local progress_h=progress and progress:getSize().h or 0
-    -- Keep native counter when the frame is too small, or the content is long.
+    local count_y=frame.y+math.max(iround(frame.h*0.075),scale(8)+iround(progress_h/2))
+    -- Check actual prompt clearance, including wrapped counters. The old
+    -- decorative rails no longer need a text-width exclusion zone.
+    local first_visible=math.floor((h-content_h)/2)+progress_h
+    local content=center[1]
+    if content and content[1]==progress and content[2] then
+        first_visible=first_visible+content[2]:getSize().h
+    end
     local on_top=progress and frame.h>scale(260)
-        and content_h+progress_h+scale(95)<frame.h
+        and count_y-iround(progress_h/2)+progress_h+scale(5)<=first_visible
     local native_paint
     local counter_width
     if on_top then
@@ -97,7 +160,7 @@ function M.decorateCenter(center,w,h,margin,content_h,progress)
         })
         if ok and label then
             local measured,dim=pcall(label.getSize,label)
-            if measured and dim and dim.w>0 and dim.w<frame.w*0.6 then
+            if measured and dim and dim.w>0 and dim.w<frame.w-2*scale(15) then
                 counter_width=dim.w
             end
             if type(label.free)=="function" then pcall(label.free,label) end
@@ -111,38 +174,29 @@ function M.decorateCenter(center,w,h,margin,content_h,progress)
             y=count_y-iround(progress_h/2),h=progress_h,w=counter_width,
         }
     end
+    -- Exclude the diagonal corners vertically, leaving the straight side
+    -- rails available across the full useful width.
+    local side=pen+scale(6)
+    local vertical=corner+pen+scale(5)
+    local upper=frame.y+vertical
+    if on_top then upper=math.max(upper,count_y+math.ceil(progress_h/2)+scale(5)) end
+    center._flipside_meaning_safe={x=frame.x+side,y=upper,
+        w=frame.w-2*side,h=frame.y+frame.h-vertical-upper}
     center._flipside_frame_bounds=frame
     center._flipside_static_key=table.concat({
         "angular",w,h,margin,frame.x,frame.y,frame.w,frame.h,
-        content_h,on_top and 1 or 0,
+        content_h,on_top and 1 or 0,count_y,progress_h,
     },":")
     local original=center.paintTo
     center.paintTo=function(widget,bb,x,y)
         original(widget,bb,x,y)
-        -- Border behind none of the letters; every stroke stays within the
-        -- measured frame. Repaint uses simple integer-aligned BlitBuffer ops.
+        -- Only the outer silhouette changes: no inner border or triangles.
         beveledBorder(bb,x+frame.x,y+frame.y,frame.w,frame.h,corner,pen)
-        beveledBorder(bb,x+frame.x+inset,y+frame.y+inset,
-            frame.w-2*inset,frame.h-2*inset,
-            math.max(scale(7),corner-inset),inner_pen)
-        cornerTriangles(bb,x+frame.x,y+frame.y,frame.w,frame.h,
-            inset+scale(10),math.max(scale(12),iround(frame.w*0.04)))
-        if on_top then
+        if on_top and not widget._fs_review_hide_counter then
             local counter_size=progress:getSize()
             native_paint(progress,bb,x+iround((w-counter_size.w)/2),
                 y+count_y-iround(progress_h/2))
-            local middle=x+iround(w/2)
-            local break_gap=iround(counter_width/2)+scale(21)
-            local rail_left=x+frame.x+iround(frame.w*0.14)
-            local rail_right=x+frame.x+iround(frame.w*0.86)
-            local thickness=math.max(1,scale(2))
-            if middle-break_gap-rail_left>scale(12) then
-                paint(bb,rail_left,y+count_y,middle-break_gap-rail_left,thickness)
-            end
-            if rail_right-(middle+break_gap)>scale(12) then
-                paint(bb,middle+break_gap,y+count_y,
-                    rail_right-middle-break_gap,thickness)
-            end
+
         end
     end
     return center

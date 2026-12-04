@@ -1,0 +1,2978 @@
+{
+  "baseline_mapping": {
+    "COPYING": {
+      "path": "COPYING",
+      "status": "unchanged"
+    },
+    "NOTICE.txt": {
+      "path": "NOTICE.txt",
+      "status": "unchanged"
+    },
+    "README.md": {
+      "path": "README.md",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "status": "edited"
+    },
+    "_meta.lua": {
+      "path": "_meta.lua",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "status": "edited"
+    },
+    "ai/AUTO-STAGE-3-QUEUE-RECOVERY.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO-STAGE-3-QUEUE-RECOVERY.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO-STAGE-3-QUEUE-RECOVERY.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/AUTO-STAGE-4-PROVIDER-BACKOFF.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO-STAGE-4-PROVIDER-BACKOFF.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO-STAGE-4-PROVIDER-BACKOFF.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/AUTO-STAGE-5-FINAL-AUDIT.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO-STAGE-5-FINAL-AUDIT.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO-STAGE-5-FINAL-AUDIT.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/AUTO-STAGE-7.12.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO-STAGE-7.12.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO-STAGE-7.12.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/AUTO-STAGE-7.13.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO-STAGE-7.13.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO-STAGE-7.13.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-1.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-1.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-1.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-2.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-2.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-2.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-3.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-3.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-3.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-4.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-4.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-4.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-5.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-5.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-5.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-6.2.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-6.2.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-6.2.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.1.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.1.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.1.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.2.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.2.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.2.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.24.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.24.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.24.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.3.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.3.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.3.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.4.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.4.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.4.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.5.1.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.5.1.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.5.1.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.5.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.5.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.5.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.6.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.6.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.6.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.7.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.7.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.7.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.9-OPTIMIZATION.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.9-OPTIMIZATION.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.9-OPTIMIZATION.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/BATCH-STAGE-7.9.1.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/batch/BATCH-STAGE-7.9.1.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/batch/BATCH-STAGE-7.9.1.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/CEFR-ADVISORY-STAGE-5.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/CEFR-ADVISORY-STAGE-5.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/CEFR-ADVISORY-STAGE-5.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/CONTEXT-EXTRACTION-FIX.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/CONTEXT-EXTRACTION-FIX.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/CONTEXT-EXTRACTION-FIX.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/KINDLE-DEVICE-LOGIN.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/KINDLE-DEVICE-LOGIN.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/KINDLE-DEVICE-LOGIN.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/LICENSE-KOAssistant.txt": {
+      "path": "docs/licenses/koassistant/LICENSE-KOAssistant.txt",
+      "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+      "status": "moved"
+    },
+    "ai/NOTICE.txt": {
+      "path": "docs/licenses/koassistant/NOTICE.txt",
+      "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+      "status": "moved"
+    },
+    "ai/PHASE-4.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/PHASE-4.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/PHASE-4.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/PHASE-5.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/PHASE-5.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/PHASE-5.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/QUICK-CEFR.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/QUICK-CEFR.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/QUICK-CEFR.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/README.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/foundation/README.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/foundation/README.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/advanced_contract.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/advanced_contract.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/advanced_contract.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/ai_sections.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/ai_sections.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/ai_sections.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/ai_selector_outside.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/ai_selector_outside.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Manual translation: exercise existing language picker via Translation row instead of removed duplicate.; Circular gesture-only language selectors and updated regression expectations.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/ai_selector_outside.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_auth_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_auth_recovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 2.2: Assert specific permission warning and no unrequested retry. Stability 2.3: Assert new waiting status instead of fatal access error; preserve request counts, safety, journal and existing meaning checks.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_auth_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_compaction.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_compaction.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_compaction.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_conflicts.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_conflicts.lua",
+        "reason": "Stage 29: replace above-ceiling simulated vocabulary in lifecycle test without changing assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_conflicts.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_current_provider.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_current_provider.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 2.3: Assert new waiting status instead of fatal access error; preserve request counts, safety, journal and existing meaning checks.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_current_provider.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_deletion.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_deletion.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_deletion.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_detection.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_detection.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_detection.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_manual_coordination.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_manual_coordination.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_manual_coordination.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_monitor.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_monitor.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_monitor.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_preferences_ui.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_preferences_ui.lua",
+        "reason": "Mixed selection and quantity contract (stage 1), with slot executor preferences integrated in stage 2 where applicable.; Circular gesture-only language selectors and updated regression expectations.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_preferences_ui.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_queue.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_queue.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_queue.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_segment_rollover.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_segment_rollover.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_segment_rollover.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_sleep_network.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_sleep_network.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_sleep_network.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_stage3_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_stage3_recovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_stage3_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_stage4_backoff.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_stage4_backoff.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_stage4_backoff.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_stage5_integration.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_stage5_integration.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 2.3: Assert new waiting status instead of fatal access error; preserve request counts, safety, journal and existing meaning checks.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_stage5_integration.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_toggle_worker.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_toggle_worker.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_toggle_worker.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_worker.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_worker.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 2.3: Assert new waiting status instead of fatal access error; preserve request counts, safety, journal and existing meaning checks.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_worker.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/auto_worker_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auto/auto_worker_recovery.lua",
+        "reason": "Intelligent Stage 04: enforce original generation settings during response recovery; update consent or regression expectations.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auto/auto_worker_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_adaptive_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_adaptive_recovery.lua",
+        "reason": "Intelligent Stage 04: enforce original generation settings during response recovery; update consent or regression expectations.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_adaptive_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_append.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_append.lua",
+        "reason": "Intelligent generation stage 02: distinguish content blocks from technical failures; regression expectations updated where behavior intentionally changes.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_append.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_auto_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_auto_recovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_auto_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_discovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_discovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_discovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_discovery_cache.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_discovery_cache.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_discovery_cache.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_gray_layout.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_gray_layout.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 07: verify screen-centered Batch placement inside measured bounds. Individual progress and results geometry coverage.; Circular gesture-only language selectors and updated regression expectations.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_gray_layout.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_manual_retry.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_manual_retry.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_manual_retry.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_model_fallback.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_model_fallback.lua",
+        "reason": "Intelligent generation stage 02: distinguish content blocks from technical failures; regression expectations updated where behavior intentionally changes.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_model_fallback.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_popup.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_popup.lua",
+        "reason": "Mixed selection and quantity contract (stage 1), with slot executor preferences integrated in stage 2 where applicable.; Circular gesture-only language selectors and updated regression expectations. Batch selector: add 100-tap persistence and error lifecycle tests.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_popup.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_queue.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_queue.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_queue.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_recovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_recovery_policy.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_recovery_policy.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_recovery_policy.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_retry_preferences.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_retry_preferences.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_retry_preferences.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_runner.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_runner.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_runner.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_sleep_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_sleep_recovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_sleep_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_storage.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_storage.lua",
+        "reason": "Intelligent generation stage 02: distinguish content blocks from technical failures; regression expectations updated where behavior intentionally changes.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_storage.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_subscription_fallback.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_subscription_fallback.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_subscription_fallback.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/batch_worker.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/batch_worker.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Final quality stage 7: Regression cases for post-reap cancellation, deadline, allocation and rejected starts.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/batch_worker.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/card_dictionary_footer.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/card_dictionary_footer.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 09.4: exercise scoped native dictionary frame geometry and normal/large paths. Stability 09.5: exercise fixed pagination, dots, result actions and nested progress ownership. Stability 09.5.1: Enforce native refresh-region API during selector pagination and close. Stability 09.5.2: Exact shell equality and native default result dispatch regression.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/card_dictionary_footer.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/card_meaning_deletion.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/card_meaning_deletion.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/card_meaning_deletion.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/cefr_advisory.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/cefr_advisory.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/cefr_advisory.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/cefr_prompt.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/cefr_prompt.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Extend coverage for same-language semantic translation; preserve all original assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/cefr_prompt.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/context.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/context/context.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 2.5: Exercise manual UI success, invalid response and cancelled callback delivery. Focused dictionary fit 2: Check owner overlay lifetime and safe-bound forwarding.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose. Check duplicate selector removed and isolate length fixture from unrelated language/navigation tests.; User requested Tools access in progress: existing regression now asserts quick controls blocked while running and Tools pauses explicitly, preserves response until Resume.; Individual quantity: Update superseded cross-generation arrow expectations while keeping real storage and CEFR tests.; Individual Quick stage 1: update explicit legacy list fixtures to new single-definition contract, retain history, retry and CEFR checks.; Individual Quick stage 3: strict verification of known and unclassified English vocabulary, profile availability, basic clause checks, and same-editor Add; preserve unrelated modes.; Circular gesture-only language selectors and updated regression expectations.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/context/context.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/context_sessions.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/context/context_sessions.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 2.5: Exercise subscription proof and refreshed session.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/context/context_sessions.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/deadline.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/providers/deadline.lua",
+        "reason": "Preserve existing assertions and add footer layout and cancellation regression.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/providers/deadline.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/definition_mode_switch.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/definition_mode_switch.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/definition_mode_switch.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/delete_today_ai.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/batch/delete_today_ai.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/batch/delete_today_ai.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/device_auth.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/device_auth.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/device_auth.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/device_menu.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/device_menu.lua",
+        "reason": "Stability 2.4: scoped access-change notification or regression coverage.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/device_menu.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/device_store.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/device_store.lua",
+        "reason": "Test private directory repair without following links or modifying foreign-owned storage.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/device_store.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/device_transport.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/device_transport.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/device_transport.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/device_worker.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/device_worker.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Final quality stage 5: ensure device authorization worker cleanup on exceptions; fault injection.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/device_worker.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/dialog_design.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/dialog_design.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/dialog_design.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/dictionary_mode.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/dictionary_mode.lua",
+        "reason": "Mixed selection and quantity contract (stage 1), with slot executor preferences integrated in stage 2 where applicable.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/dictionary_mode.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/dictionary_numbered_popup.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/dictionary_numbered_popup.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Focused dictionary layout: measured safe interior and content-adaptive sizing; regression coverage. Dictionary fit V3: Add actual example, frameless geometry and decorative ink exclusion tests. Stability 09.5.3: real gear and settings lifecycle regression for AI and dictionary definitions. Stability 09.5.4: owned Delete ALL confirmation lifecycle, footer scope and cancellation regression. Restore gray background on native scroll text child and its rendered bitmap. Test gray meaning swipes, circular order, matching examples and distinct dot rows. Test upward collapse within the expanded popup and outside gesture isolation. Update explicitly superseded arrow assertions and exercise real review Default on six geometries, retaining standalone coverage. Verify first-only translation presentation and, for popup geometry, content-adaptive detail height. Framed details: measure complete rows and numbered examples at adaptive font sizes; keep Default unchanged. Framed priority only: measured grouped controls, one full meaning and bounded scroll. Final quality stage 4: retain ordinary dots; compact/window oversized indicators and bound the preview without altering stored text or navigation semantics. Final quality stage 8: model the native Color8 constructor from test initialization and retain contrast/geometry assertions. Hitbox stage 2: scoped horizontal swipe routing or associated regression coverage. Saved flashcard meaning fit: assert no scrollbar, UTF-8 preservation, bounds, minimum font and circular page navigation; preserve standalone scrolling. Replace superseded vertical-disclosure expectations with header tap, no-op vertical swipe, stale and empty detail checks. Full card interior tap disclosure, preserving child controls, outside dismissal and guarded no-detail state.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/dictionary_numbered_popup.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/dictionary_split_row.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/dictionary_split_row.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/dictionary_split_row.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/fast.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/providers/fast.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/providers/fast.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/fixtures/structured_fixture.lua": {
+      "developer_mapping": {
+        "path": "tests/fixtures/structured_fixture.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/fixtures/structured_fixture.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/floating_exit_footer.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/floating_exit_footer.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Native system typography: Use actual KOReader UI menu font and size, wrap labels instead of shrinking, and validate native font changes and adaptive layout.; Cap native menu font uniformly by measured word widths and full panel height; remove scrolling viewport; preserve geometry and actions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/floating_exit_footer.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/floating_library_management.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/floating_library_management.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/floating_library_management.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/floating_review_menu.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/floating_review_menu.lua",
+        "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. White menus: reversible decorative palette or directly related regression coverage. White menus: include both toggle-row decorative backgrounds; preserve selection colors.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/floating_review_menu.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/gemini503.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/providers/gemini503.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/providers/gemini503.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/general_context.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/context/general_context.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/context/general_context.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/generation_log.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/generation_log.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/generation_log.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/generation_metadata.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/generation_metadata.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/generation_metadata.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/generation_preferences.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/generation_preferences.lua",
+        "reason": "Mixed selection and quantity contract (stage 1), with slot executor preferences integrated in stage 2 where applicable.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/generation_preferences.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/meaning_cards.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/cards/meaning_cards.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Expanded meaning navigation preserves detail state. Verify first-only visible AI translation. Final quality stage 8: model the native Color8 constructor from test initialization and retain contrast/geometry assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/cards/meaning_cards.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/meaning_frame_geometry.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/cards/meaning_frame_geometry.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/cards/meaning_frame_geometry.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/meaning_options_outside.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/meaning_options_outside.lua",
+        "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Framed meaning pickers: shared circular horizontal swipe routing and endpoint regressions. Kindle review meaning settings and lists: bounded local font boost and actual wrapped native label sizing.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/meaning_options_outside.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/meaning_pages.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/cards/meaning_pages.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/cards/meaning_pages.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/meaning_popup_toggle.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/meaning_popup_toggle.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/meaning_popup_toggle.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/meaning_tabs.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/cards/meaning_tabs.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/cards/meaning_tabs.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/menu_typography.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/menu_typography.lua",
+        "reason": "User-authorized independent global interface font sizing and adaptive menu layout.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/menu_typography.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/native_menu_dismiss.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/native_menu_dismiss.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/native_menu_dismiss.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/native_menu_outside_event.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/native_menu_outside_event.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/native_menu_outside_event.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/native_menu_swipe.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/native_menu_swipe.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Hitbox stage 2: scoped horizontal swipe routing or associated regression coverage.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/native_menu_swipe.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/native_menu_tap.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/native_menu_tap.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/native_menu_tap.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/native_multiswipe_exit.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/native_multiswipe_exit.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/native_multiswipe_exit.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/phase1.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/providers/phase1.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/providers/phase1.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/phase2.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/providers/phase2.lua",
+        "reason": "Verify provider keys/models and subscription selection survive loading fresh code.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/providers/phase2.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/popup_dismiss_all.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/popup_dismiss_all.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 09.1: append review-scoped refresh policy tests.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/popup_dismiss_all.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/quick_cefr.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/quick_cefr.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/quick_cefr.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/reading_ai.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/context/reading_ai.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/context/reading_ai.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/regenerate_add_meaning.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/regenerate_add_meaning.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/regenerate_add_meaning.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/response_recovery.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/providers/response_recovery.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/providers/response_recovery.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/review_mode_persistence.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/review_mode_persistence.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Post-stage 11: extend regression with stale/missing preference and restart recovery.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/review_mode_persistence.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/review_popup_center_mask.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/review_popup_center_mask.lua",
+        "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations. Stability 07.4: hide the review footer only under the visible owned main menu. Stability 07.5: Exercise native paint and wake lifecycle with a simulated screensaver and retained popups. Work follow-up 9.2: all review overlays hide answer controls; guard taps and extend existing native touch feedback scope; regression for untagged modal. Stability 09.3: dictionary viewer footer exceptions; preserve modal input barrier and center policy; test nested viewer menus and wake. Stability 09.4: verify native dictionary uses prompt mode including nested close and wake. Stability 09.5: verify frame/footer selection and selector close transitions. Stability 09.5.2: Result selector footer remains visible while input blocked. Stability 09.5.4 Delete card footer only: exact owner exception and regression. Navigation stage: follow relocated render assembly marker; retain all assertions and check reused center/layout.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/review_popup_center_mask.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/review_popup_position.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/review/review_popup_position.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Stability 07: verify the revised center preference and asymmetric bounds. Retain exact review-centering argument assertion after binding Batch selector to returned dialog.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/review/review_popup_position.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/saved_detection_real.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/dictionary/saved_detection_real.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/dictionary/saved_detection_real.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/sentence_context.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/context/sentence_context.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/context/sentence_context.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/settings_panel.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/settings_panel.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Post-stage 11: Add Kindle Settings safe-area centering assertions. Final quality stage 6: count saved meaning totals without sorting; preserve display and record semantics. White menus: reversible decorative palette or directly related regression coverage. Setup submenu size: apply existing level only to Setup-owned panels/lists; preserve default geometry and navigation.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/settings_panel.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/siwc.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/siwc.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/siwc.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/siwc_menu.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/siwc_menu.lua",
+        "reason": "Stability 2.4: scoped access-change notification or regression coverage.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/siwc_menu.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/siwc_network.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/siwc_network.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/siwc_network.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/siwc_persistence.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/siwc_persistence.lua",
+        "reason": "Stability 2.4: scoped access-change notification or regression coverage.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/siwc_persistence.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/siwc_store.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/auth/siwc_store.lua",
+        "reason": "Test private directory repair without following links or modifying foreign-owned storage.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/auth/siwc_store.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/standard_menu.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ui/standard_menu.lua",
+        "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Setup submenu size: apply existing level only to Setup-owned panels/lists; preserve default geometry and navigation.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ui/standard_menu.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/structured_response.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/ai/definitions/structured_response.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/ai/definitions/structured_response.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/ultraminimal_geometry.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/cards/ultraminimal_geometry.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Focused dictionary fit 2: Exercise framed editor bounds and positions across font sizes and screen geometries.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/cards/ultraminimal_geometry.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "ai/tests/unified_meanings.lua": {
+      "developer_mapping": {
+        "path": "tests/regression/cards/unified_meanings.lua",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions. Verify first-only translation presentation and, for popup geometry, content-adaptive detail height. Final quality stage 8: model the native Color8 constructor from test initialization and retain contrast/geometry assertions.",
+        "status": "move_edit"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at tests/regression/cards/unified_meanings.lua. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "assets/icons/ai-align-left.svg": {
+      "path": "assets/icons/ai-align-left.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-antonyms-detail.png": {
+      "path": "assets/icons/ai-antonyms-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-antonyms.svg": {
+      "path": "assets/icons/ai-antonyms.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-cards.svg": {
+      "path": "assets/icons/ai-batch-cards.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-gear.svg": {
+      "path": "assets/icons/ai-batch-gear.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-globe.svg": {
+      "path": "assets/icons/ai-batch-globe.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-noexamples.svg": {
+      "path": "assets/icons/ai-batch-noexamples.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-pause.svg": {
+      "path": "assets/icons/ai-batch-pause.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-play.svg": {
+      "path": "assets/icons/ai-batch-play.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-refresh.svg": {
+      "path": "assets/icons/ai-batch-refresh.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-batch-tag.svg": {
+      "path": "assets/icons/ai-batch-tag.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-book-detail.png": {
+      "path": "assets/icons/ai-book-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-book.svg": {
+      "path": "assets/icons/ai-book.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-segments-1.svg": {
+      "path": "assets/icons/ai-cefr-segments-1.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-segments-2.svg": {
+      "path": "assets/icons/ai-cefr-segments-2.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-segments-3.svg": {
+      "path": "assets/icons/ai-cefr-segments-3.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-segments-4.svg": {
+      "path": "assets/icons/ai-cefr-segments-4.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-segments-5.svg": {
+      "path": "assets/icons/ai-cefr-segments-5.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-segments-6.svg": {
+      "path": "assets/icons/ai-cefr-segments-6.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-cefr-selected.svg": {
+      "path": "assets/icons/ai-cefr-selected.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-check.svg": {
+      "path": "assets/icons/ai-check.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-close.svg": {
+      "path": "assets/icons/ai-close.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-down.svg": {
+      "path": "assets/icons/ai-down.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-example-detail.png": {
+      "path": "assets/icons/ai-example-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-example.svg": {
+      "path": "assets/icons/ai-example.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-forms.svg": {
+      "path": "assets/icons/ai-forms.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-info-detail.png": {
+      "path": "assets/icons/ai-info-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-info.svg": {
+      "path": "assets/icons/ai-info.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-ipa-detail.png": {
+      "path": "assets/icons/ai-ipa-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-ipa.svg": {
+      "path": "assets/icons/ai-ipa.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-left.svg": {
+      "path": "assets/icons/ai-left.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-1.svg": {
+      "path": "assets/icons/ai-level-1.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-2.svg": {
+      "path": "assets/icons/ai-level-2.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-3.svg": {
+      "path": "assets/icons/ai-level-3.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-4.svg": {
+      "path": "assets/icons/ai-level-4.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-5.svg": {
+      "path": "assets/icons/ai-level-5.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-6.svg": {
+      "path": "assets/icons/ai-level-6.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-level-auto.svg": {
+      "path": "assets/icons/ai-level-auto.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-link-detail.png": {
+      "path": "assets/icons/ai-link-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-link.svg": {
+      "path": "assets/icons/ai-link.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-off.svg": {
+      "path": "assets/icons/ai-off.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-on.svg": {
+      "path": "assets/icons/ai-on.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-part.svg": {
+      "path": "assets/icons/ai-part.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-quick.svg": {
+      "path": "assets/icons/ai-quick.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-right.svg": {
+      "path": "assets/icons/ai-right.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-shield-check.svg": {
+      "path": "assets/icons/ai-shield-check.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-sliders.svg": {
+      "path": "assets/icons/ai-sliders.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-1.svg": {
+      "path": "assets/icons/ai-spinner-1.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-2.svg": {
+      "path": "assets/icons/ai-spinner-2.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-3.svg": {
+      "path": "assets/icons/ai-spinner-3.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-4.svg": {
+      "path": "assets/icons/ai-spinner-4.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-5.svg": {
+      "path": "assets/icons/ai-spinner-5.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-6.svg": {
+      "path": "assets/icons/ai-spinner-6.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-7.svg": {
+      "path": "assets/icons/ai-spinner-7.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-spinner-8.svg": {
+      "path": "assets/icons/ai-spinner-8.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-synonyms-detail.png": {
+      "path": "assets/icons/ai-synonyms-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-synonyms.svg": {
+      "path": "assets/icons/ai-synonyms.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-translation.svg": {
+      "path": "assets/icons/ai-translation.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-trash.svg": {
+      "path": "assets/icons/ai-trash.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-up.svg": {
+      "path": "assets/icons/ai-up.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-wordforms-detail.png": {
+      "path": "assets/icons/ai-wordforms-detail.png",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-wordforms.svg": {
+      "path": "assets/icons/ai-wordforms.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/ai-wrench.svg": {
+      "path": "assets/icons/ai-wrench.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/clean.svg": {
+      "path": "assets/icons/clean.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/cloud.svg": {
+      "path": "assets/icons/cloud.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/delete.svg": {
+      "path": "assets/icons/delete.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/filter.svg": {
+      "path": "assets/icons/filter.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-advance.svg": {
+      "path": "assets/icons/floating-advance.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-ai.svg": {
+      "path": "assets/icons/floating-ai.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-calendar.svg": {
+      "path": "assets/icons/floating-calendar.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-cloud.svg": {
+      "path": "assets/icons/floating-cloud.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-cram.svg": {
+      "path": "assets/icons/floating-cram.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-exit.svg": {
+      "path": "assets/icons/floating-exit.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-recall.svg": {
+      "path": "assets/icons/floating-recall.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-search.svg": {
+      "path": "assets/icons/floating-search.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-stats.svg": {
+      "path": "assets/icons/floating-stats.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/floating-style.svg": {
+      "path": "assets/icons/floating-style.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/reset.svg": {
+      "path": "assets/icons/reset.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/reverse.svg": {
+      "path": "assets/icons/reverse.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/search.svg": {
+      "path": "assets/icons/search.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-bookmark.svg": {
+      "path": "assets/icons/settings-bookmark.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-chip.svg": {
+      "path": "assets/icons/settings-chip.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-gear.svg": {
+      "path": "assets/icons/settings-gear.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-import.svg": {
+      "path": "assets/icons/settings-import.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-library.svg": {
+      "path": "assets/icons/settings-library.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-minus.svg": {
+      "path": "assets/icons/settings-minus.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-plus.svg": {
+      "path": "assets/icons/settings-plus.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-reset.svg": {
+      "path": "assets/icons/settings-reset.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings-sync.svg": {
+      "path": "assets/icons/settings-sync.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/settings.svg": {
+      "path": "assets/icons/settings.svg",
+      "status": "unchanged"
+    },
+    "assets/icons/stats.svg": {
+      "path": "assets/icons/stats.svg",
+      "status": "unchanged"
+    },
+    "docs/AUTO_AI_STAGE_7_14.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_14.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_14.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_15.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_15.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_15.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_16.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_16.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_16.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_17.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_17.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_17.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_18.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_18.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_18.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_19.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_19.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_19.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_20.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_20.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_20.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_20_1.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_20_1.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_20_1.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_21.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_21.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_21.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_22.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_22.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_22.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_23_1.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_23_1.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_23_1.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/AUTO_AI_STAGE_7_23_2.md": {
+      "developer_mapping": {
+        "path": "docs/history/ai/auto/AUTO_AI_STAGE_7_23_2.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ai/auto/AUTO_AI_STAGE_7_23_2.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/FLIPSIDE_DIAGNOSTICS.md": {
+      "developer_mapping": {
+        "path": "docs/history/diagnostics/FLIPSIDE_DIAGNOSTICS.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/diagnostics/FLIPSIDE_DIAGNOSTICS.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/POPUP_DISMISS_ALL.md": {
+      "developer_mapping": {
+        "path": "docs/history/ui/POPUP_DISMISS_ALL.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/ui/POPUP_DISMISS_ALL.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "docs/SLEEP_OVERLAY_DIAGNOSTICS_REPORT.md": {
+      "developer_mapping": {
+        "path": "docs/history/diagnostics/SLEEP_OVERLAY_DIAGNOSTICS_REPORT.md",
+        "reason": "Stage 09: organize historical documentation, license or regression test; preserve assertions.",
+        "status": "moved"
+      },
+      "path": null,
+      "reason": "Pre-existing compact distribution omission only; recovered in Developer package at docs/history/diagnostics/SLEEP_OVERLAY_DIAGNOSTICS_REPORT.md. Original mapping retained in developer_mapping. Not deleted from development source.",
+      "status": "removed"
+    },
+    "flipside_ai_auto.lua": {
+      "path": "ai/auto/flipside_ai_auto.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_auto_monitor.lua": {
+      "path": "ai/auto/flipside_ai_auto_monitor.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_auto_queue.lua": {
+      "path": "ai/auto/flipside_ai_auto_queue.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_auto_ui.lua": {
+      "path": "ai/auto/flipside_ai_auto_ui.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stability 2.1: Explain the new local waiting states in the existing queue warning. Stability 2.2: Explain specific access errors using existing warning popup. Stability 2.3: Explain access wait and the existing explicit reactivation path.",
+      "status": "move_edit"
+    },
+    "flipside_ai_auto_worker.lua": {
+      "path": "ai/auto/flipside_ai_auto_worker.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stability 01: opt-in passive tracing only. Stability 2.1: Keep unconfigured pending jobs waiting without spending attempts; periodically check local readiness while awake. Stability 2.2: Expose specific diagnostics, preserve legacy reason and explicit retry policy. Stability 2.3: Separate durable access waits from hard worker failures; preserve explicit retry and no automatic requests. Stability 2.5: Grant one retry only for already-loaded access wait, never in-flight or hard failures. Stability 2.6: recover only the persisted unacknowledged access-wait head on a verified access change or manual success; preserve hard blocks, receipts and normal runner gates. Stability 2.11: revalidate obsolete terminal access-wait head identity; acknowledge obsolete events without retry or journal modification. Stability 2.12: Trace coordinator gates, head preparation, attach, recovery signal and cursor acknowledgement without changing scheduling. Stage 7 timer safety: guard schedule registration and invalidate stale callbacks without changing normal delays or queue formats.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_baseline.lua": {
+      "path": "ai/batch/flipside_ai_batch_baseline.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_batch_cache.lua": {
+      "path": "ai/batch/flipside_ai_batch_cache.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_batch_diagnostics.lua": {
+      "path": "ai/batch/flipside_ai_batch_diagnostics.lua",
+      "reason": "Stability 2.10: Allow fixed callback and recovery notification exception stages",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_discovery.lua": {
+      "path": "ai/batch/flipside_ai_batch_discovery.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_batch_popup.lua": {
+      "path": "ai/batch/flipside_ai_batch_popup.lua",
+      "reason": "Intelligent Stage 04: enforce original generation settings during response recovery; update consent or regression expectations. Batch selector: lifecycle-only quantity writes, retained popup and in-memory fallback. Stage 7: scoped popup timer ownership and lifecycle safety; no visual redesign.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_queue.lua": {
+      "path": "ai/batch/flipside_ai_batch_queue.lua",
+      "reason": "Intelligent generation stage 02: distinguish content blocks from technical failures; regression expectations updated where behavior intentionally changes. Intelligent stage 03: Include protected empty cards in existing bounded final sweep.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_recovery.lua": {
+      "path": "ai/batch/flipside_ai_batch_recovery.lua",
+      "reason": "Add targeted simple-example recovery instructions only to individual Quick CEFR retries.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_runner.lua": {
+      "path": "ai/batch/flipside_ai_batch_runner.lua",
+      "reason": "Intelligent generation stage 14: selective recovery of bounded grouped candidates with individual durable receipts and full-first schema protection. Intelligent stage 17: bounded auto transport contention polling and cancellation of idle timers. Intelligent stage 21: Assign distinct content goals before grouped generation. Intelligent stage 24: Pass fresh saved history and retry index.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.; Mixed stage 3: Apply identical Mixed response and fragment validation, and prior-mode history. Stage 7 timer safety: guard schedule registration and invalidate stale callbacks without changing normal delays or queue formats.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_service.lua": {
+      "path": "ai/batch/flipside_ai_batch_service.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stage 7 timer safety: guard schedule registration and invalidate stale callbacks without changing normal delays or queue formats.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_storage.lua": {
+      "path": "ai/batch/flipside_ai_batch_storage.lua",
+      "reason": "Intelligent generation stage 13: Enable grouping for production automatic and batch storage hooks; normal single-object fallback remains supported.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_typography.lua": {
+      "path": "ai/batch/flipside_ai_batch_typography.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stage 06: local question icon removal for native confirmation instances only.",
+      "status": "move_edit"
+    },
+    "flipside_ai_batch_worker.lua": {
+      "path": "ai/batch/flipside_ai_batch_worker.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stability 2.12: Observe subprocess lifecycle in parent only, preserving existing worker behavior. Final quality stage 7: Avoid signaling reaped PID, retain completed response during drain, guard allocation and terminal cleanup.",
+      "status": "move_edit"
+    },
+    "flipside_ai_cefr_review.lua": {
+      "path": "ai/definitions/flipside_ai_cefr_review.lua",
+      "reason": "Resolve recognized irregular and regular inflections for individual Quick only; keep unknown and above-ceiling rejection.",
+      "status": "move_edit"
+    },
+    "flipside_ai_config.lua": {
+      "path": "ai/settings/flipside_ai_config.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stability 2.1: Check current generation route locally before automatic worker starts. Stability 2.5: Check effective active route and ephemeral proof before notifying worker. Stability 2.6: allow verified recovery notifications before normal reader worker initialization when enabled and card bridge is ready.",
+      "status": "move_edit"
+    },
+    "flipside_ai_context.lua": {
+      "path": "ai/context/flipside_ai_context.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.; Intelligent Stage 11: Clarify mode-specific prompts and hidden context fallback Intelligent stage 12: shared adaptive prompt and cached evidence. Intelligent stage 21: Shared mode-aware diversity plan for grouped and additional generation. Intelligent stage 22: Maintain an internal coverage ledger between grouped candidates. Manual length: mode-aware prompt and lightweight definition length scoring.; Individual Quick stage 1: canonical definition contract and word length.",
+      "status": "move_edit"
+    },
+    "flipside_ai_context_popup.lua": {
+      "path": "ai/context/flipside_ai_context_popup.lua",
+      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations. Intelligent stage 24: Pass saved history and retry index for foreground recovery.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose. Manual length: bounded correction and nonblocking fallback; remove duplicate translation selector. Individual AI: scoped progress and scrollable grouped results; preserve explicit Save and footer.; Review-only individual editor lifecycle, pause/resume and frozen request settings, grouped navigation and explicit save.; Individual results: example count, meaning-only preview and page dots.; Individual quantity: Freeze individual requested count, cap published records and isolate each run; Quick alternatives are one record. Individual grouped generation: independent bounded recovery per missing meaning, targeted single-slot retries, hide length advisory in individual display.; Individual Quick stage 1: canonical definition contract and word length.; Individual Quick stage 2: shared canonical definition validation, conservative predicate equivalence, generic placeholder rejection and strict known lexical CEFR ceiling; scoped recovery tests.; Individual Quick stage 3: strict verification of known and unclassified English vocabulary, profile availability, basic clause checks, and same-editor Add; preserve unrelated modes.; Mixed stage 3: Use shared Mixed validation and history in individual generation.; Model discovery stage 4: scoped Kindle catalogue discovery, cache and safe fast-model selection.; Circular gesture-only language selectors and updated regression expectations. Performance and AI meanings sync: Use in-place quantity update when safe; preserve full-render fallback. Selector performance retry: prebuilt fixed-size native states, guarded subwidget repaint and lifecycle-only preference persistence; no debounce tasks. LuaJIT compatibility hotfix: extract quantity, lifecycle and save callbacks from render to reduce captured variables; add developer native compilation gate.; Apply bounded settings and editor geometry on plain and framed review cards.",
+      "status": "move_edit"
+    },
+    "flipside_ai_context_store.lua": {
+      "path": "ai/context/flipside_ai_context_store.lua",
+      "reason": "Intelligent generation stage 02: distinguish content blocks from technical failures; regression expectations updated where behavior intentionally changes. Intelligent generation stage 09: conservative same-language redundancy guard.; Mixed stage 3: Check actual Mixed mode on durable receipts, including replay. Performance and AI meanings sync: Sync AI context definitions with revision and deletion tracking; preserve legacy records and local queue IDs; cache repeated decoding.",
+      "status": "move_edit"
+    },
+    "flipside_ai_define.lua": {
+      "path": "ai/definitions/flipside_ai_define.lua",
+      "reason": "Intelligent generation stage 13: Bounded larger output budget for grouped requests on explicit OpenAI/Anthropic routes; preserve all other provider defaults.",
+      "status": "move_edit"
+    },
+    "flipside_ai_define_view.lua": {
+      "path": "ai/definitions/flipside_ai_define_view.lua",
+      "reason": "Explicit non-opaque modal and regional underlying repaint for AI Define custom views. Focused dictionary fit 2: Constrain and position draft editor inside measured frame; bound preview and scroll overflow. Individual AI: scoped progress and scrollable grouped results; preserve explicit Save and footer.; Content-sized three-stage review-card layout; retain original Tools and legacy views. Compact regular-weight individual result preview; Tools only in setup.; Individual results: example count, meaning-only preview and page dots.; Individual quantity: Show honest partial count when fewer valid definitions are returned. Individual result: suppress length-only draft advisory.; Circular gesture-only language selectors and updated regression expectations. Performance and AI meanings sync: Update only changed quantity cells without recreating modal; retain native UI refresh and fixed geometry. Selector performance retry: prebuilt fixed-size native states, guarded subwidget repaint and lifecycle-only preference persistence; no debounce tasks. Batch selector: prebuilt fixed-size states and bounded native refresh of quantity and dependent labels. Isolation Lab v2: opt-in experimental selection repaint and permanent widget paths; ordinary controller paths unchanged.; Stage 1 local tap-area correction.; Kindle individual setup font and row fit.; Local white/gray card and AI-generation color preference. Restore measured framed Kindle button labels from Kindle-Framed-Font-Direct. Individual result footer and framed progress measured font enlargement.; Moderate individual action/progress typography and reduce only Batch quantity labels. Stage 7: scoped review/spinner timer invalidation or failure isolation of passive sleep diagnostics; no normal refresh policy change.",
+      "status": "move_edit"
+    },
+    "flipside_ai_definition_only.lua": {
+      "path": "ai/definitions/flipside_ai_definition_only.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Intelligent generation stage 09: conservative same-language redundancy guard.; Intelligent Stage 11: Specify complementary meaning by mode Intelligent stage 12: shared adaptive prompt and cached evidence. Intelligent stage 16: avoid repeated local validation work. Intelligent stage 21: Use shared plan for additional definitions with prior wording. Intelligent stage 22: Extract bounded evidence from previous definitions and append as optional prompt guidance. Intelligent stage 23: Add bounded directional coverage of fully recognized simple noun descriptions. Intelligent stage 24: Derive a bounded, mode-aware recovery focus from saved history.; Individual Quick stage 1: canonical definition contract and word length.; Individual Quick stage 2: shared canonical definition validation, conservative predicate equivalence, generic placeholder rejection and strict known lexical CEFR ceiling; scoped recovery tests.; Mixed stage 3: Share existing incomplete Quick detection with Batch and Auto.",
+      "status": "move_edit"
+    },
+    "flipside_ai_device_auth.lua": {
+      "path": "ai/auth/flipside_ai_device_auth.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.; Model discovery stage 4: scoped Kindle catalogue discovery, cache and safe fast-model selection.",
+      "status": "move_edit"
+    },
+    "flipside_ai_device_menu.lua": {
+      "path": "ai/auth/flipside_ai_device_menu.lua",
+      "reason": "Retry a transient session read, and do not erase a still-valid renewal token after a failed local write; preserve invalid-grant/disconnect handling.; Model discovery stage 4: scoped Kindle catalogue discovery, cache and safe fast-model selection.",
+      "status": "move_edit"
+    },
+    "flipside_ai_device_store.lua": {
+      "path": "ai/auth/flipside_ai_device_store.lua",
+      "reason": "Recover interrupted private-directory initialization, and retry one failed local atomic save with all permissions checks.",
+      "status": "move_edit"
+    },
+    "flipside_ai_device_worker.lua": {
+      "path": "ai/auth/flipside_ai_device_worker.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Final quality stage 5: ensure device authorization worker cleanup on exceptions; fault injection.",
+      "status": "move_edit"
+    },
+    "flipside_ai_fast.lua": {
+      "path": "ai/providers/flipside_ai_fast.lua",
+      "reason": "Model discovery stage 2: scoped automatic refresh and model settings integration.",
+      "status": "move_edit"
+    },
+    "flipside_ai_generation_log.lua": {
+      "path": "ai/definitions/flipside_ai_generation_log.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stability 2.2: Allowlist new fixed error codes.",
+      "status": "move_edit"
+    },
+    "flipside_ai_generation_metadata.lua": {
+      "path": "ai/definitions/flipside_ai_generation_metadata.lua",
+      "reason": "Stage 04 relocation; CEFR recovery: record advisory fallback separately from requested level.",
+      "status": "move_edit"
+    },
+    "flipside_ai_languages.lua": {
+      "path": "ai/settings/flipside_ai_languages.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_meaning_cards.lua": {
+      "path": "ai/definitions/flipside_ai_meaning_cards.lua",
+      "reason": "Resolve shipped resources from the installation root, independent of module depth. Stage 04: relocate to documented AI domain; bytes identical to stage 03. Expanded AI meaning dots in gray frame; separate detail pagination. Hide disclosure chevrons and associated tap targets only for gesture-only flashcard faces, keeping centered dots. Show translation only on first saved AI meaning, without changing storage.; Local white/gray card and AI-generation color preference. Header tap toggles saved AI details using the existing local tap widget, excluding the gear.",
+      "status": "move_edit"
+    },
+    "flipside_ai_meaning_pages.lua": {
+      "path": "ai/definitions/flipside_ai_meaning_pages.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_models.lua": {
+      "path": "ai/providers/flipside_ai_models.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "move_edit"
+    },
+    "flipside_ai_preferences.lua": {
+      "path": "ai/settings/flipside_ai_preferences.lua",
+      "reason": "Mixed selection and quantity contract (stage 1), with slot executor preferences integrated in stage 2 where applicable.",
+      "status": "move_edit"
+    },
+    "flipside_ai_providers.lua": {
+      "path": "ai/providers/flipside_ai_providers.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "move_edit"
+    },
+    "flipside_ai_reading.lua": {
+      "path": "ai/context/flipside_ai_reading.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.; Intelligent Stage 05: capture read-only dictionary references on explicit AI action.",
+      "status": "move_edit"
+    },
+    "flipside_ai_response.lua": {
+      "path": "ai/definitions/flipside_ai_response.lua",
+      "reason": "Intelligent generation stage 13: Split bounded grouped responses with the existing strict decoder; keep normal per-slot validation. Intelligent stage 16: avoid repeated local validation work. Intelligent stage 25: conservative linguistic field consistency and non-failure recovery.; Intelligent stage 27: enforce known lexical ceiling at live acceptance boundary.; Intelligent stage 28: targeted CEFR recovery or vocabulary-compatible synthetic fixture, preserve original test purpose.; Individual quantity: Opt-in bounded cap for individual generation only; default grouped response contract unchanged.; Individual Quick stage 1: canonical definition contract and word length.; Mixed stage 3: Strict Mixed response validation and bounded cross-mode history.",
+      "status": "move_edit"
+    },
+    "flipside_ai_sections.lua": {
+      "path": "ai/definitions/flipside_ai_sections.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_settings.lua": {
+      "path": "ai/settings/flipside_ai_settings.lua",
+      "reason": "Model discovery stage 2: scoped automatic refresh and model settings integration.; Provider selector: opt-in circular horizontal swipe, counter-only footer, scoped tests.",
+      "status": "move_edit"
+    },
+    "flipside_ai_siwc.lua": {
+      "path": "ai/auth/flipside_ai_siwc.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stage 6: preserve sessions on incomplete renewal responses and validate refreshed identity/expiry. Stage 8 records this earlier change; runtime bytes unchanged.",
+      "status": "move_edit"
+    },
+    "flipside_ai_siwc_crypto.lua": {
+      "path": "ai/auth/flipside_ai_siwc_crypto.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03.",
+      "status": "moved"
+    },
+    "flipside_ai_siwc_menu.lua": {
+      "path": "ai/auth/flipside_ai_siwc_menu.lua",
+      "reason": "Retry a transient session read, and do not erase a still-valid renewal token after a failed local write; preserve invalid-grant/disconnect handling.",
+      "status": "move_edit"
+    },
+    "flipside_ai_siwc_store.lua": {
+      "path": "ai/auth/flipside_ai_siwc_store.lua",
+      "reason": "Recover interrupted private-directory initialization, and retry one failed local atomic save with all permissions checks.",
+      "status": "move_edit"
+    },
+    "flipside_ai_smooth_frame.lua": {
+      "path": "ai/definitions/flipside_ai_smooth_frame.lua",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Approved popup/dictionary corner fixes: compositing protection after child painting, antialiasing and stable repeated paints.",
+      "status": "move_edit"
+    },
+    "flipside_ai_transport.lua": {
+      "path": "ai/providers/flipside_ai_transport.lua",
+      "reason": "Resolve shipped resources from the installation root, independent of module depth. Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stability 2.12: Pass an optional parent-only observer into background transport; observe start, callback and rejection. Allow exact catalogue GET routes and bounded worker operation; preserve prior transport.; Model discovery stage 4: scoped Kindle catalogue discovery, cache and safe fast-model selection. Final quality stage 7: Clear rejected lifecycle flags and suppress stale callbacks.",
+      "status": "move_edit"
+    },
+    "flipside_calendar_cloud.lua": {
+      "path": "lib/sync/flipside_calendar_cloud.lua",
+      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks.",
+      "status": "move_edit"
+    },
+    "flipside_card_meanings.lua": {
+      "path": "lib/cards/flipside_card_meanings.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Performance and AI meanings sync: Correct storage comment to describe synchronized contextual AI meanings.; Local white/gray card and AI-generation color preference.",
+      "status": "move_edit"
+    },
+    "flipside_compat.lua": {
+      "path": "lib/core/flipside_compat.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04.",
+      "status": "moved"
+    },
+    "flipside_cram_cloud.lua": {
+      "path": "lib/sync/flipside_cram_cloud.lua",
+      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks. Final quality stage 3: verified temporary copies, checked I/O and fail-closed backups.",
+      "status": "move_edit"
+    },
+    "flipside_cram_store.lua": {
+      "path": "lib/review/flipside_cram_store.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stage 4 complement: explicit CRAM Undo/reset evidence and checkpoint recovery. Stage 8 records this earlier change; runtime bytes unchanged.",
+      "status": "move_edit"
+    },
+    "flipside_db.lua": {
+      "path": "lib/database/flipside_db.lua",
+      "reason": "Stage 08: byte-identical domain relocation. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules.",
+      "status": "move_edit"
+    },
+    "flipside_diagnostics.lua": {
+      "path": "lib/diagnostics/flipside_diagnostics.lua",
+      "reason": "Stage 10: Relocate to existing documented domain, preserve bytes and canonical import name. Stability 01: opt-in passive tracing only. Stability 2.1: Allowlist fixed local readiness codes; no secrets. Stability 2.2: Allowlist detailed block event with category, code and HTTP status. Stability 2.3: Allowlist access-wait event with redacted fixed diagnostic fields. Stability 2.5: Allowlist redacted manual-recovery event. Stability 2.12: Allowlisted parent-side Auto AI phases, numeric correlation, and bounded repetitive gate sampling. Stability 3.1: opt-in dictionary lifecycle trace only. Stability 3.2: scoped Kindle Add tap routing or diagnostic phase. Stability 3.3: opt-in Kindle Add input boundary observations only.",
+      "status": "move_edit"
+    },
+    "flipside_dialog_design.lua": {
+      "path": "lib/ui/flipside_dialog_design.lua",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text.; Moderate card-delete confirmation typography.",
+      "status": "move_edit"
+    },
+    "flipside_dictionary_char_selection.lua": {
+      "path": "lib/dictionary/flipside_dictionary_char_selection.lua",
+      "reason": "Stage 07: dictionary domain relocation; byte-identical to stage 06. Stability 03: Recognize the enabled FlipSide action while selection handles are active. Stability 09.5: pass exact dictionary parent to selection handle spec.",
+      "status": "move_edit"
+    },
+    "flipside_dictionary_locks.lua": {
+      "path": "lib/dictionary/flipside_dictionary_locks.lua",
+      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks.",
+      "status": "move_edit"
+    },
+    "flipside_dictionary_touch_offset.lua": {
+      "path": "lib/dictionary/flipside_dictionary_touch_offset.lua",
+      "reason": "Preserve selection handles when standalone offset owns touch displacement; share dictionary selection release interception.",
+      "status": "move_edit"
+    },
+    "flipside_engine.lua": {
+      "path": "lib/core/flipside_engine.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stability 01: opt-in passive tracing only. Stability 03: Use original native dictionary query for manual add and pin removal identity; resolve live button safely. Preserve Auto AI hooks. Stability 3.1: opt-in dictionary lifecycle trace only. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules.",
+      "status": "move_edit"
+    },
+    "flipside_flashcards.lua": {
+      "path": "lib/cards/flipside_flashcards.lua",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "status": "move_edit"
+    },
+    "flipside_floating_review_menu.lua": {
+      "path": "lib/ui/flipside_floating_review_menu.lua",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text.; Stage 1 local tap-area correction. White menus: reversible decorative palette or directly related regression coverage. White menus: include both toggle-row decorative backgrounds; preserve selection colors.",
+      "status": "move_edit"
+    },
+    "flipside_font_picker.lua": {
+      "path": "lib/ui/flipside_font_picker.lua",
+      "reason": "Stage 06: shared UI relocation. Byte-identical to stage 05.",
+      "status": "moved"
+    },
+    "flipside_frame_cover.lua": {
+      "path": "lib/ui/flipside_frame_cover.lua",
+      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations.",
+      "status": "move_edit"
+    },
+    "flipside_full_sentence.lua": {
+      "path": "lib/cards/flipside_full_sentence.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04.",
+      "status": "moved"
+    },
+    "flipside_import.lua": {
+      "path": "lib/database/flipside_import.lua",
+      "reason": "Stage 08: byte-identical domain relocation.",
+      "status": "moved"
+    },
+    "flipside_intensive.lua": {
+      "path": "lib/review/flipside_intensive.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04.",
+      "status": "moved"
+    },
+    "flipside_learning_audit.lua": {
+      "path": "lib/statistics/flipside_learning_audit.lua",
+      "reason": "Learning Analysis cloud network off main UI thread, keep SQLite merge on parent.",
+      "status": "move_edit"
+    },
+    "flipside_mainmenu_style.lua": {
+      "path": "lib/ui/flipside_mainmenu_style.lua",
+      "reason": "Resolve shipped resources from the installation root, independent of module depth. Stage 06: shared UI relocation. Byte-identical to stage 05.",
+      "status": "move_edit"
+    },
+    "flipside_meaning_editor.lua": {
+      "path": "lib/dictionary/flipside_meaning_editor.lua",
+      "reason": "Stage 07: dictionary domain relocation; byte-identical to stage 06.",
+      "status": "moved"
+    },
+    "flipside_meanings_popup.lua": {
+      "path": "lib/dictionary/flipside_meanings_popup.lua",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Hitbox stage 2: scoped horizontal swipe routing or associated regression coverage. Framed meaning pickers: shared circular horizontal swipe routing and endpoint regressions. Saved flashcard meaning fit: adaptive body typography and lossless overflow pages without scrollbars in all card templates.; Local white/gray card and AI-generation color preference. Replace vertical disclosure swipes with header taps, preserving arrows and horizontal navigation; guard stale/covered dialogs. Full card interior tap disclosure, preserving child controls, outside dismissal and guarded no-detail state. Kindle review meaning settings and lists: bounded local font boost and actual wrapped native label sizing.; Use common gear settings safe bounds. Stage 10 physical feedback: use shared destructive-confirmation typography and retain review counter for the fitted Delete ALL confirmation in Default.",
+      "status": "move_edit"
+    },
+    "flipside_migrate.lua": {
+      "path": "lib/database/flipside_migrate.lua",
+      "reason": "Stage 08: byte-identical domain relocation.",
+      "status": "moved"
+    },
+    "flipside_popup_dismiss.lua": {
+      "path": "lib/ui/flipside_popup_dismiss.lua",
+      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations. Stability 07.4: hide the review footer only under the visible owned main menu. Stability 07.5: Keep pure stack visibility valid during suspended review; no change to dirty guards. Work follow-up 9.2: all review overlays hide answer controls; guard taps and extend existing native touch feedback scope; regression for untagged modal. Stability 09.3: dictionary viewer footer exceptions; preserve modal input barrier and center policy; test nested viewer menus and wake. Stability 09.4: restore prompt-only paint for native card dictionary. Stability 09.5: separate result selector, selection handles and native lookup progress paint policies. Stability 09.5.2: Preserve footer for exact native/custom results selector; maintain modal barrier. Stability 09.5.3: owned meaning settings and transitional shield footer exception only. Stability 09.5.4: owned Delete ALL confirmation lifecycle, footer scope and cancellation regression. Stability 09.5.4 Delete card footer only: exact owner exception and regression. Cloud sync progress: exact floating parent paint exception with modal input barrier and regression. Cloud sync completion: preserve exact initiating menu for timed result and failure status; regression covers dismissal and stale parent.",
+      "status": "move_edit"
+    },
+    "flipside_popup_header.lua": {
+      "path": "lib/ui/flipside_popup_header.lua",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text.",
+      "status": "move_edit"
+    },
+    "flipside_quick_cefr.lua": {
+      "path": "ai/definitions/flipside_quick_cefr.lua",
+      "reason": "Expose the existing irregular inflection map without altering legacy rank decisions.",
+      "status": "move_edit"
+    },
+    "flipside_quick_cefr_words.lua": {
+      "path": "ai/definitions/flipside_quick_cefr_words.lua",
+      "reason": "Stage 10: Relocate to existing documented domain, preserve bytes and canonical import name.",
+      "status": "moved"
+    },
+    "flipside_review_mode.lua": {
+      "path": "lib/review/flipside_review_mode.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Post-stage 11: preserve verified Practice/Due choice on reopen and repair stale/missing preference.",
+      "status": "move_edit"
+    },
+    "flipside_review_popup_position.lua": {
+      "path": "lib/ui/flipside_review_popup_position.lua",
+      "reason": "Stage 06: shared UI relocation. Byte-identical to stage 05. Post-stage 11: Shared safe band centered on the screen, used only by the two Kindle menus. Stability 07: align existing review-centered panels with screen center, clamped to safe area.; Common measured clearance above all review controls, including Delete card.",
+      "status": "move_edit"
+    },
+    "flipside_rounded_menu.lua": {
+      "path": "lib/ui/flipside_rounded_menu.lua",
+      "reason": "Stage 06: shared UI relocation. Byte-identical to stage 05.",
+      "status": "moved"
+    },
+    "flipside_saved_meanings.lua": {
+      "path": "lib/dictionary/flipside_saved_meanings.lua",
+      "reason": "Async saved meanings transfer and reconcile local changes after upload. Final quality stage 6: count saved meaning totals without sorting; preserve display and record semantics. Performance and AI meanings sync: Integrate contextual AI transfer into saved meanings sync; avoid redundant identical manual transfers.; Local white/gray card and AI-generation color preference.",
+      "status": "move_edit"
+    },
+    "flipside_selection_handles.lua": {
+      "path": "lib/dictionary/flipside_selection_handles.lua",
+      "reason": "Stage 07: dictionary domain relocation; byte-identical to stage 06. Stability 03: Close the selection overlay and dispatch the explicit FlipSide button tap exactly once. Stability 09.5: tag private handle overlay with exact dictionary parent.",
+      "status": "move_edit"
+    },
+    "flipside_settings_panel.lua": {
+      "path": "lib/ui/flipside_settings_panel.lua",
+      "reason": "Resolve shipped resources from the installation root, independent of module depth. Stage 06: shared UI relocation. Byte-identical to stage 05. Post-stage 11: Fit Kindle Settings landing and categories in the same centered safe band. Stability 4: Use shared stack semantics, retain parent paint suppression and guard landing buttons. White menus: reversible decorative palette or directly related regression coverage. Setup submenu size: apply existing level only to Setup-owned panels/lists; preserve default geometry and navigation.",
+      "status": "move_edit"
+    },
+    "flipside_sleep_trace.lua": {
+      "path": "lib/diagnostics/flipside_sleep_trace.lua",
+      "reason": "Stage 10: Relocate to existing documented domain, preserve bytes and canonical import name. Stage 7: scoped review/spinner timer invalidation or failure isolation of passive sleep diagnostics; no normal refresh policy change.",
+      "status": "move_edit"
+    },
+    "flipside_standard_menu.lua": {
+      "path": "lib/ui/flipside_standard_menu.lua",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Setup submenu size: apply existing level only to Setup-owned panels/lists; preserve default geometry and navigation.",
+      "status": "move_edit"
+    },
+    "flipside_sync.lua": {
+      "path": "lib/sync/flipside_sync.lua",
+      "reason": "Network subprocesses, preserve the actual uploaded baseline, block user edits during transaction and show progress. Cloud sync progress: exact floating parent paint exception with modal input barrier and regression. Cloud sync completion: preserve exact initiating menu for timed result and failure status; regression covers dismissal and stale parent. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules. Final quality stage 3: verified temporary copies, checked I/O and fail-closed backups.",
+      "status": "move_edit"
+    },
+    "flipside_undo_recovery.lua": {
+      "path": "lib/database/flipside_undo_recovery.lua",
+      "reason": "Stage 08: byte-identical domain relocation.",
+      "status": "moved"
+    },
+    "flipside_virtual_filters.lua": {
+      "path": "lib/review/flipside_virtual_filters.lua",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04.",
+      "status": "moved"
+    },
+    "lib/cards/flipside_card_buttons.lua": {
+      "path": "lib/cards/flipside_card_buttons.lua",
+      "reason": "Performance and AI meanings sync: Bounded shared cache of identical rounded-button masks.",
+      "status": "edited"
+    },
+    "lib/cards/flipside_card_content_layout.lua": {
+      "path": "lib/cards/flipside_card_content_layout.lua",
+      "status": "unchanged"
+    },
+    "lib/cards/flipside_card_style_angular.lua": {
+      "path": "lib/cards/flipside_card_style_angular.lua",
+      "reason": "Focused dictionary layout: measured safe interior and content-adaptive sizing; regression coverage. Dictionary fit V3: Separate diagonal corners and straight rail clearance.",
+      "status": "edited"
+    },
+    "lib/cards/flipside_card_style_circuit.lua": {
+      "path": "lib/cards/flipside_card_style_circuit.lua",
+      "reason": "Focused dictionary layout: measured safe interior and content-adaptive sizing; regression coverage. Dictionary fit V3: Measure straight rails and stepped polygon; provide safe width/height alternatives. Performance and AI meanings sync: Bounded reuse of identical circuit geometry and button strokes.",
+      "status": "edited"
+    },
+    "lib/cards/flipside_card_style_classic.lua": {
+      "path": "lib/cards/flipside_card_style_classic.lua",
+      "reason": "Focused dictionary layout: measured safe interior and content-adaptive sizing; regression coverage. Dictionary fit V3: Separate top band, straight rails and bottom corners for useful interior.",
+      "status": "edited"
+    },
+    "lib/sync/flipside_calendar_merge.lua": {
+      "path": "lib/sync/flipside_calendar_merge.lua",
+      "reason": "Stage 4: retain missing calendar records and explicit removal evidence during merge. Stage 8 records this earlier change; runtime bytes unchanged.",
+      "status": "edited"
+    },
+    "lib/sync/flipside_cram_merge.lua": {
+      "path": "lib/sync/flipside_cram_merge.lua",
+      "reason": "Stage 4 and complement: guard ambiguous progress reductions and recognize intentional Undo/reset. Stage 8 records this earlier change; runtime bytes unchanged.",
+      "status": "edited"
+    },
+    "lib/sync/flipside_sync_utils.lua": {
+      "path": "lib/sync/flipside_sync_utils.lua",
+      "reason": "Yield network operations to existing bounded subprocess worker; retain local merges and authentication on parent. Final quality stage 3: verified temporary copies, checked I/O and fail-closed backups.",
+      "status": "edited"
+    },
+    "lib/ui/flipside_icon_store.lua": {
+      "path": "lib/ui/flipside_icon_store.lua",
+      "reason": "Create Android .nomedia in dedicated shipped and generated icon directories, best effort.",
+      "status": "edited"
+    },
+    "lib/ui/flipside_pager_bounds.lua": {
+      "path": "lib/ui/flipside_pager_bounds.lua",
+      "status": "unchanged"
+    },
+    "main.lua": {
+      "path": "main.lua",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "status": "edited"
+    }
+  },
+  "developer_only_files": [
+    "docs/architecture/ISOLATION-LAB.md",
+    "docs/architecture/LATENCY-PROBE.md",
+    "docs/architecture/MIXED-STAGE-1.md",
+    "docs/architecture/MIXED-STAGE-2.md",
+    "docs/architecture/MIXED-STAGE-3.md",
+    "docs/architecture/MODEL-DISCOVERY-STAGE1.md",
+    "docs/architecture/MODEL-DISCOVERY-STAGE2.md",
+    "docs/architecture/MODEL-DISCOVERY-STAGE3.md",
+    "docs/architecture/MODEL-DISCOVERY-STAGE4.md",
+    "docs/architecture/STABILITY-01-DIAGNOSTICS.md",
+    "docs/architecture/STABILITY-02.1-READINESS.md",
+    "docs/architecture/STABILITY-02.10-CALLBACK-RECOVERY.md",
+    "docs/architecture/STABILITY-02.11-OBSOLETE-HEAD.md",
+    "docs/architecture/STABILITY-02.12-AUTO-TRACE.md",
+    "docs/architecture/STABILITY-02.13-INTEGRATED-PIPELINE.md",
+    "docs/architecture/STABILITY-02.2-CLASSIFICATION.md",
+    "docs/architecture/STABILITY-02.3-ACCESS-WAIT.md",
+    "docs/architecture/STABILITY-02.4-ACCESS-EVENTS.md",
+    "docs/architecture/STABILITY-02.5-MANUAL-SUCCESS.md",
+    "docs/architecture/STABILITY-02.6-LEGACY-ACCESS-RECOVERY.md",
+    "docs/architecture/STABILITY-02.7-AI-FINAL-AUDIT.md",
+    "docs/architecture/STABILITY-02.8-BUSY-RECOVERY.md",
+    "docs/architecture/STABILITY-02.9-TRANSPORT-AUDIT.md",
+    "docs/architecture/STABILITY-03-DICTIONARY-ADD.md",
+    "docs/architecture/STABILITY-03.1-FIRST-OPEN-TRACE.md",
+    "docs/architecture/STABILITY-03.2-FIRST-OPEN-ADD.md",
+    "docs/architecture/STABILITY-03.3-INPUT-TRACE.md",
+    "docs/architecture/STABILITY-03.5-DICTIONARY-CLEANUP.md",
+    "docs/architecture/STABILITY-04-POPUP-LIFECYCLE.md",
+    "docs/architecture/STABILITY-04.1-MODAL-PRIORITY.md",
+    "docs/architecture/STABILITY-04.2-OWNED-LIFECYCLE.md",
+    "docs/architecture/STABILITY-05-BACK.md",
+    "docs/architecture/STABILITY-05.1-DEVICE-BACK.md",
+    "docs/architecture/STABILITY-06-WHITE-MASK.md",
+    "docs/architecture/STAGE-03-VALIDATION.md",
+    "docs/architecture/STAGE-04-VALIDATION.md",
+    "docs/architecture/STAGE-05-VALIDATION.md",
+    "docs/architecture/STAGE-06-VALIDATION.md",
+    "docs/architecture/STAGE-07-VALIDATION.md",
+    "docs/architecture/STAGE-08-VALIDATION.md",
+    "docs/architecture/STAGE-09-VALIDATION.md",
+    "docs/architecture/STAGE-10-VALIDATION.md",
+    "docs/architecture/STAGE-11-VALIDATION.md",
+    "docs/history/README.md",
+    "docs/history/ai/auto/AUTO-STAGE-3-QUEUE-RECOVERY.md",
+    "docs/history/ai/auto/AUTO-STAGE-4-PROVIDER-BACKOFF.md",
+    "docs/history/ai/auto/AUTO-STAGE-5-FINAL-AUDIT.md",
+    "docs/history/ai/auto/AUTO-STAGE-7.12.md",
+    "docs/history/ai/auto/AUTO-STAGE-7.13.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_14.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_15.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_16.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_17.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_18.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_19.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_20.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_20_1.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_21.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_22.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_23_1.md",
+    "docs/history/ai/auto/AUTO_AI_STAGE_7_23_2.md",
+    "docs/history/ai/batch/BATCH-STAGE-1.md",
+    "docs/history/ai/batch/BATCH-STAGE-2.md",
+    "docs/history/ai/batch/BATCH-STAGE-3.md",
+    "docs/history/ai/batch/BATCH-STAGE-4.md",
+    "docs/history/ai/batch/BATCH-STAGE-5.md",
+    "docs/history/ai/batch/BATCH-STAGE-6.2.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.1.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.2.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.24.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.3.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.4.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.5.1.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.5.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.6.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.7.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.9-OPTIMIZATION.md",
+    "docs/history/ai/batch/BATCH-STAGE-7.9.1.md",
+    "docs/history/ai/foundation/CEFR-ADVISORY-STAGE-5.md",
+    "docs/history/ai/foundation/CONTEXT-EXTRACTION-FIX.md",
+    "docs/history/ai/foundation/KINDLE-DEVICE-LOGIN.md",
+    "docs/history/ai/foundation/PHASE-4.md",
+    "docs/history/ai/foundation/PHASE-5.md",
+    "docs/history/ai/foundation/QUICK-CEFR.md",
+    "docs/history/ai/foundation/README.md",
+    "docs/history/diagnostics/FLIPSIDE_DIAGNOSTICS.md",
+    "docs/history/diagnostics/SLEEP_OVERLAY_DIAGNOSTICS_REPORT.md",
+    "docs/history/ui/POPUP_DISMISS_ALL.md",
+    "tests/fixtures/retired_diagnostics/flipside_isolation_lab.lua",
+    "tests/fixtures/retired_diagnostics/flipside_latency_probe.lua",
+    "tests/fixtures/structured_fixture.lua",
+    "tests/history/stability-03.2-03.3/first_open_add_dispatch.lua",
+    "tests/history/stability-03.2-03.3/first_open_input_trace.lua",
+    "tests/regression/ai/auth/device_auth.lua",
+    "tests/regression/ai/auth/device_background_transport.lua",
+    "tests/regression/ai/auth/device_catalogue.lua",
+    "tests/regression/ai/auth/device_menu.lua",
+    "tests/regression/ai/auth/device_store.lua",
+    "tests/regression/ai/auth/device_transport.lua",
+    "tests/regression/ai/auth/device_worker.lua",
+    "tests/regression/ai/auth/native_persistence.lua",
+    "tests/regression/ai/auth/siwc.lua",
+    "tests/regression/ai/auth/siwc_catalogue_cache.lua",
+    "tests/regression/ai/auth/siwc_menu.lua",
+    "tests/regression/ai/auth/siwc_network.lua",
+    "tests/regression/ai/auth/siwc_persistence.lua",
+    "tests/regression/ai/auth/siwc_store.lua",
+    "tests/regression/ai/auto/auto_access_events.lua",
+    "tests/regression/ai/auto/auto_access_wait.lua",
+    "tests/regression/ai/auto/auto_auth_recovery.lua",
+    "tests/regression/ai/auto/auto_busy_recovery.lua",
+    "tests/regression/ai/auto/auto_compaction.lua",
+    "tests/regression/ai/auto/auto_conflicts.lua",
+    "tests/regression/ai/auto/auto_current_provider.lua",
+    "tests/regression/ai/auto/auto_deletion.lua",
+    "tests/regression/ai/auto/auto_detection.lua",
+    "tests/regression/ai/auto/auto_diagnostic_trace.lua",
+    "tests/regression/ai/auto/auto_full_subscription_pipeline.lua",
+    "tests/regression/ai/auto/auto_legacy_access_recovery.lua",
+    "tests/regression/ai/auto/auto_manual_coordination.lua",
+    "tests/regression/ai/auto/auto_manual_success.lua",
+    "tests/regression/ai/auto/auto_monitor.lua",
+    "tests/regression/ai/auto/auto_obsolete_head.lua",
+    "tests/regression/ai/auto/auto_preferences_ui.lua",
+    "tests/regression/ai/auto/auto_queue.lua",
+    "tests/regression/ai/auto/auto_segment_rollover.lua",
+    "tests/regression/ai/auto/auto_setup_readiness.lua",
+    "tests/regression/ai/auto/auto_sleep_network.lua",
+    "tests/regression/ai/auto/auto_stability_integration.lua",
+    "tests/regression/ai/auto/auto_stage3_recovery.lua",
+    "tests/regression/ai/auto/auto_stage4_backoff.lua",
+    "tests/regression/ai/auto/auto_stage5_integration.lua",
+    "tests/regression/ai/auto/auto_toggle_worker.lua",
+    "tests/regression/ai/auto/auto_worker.lua",
+    "tests/regression/ai/auto/auto_worker_recovery.lua",
+    "tests/regression/ai/auto/mixed_auto_worker.lua",
+    "tests/regression/ai/batch/batch_access_classification.lua",
+    "tests/regression/ai/batch/batch_adaptive_recovery.lua",
+    "tests/regression/ai/batch/batch_anti_failure.lua",
+    "tests/regression/ai/batch/batch_append.lua",
+    "tests/regression/ai/batch/batch_auto_recovery.lua",
+    "tests/regression/ai/batch/batch_background_optimization.lua",
+    "tests/regression/ai/batch/batch_callback_guard.lua",
+    "tests/regression/ai/batch/batch_context_accuracy.lua",
+    "tests/regression/ai/batch/batch_dictionary_recovery.lua",
+    "tests/regression/ai/batch/batch_discovery.lua",
+    "tests/regression/ai/batch/batch_discovery_cache.lua",
+    "tests/regression/ai/batch/batch_first_meaning.lua",
+    "tests/regression/ai/batch/batch_gray_layout.lua",
+    "tests/regression/ai/batch/batch_grouped_generation.lua",
+    "tests/regression/ai/batch/batch_manual_retry.lua",
+    "tests/regression/ai/batch/batch_model_fallback.lua",
+    "tests/regression/ai/batch/batch_popup.lua",
+    "tests/regression/ai/batch/batch_queue.lua",
+    "tests/regression/ai/batch/batch_recovery.lua",
+    "tests/regression/ai/batch/batch_recovery_policy.lua",
+    "tests/regression/ai/batch/batch_retry_preferences.lua",
+    "tests/regression/ai/batch/batch_runner.lua",
+    "tests/regression/ai/batch/batch_semantic_diversity.lua",
+    "tests/regression/ai/batch/batch_sleep_recovery.lua",
+    "tests/regression/ai/batch/batch_smart_recovery.lua",
+    "tests/regression/ai/batch/batch_storage.lua",
+    "tests/regression/ai/batch/batch_subscription_fallback.lua",
+    "tests/regression/ai/batch/batch_worker.lua",
+    "tests/regression/ai/batch/delete_today_ai.lua",
+    "tests/regression/ai/batch/mixed_slots.lua",
+    "tests/regression/ai/context/adaptive_prompt.lua",
+    "tests/regression/ai/context/context.lua",
+    "tests/regression/ai/context/context_sessions.lua",
+    "tests/regression/ai/context/coverage_hints.lua",
+    "tests/regression/ai/context/diversity_plan.lua",
+    "tests/regression/ai/context/general_context.lua",
+    "tests/regression/ai/context/individual_three_stage_controller.lua",
+    "tests/regression/ai/context/lightweight_validation.lua",
+    "tests/regression/ai/context/mixed_individual.lua",
+    "tests/regression/ai/context/mode_specific_generation.lua",
+    "tests/regression/ai/context/quantity_selection_lifecycle.lua",
+    "tests/regression/ai/context/reading_ai.lua",
+    "tests/regression/ai/context/semantic_novelty.lua",
+    "tests/regression/ai/context/sentence_context.lua",
+    "tests/regression/ai/context/targeted_recovery.lua",
+    "tests/regression/ai/context/unified_manual_generation.lua",
+    "tests/regression/ai/definitions/advanced_contract.lua",
+    "tests/regression/ai/definitions/ai_sections.lua",
+    "tests/regression/ai/definitions/cefr_advisory.lua",
+    "tests/regression/ai/definitions/cefr_lexicon.lua",
+    "tests/regression/ai/definitions/cefr_prompt.lua",
+    "tests/regression/ai/definitions/definition_mode_switch.lua",
+    "tests/regression/ai/definitions/generation_log.lua",
+    "tests/regression/ai/definitions/generation_metadata.lua",
+    "tests/regression/ai/definitions/generation_preferences.lua",
+    "tests/regression/ai/definitions/individual_quick_cefr_final.lua",
+    "tests/regression/ai/definitions/individual_quick_cefr_inflections.lua",
+    "tests/regression/ai/definitions/individual_quick_contract.lua",
+    "tests/regression/ai/definitions/individual_three_stage_layout.lua",
+    "tests/regression/ai/definitions/linguistic_fields.lua",
+    "tests/regression/ai/definitions/mixed_final_contract.lua",
+    "tests/regression/ai/definitions/mixed_selection.lua",
+    "tests/regression/ai/definitions/quick_cefr.lua",
+    "tests/regression/ai/definitions/regenerate_add_meaning.lua",
+    "tests/regression/ai/definitions/strict_cefr.lua",
+    "tests/regression/ai/definitions/structured_response.lua",
+    "tests/regression/ai/providers/deadline.lua",
+    "tests/regression/ai/providers/fast.lua",
+    "tests/regression/ai/providers/gemini503.lua",
+    "tests/regression/ai/providers/model_discovery.lua",
+    "tests/regression/ai/providers/model_management.lua",
+    "tests/regression/ai/providers/phase1.lua",
+    "tests/regression/ai/providers/phase2.lua",
+    "tests/regression/ai/providers/response_recovery.lua",
+    "tests/regression/cards/browse_render_reuse.lua",
+    "tests/regression/cards/meaning_cards.lua",
+    "tests/regression/cards/meaning_frame_geometry.lua",
+    "tests/regression/cards/meaning_pages.lua",
+    "tests/regression/cards/meaning_tabs.lua",
+    "tests/regression/cards/paint_cache.lua",
+    "tests/regression/cards/ultraminimal_geometry.lua",
+    "tests/regression/cards/unified_meanings.lua",
+    "tests/regression/dictionary/add_original_word.lua",
+    "tests/regression/dictionary/card_dictionary_footer.lua",
+    "tests/regression/dictionary/card_meaning_deletion.lua",
+    "tests/regression/dictionary/dictionary_adaptive_cache.lua",
+    "tests/regression/dictionary/dictionary_mode.lua",
+    "tests/regression/dictionary/dictionary_numbered_popup.lua",
+    "tests/regression/dictionary/dictionary_reference.lua",
+    "tests/regression/dictionary/dictionary_sense_selection.lua",
+    "tests/regression/dictionary/dictionary_split_row.lua",
+    "tests/regression/dictionary/first_open_cleanup.lua",
+    "tests/regression/dictionary/first_open_trace.lua",
+    "tests/regression/dictionary/meaning_options_outside.lua",
+    "tests/regression/dictionary/meaning_popup_toggle.lua",
+    "tests/regression/dictionary/saved_detection_real.lua",
+    "tests/regression/dictionary/saved_meaning_counts.lua",
+    "tests/regression/dictionary/selection_handles_legacy_offset.lua",
+    "tests/regression/review/ai_context_sync.lua",
+    "tests/regression/review/cards_sync_destination.lua",
+    "tests/regression/review/delete_confirmation_fit.lua",
+    "tests/regression/review/floating_exit_footer.lua",
+    "tests/regression/review/floating_library_management.lua",
+    "tests/regression/review/floating_review_menu.lua",
+    "tests/regression/review/native_multiswipe_exit.lua",
+    "tests/regression/review/review_mode_persistence.lua",
+    "tests/regression/review/review_popup_center_mask.lua",
+    "tests/regression/review/review_popup_position.lua",
+    "tests/regression/review/sync_backup_io.lua",
+    "tests/regression/review/timer_work_budget.lua",
+    "tests/regression/ui/ai_selector_outside.lua",
+    "tests/regression/ui/auth_modal_priority.lua",
+    "tests/regression/ui/auth_popup_lifecycle.lua",
+    "tests/regression/ui/dialog_design.lua",
+    "tests/regression/ui/external_update_notice.lua",
+    "tests/regression/ui/framed_popup_corner_composition.lua",
+    "tests/regression/ui/isolation_lab.lua",
+    "tests/regression/ui/latency_probe.lua",
+    "tests/regression/ui/menu_typography.lua",
+    "tests/regression/ui/native_menu_dismiss.lua",
+    "tests/regression/ui/native_menu_outside_event.lua",
+    "tests/regression/ui/native_menu_swipe.lua",
+    "tests/regression/ui/native_menu_tap.lua",
+    "tests/regression/ui/normal_release_startup.lua",
+    "tests/regression/ui/popup_dismiss_all.lua",
+    "tests/regression/ui/retained_popup_lifecycle.lua",
+    "tests/regression/ui/settings_panel.lua",
+    "tests/regression/ui/stability_trace.lua",
+    "tests/regression/ui/standard_menu.lua",
+    "tests/regression/ui/tap_bounds.lua",
+    "tests/regression/ui/transparent_review_panels.lua"
+  ],
+  "distribution": "compact",
+  "expected_files": [
+    "AGENTS.md",
+    "COPYING",
+    "NOTICE.txt",
+    "README.md",
+    "_meta.lua",
+    "ai/auth/flipside_ai_device_auth.lua",
+    "ai/auth/flipside_ai_device_menu.lua",
+    "ai/auth/flipside_ai_device_store.lua",
+    "ai/auth/flipside_ai_device_worker.lua",
+    "ai/auth/flipside_ai_siwc.lua",
+    "ai/auth/flipside_ai_siwc_crypto.lua",
+    "ai/auth/flipside_ai_siwc_menu.lua",
+    "ai/auth/flipside_ai_siwc_store.lua",
+    "ai/auto/flipside_ai_auto.lua",
+    "ai/auto/flipside_ai_auto_monitor.lua",
+    "ai/auto/flipside_ai_auto_queue.lua",
+    "ai/auto/flipside_ai_auto_ui.lua",
+    "ai/auto/flipside_ai_auto_worker.lua",
+    "ai/batch/flipside_ai_batch_baseline.lua",
+    "ai/batch/flipside_ai_batch_cache.lua",
+    "ai/batch/flipside_ai_batch_diagnostics.lua",
+    "ai/batch/flipside_ai_batch_discovery.lua",
+    "ai/batch/flipside_ai_batch_popup.lua",
+    "ai/batch/flipside_ai_batch_queue.lua",
+    "ai/batch/flipside_ai_batch_recovery.lua",
+    "ai/batch/flipside_ai_batch_runner.lua",
+    "ai/batch/flipside_ai_batch_service.lua",
+    "ai/batch/flipside_ai_batch_storage.lua",
+    "ai/batch/flipside_ai_batch_typography.lua",
+    "ai/batch/flipside_ai_batch_worker.lua",
+    "ai/context/flipside_ai_context.lua",
+    "ai/context/flipside_ai_context_popup.lua",
+    "ai/context/flipside_ai_context_store.lua",
+    "ai/context/flipside_ai_reading.lua",
+    "ai/definitions/flipside_ai_cefr_review.lua",
+    "ai/definitions/flipside_ai_define.lua",
+    "ai/definitions/flipside_ai_define_view.lua",
+    "ai/definitions/flipside_ai_definition_only.lua",
+    "ai/definitions/flipside_ai_generation_log.lua",
+    "ai/definitions/flipside_ai_generation_metadata.lua",
+    "ai/definitions/flipside_ai_meaning_cards.lua",
+    "ai/definitions/flipside_ai_meaning_pages.lua",
+    "ai/definitions/flipside_ai_response.lua",
+    "ai/definitions/flipside_ai_sections.lua",
+    "ai/definitions/flipside_ai_smooth_frame.lua",
+    "ai/definitions/flipside_cefr_lexicon.lua",
+    "ai/definitions/flipside_quick_cefr.lua",
+    "ai/definitions/flipside_quick_cefr_words.lua",
+    "ai/providers/flipside_ai_fast.lua",
+    "ai/providers/flipside_ai_model_discovery.lua",
+    "ai/providers/flipside_ai_models.lua",
+    "ai/providers/flipside_ai_providers.lua",
+    "ai/providers/flipside_ai_transport.lua",
+    "ai/settings/flipside_ai_config.lua",
+    "ai/settings/flipside_ai_languages.lua",
+    "ai/settings/flipside_ai_local_settings.lua",
+    "ai/settings/flipside_ai_preferences.lua",
+    "ai/settings/flipside_ai_settings.lua",
+    "assets/icons/.nomedia",
+    "assets/icons/ai-align-left.svg",
+    "assets/icons/ai-antonyms-detail.png",
+    "assets/icons/ai-antonyms.svg",
+    "assets/icons/ai-batch-cards.svg",
+    "assets/icons/ai-batch-gear.svg",
+    "assets/icons/ai-batch-globe.svg",
+    "assets/icons/ai-batch-noexamples.svg",
+    "assets/icons/ai-batch-pause.svg",
+    "assets/icons/ai-batch-play.svg",
+    "assets/icons/ai-batch-refresh.svg",
+    "assets/icons/ai-batch-tag.svg",
+    "assets/icons/ai-book-detail.png",
+    "assets/icons/ai-book.svg",
+    "assets/icons/ai-cefr-segments-1.svg",
+    "assets/icons/ai-cefr-segments-2.svg",
+    "assets/icons/ai-cefr-segments-3.svg",
+    "assets/icons/ai-cefr-segments-4.svg",
+    "assets/icons/ai-cefr-segments-5.svg",
+    "assets/icons/ai-cefr-segments-6.svg",
+    "assets/icons/ai-cefr-selected.svg",
+    "assets/icons/ai-check.svg",
+    "assets/icons/ai-close.svg",
+    "assets/icons/ai-down.svg",
+    "assets/icons/ai-example-detail.png",
+    "assets/icons/ai-example.svg",
+    "assets/icons/ai-forms.svg",
+    "assets/icons/ai-info-detail.png",
+    "assets/icons/ai-info.svg",
+    "assets/icons/ai-ipa-detail.png",
+    "assets/icons/ai-ipa.svg",
+    "assets/icons/ai-left.svg",
+    "assets/icons/ai-level-1.svg",
+    "assets/icons/ai-level-2.svg",
+    "assets/icons/ai-level-3.svg",
+    "assets/icons/ai-level-4.svg",
+    "assets/icons/ai-level-5.svg",
+    "assets/icons/ai-level-6.svg",
+    "assets/icons/ai-level-auto.svg",
+    "assets/icons/ai-link-detail.png",
+    "assets/icons/ai-link.svg",
+    "assets/icons/ai-off.svg",
+    "assets/icons/ai-on.svg",
+    "assets/icons/ai-part.svg",
+    "assets/icons/ai-quick.svg",
+    "assets/icons/ai-right.svg",
+    "assets/icons/ai-shield-check.svg",
+    "assets/icons/ai-sliders.svg",
+    "assets/icons/ai-spinner-1.svg",
+    "assets/icons/ai-spinner-2.svg",
+    "assets/icons/ai-spinner-3.svg",
+    "assets/icons/ai-spinner-4.svg",
+    "assets/icons/ai-spinner-5.svg",
+    "assets/icons/ai-spinner-6.svg",
+    "assets/icons/ai-spinner-7.svg",
+    "assets/icons/ai-spinner-8.svg",
+    "assets/icons/ai-synonyms-detail.png",
+    "assets/icons/ai-synonyms.svg",
+    "assets/icons/ai-translation.svg",
+    "assets/icons/ai-trash.svg",
+    "assets/icons/ai-up.svg",
+    "assets/icons/ai-wordforms-detail.png",
+    "assets/icons/ai-wordforms.svg",
+    "assets/icons/ai-wrench.svg",
+    "assets/icons/clean.svg",
+    "assets/icons/cloud.svg",
+    "assets/icons/delete.svg",
+    "assets/icons/filter.svg",
+    "assets/icons/floating-advance.svg",
+    "assets/icons/floating-ai.svg",
+    "assets/icons/floating-calendar.svg",
+    "assets/icons/floating-cloud.svg",
+    "assets/icons/floating-cram.svg",
+    "assets/icons/floating-exit.svg",
+    "assets/icons/floating-recall.svg",
+    "assets/icons/floating-search.svg",
+    "assets/icons/floating-stats.svg",
+    "assets/icons/floating-style.svg",
+    "assets/icons/reset.svg",
+    "assets/icons/reverse.svg",
+    "assets/icons/search.svg",
+    "assets/icons/settings-bookmark.svg",
+    "assets/icons/settings-card-background.svg",
+    "assets/icons/settings-chip.svg",
+    "assets/icons/settings-gear.svg",
+    "assets/icons/settings-import.svg",
+    "assets/icons/settings-library.svg",
+    "assets/icons/settings-menu-background.svg",
+    "assets/icons/settings-menu-grow.svg",
+    "assets/icons/settings-menu-shrink.svg",
+    "assets/icons/settings-minus.svg",
+    "assets/icons/settings-plus.svg",
+    "assets/icons/settings-reset.svg",
+    "assets/icons/settings-sync.svg",
+    "assets/icons/settings.svg",
+    "assets/icons/stats.svg",
+    "docs/DICTIONARY.md",
+    "docs/RELEASE-NOTES.md",
+    "docs/RELEASE-VALIDATION.md",
+    "docs/architecture/ARCHITECTURE.md",
+    "docs/architecture/BASELINE-TESTS.json",
+    "docs/architecture/BASELINE.json",
+    "docs/architecture/CHANGE-PLAN.example.json",
+    "docs/architecture/CHANGELOG.md",
+    "docs/architecture/CONTRIBUTING.md",
+    "docs/architecture/STRUCTURE.json",
+    "docs/licenses/koassistant/LICENSE-KOAssistant.txt",
+    "docs/licenses/koassistant/NOTICE.txt",
+    "lib/cards/flipside_card_buttons.lua",
+    "lib/cards/flipside_card_content_layout.lua",
+    "lib/cards/flipside_card_meanings.lua",
+    "lib/cards/flipside_card_style_angular.lua",
+    "lib/cards/flipside_card_style_circuit.lua",
+    "lib/cards/flipside_card_style_classic.lua",
+    "lib/cards/flipside_flashcards.lua",
+    "lib/cards/flipside_full_sentence.lua",
+    "lib/core/flipside_compat.lua",
+    "lib/core/flipside_engine.lua",
+    "lib/core/flipside_loader.lua",
+    "lib/database/flipside_db.lua",
+    "lib/database/flipside_import.lua",
+    "lib/database/flipside_migrate.lua",
+    "lib/database/flipside_undo_recovery.lua",
+    "lib/diagnostics/flipside_diagnostics.lua",
+    "lib/diagnostics/flipside_sleep_trace.lua",
+    "lib/dictionary/flipside_dictionary_char_selection.lua",
+    "lib/dictionary/flipside_dictionary_locks.lua",
+    "lib/dictionary/flipside_dictionary_reference.lua",
+    "lib/dictionary/flipside_dictionary_touch_offset.lua",
+    "lib/dictionary/flipside_meaning_editor.lua",
+    "lib/dictionary/flipside_meanings_popup.lua",
+    "lib/dictionary/flipside_saved_meanings.lua",
+    "lib/dictionary/flipside_selection_handles.lua",
+    "lib/review/flipside_cram_store.lua",
+    "lib/review/flipside_intensive.lua",
+    "lib/review/flipside_review_mode.lua",
+    "lib/review/flipside_virtual_filters.lua",
+    "lib/statistics/flipside_learning_audit.lua",
+    "lib/sync/flipside_calendar_cloud.lua",
+    "lib/sync/flipside_calendar_merge.lua",
+    "lib/sync/flipside_cram_cloud.lua",
+    "lib/sync/flipside_cram_merge.lua",
+    "lib/sync/flipside_sync.lua",
+    "lib/sync/flipside_sync_utils.lua",
+    "lib/ui/flipside_dialog_design.lua",
+    "lib/ui/flipside_floating_review_menu.lua",
+    "lib/ui/flipside_font_picker.lua",
+    "lib/ui/flipside_frame_cover.lua",
+    "lib/ui/flipside_icon_store.lua",
+    "lib/ui/flipside_mainmenu_style.lua",
+    "lib/ui/flipside_pager_bounds.lua",
+    "lib/ui/flipside_popup_dismiss.lua",
+    "lib/ui/flipside_popup_header.lua",
+    "lib/ui/flipside_review_popup_position.lua",
+    "lib/ui/flipside_rounded_menu.lua",
+    "lib/ui/flipside_settings_panel.lua",
+    "lib/ui/flipside_standard_menu.lua",
+    "lib/ui/flipside_tap_bounds.lua",
+    "main.lua",
+    "tests/README.md",
+    "tests/tools/regression_bootstrap.lua",
+    "tests/tools/run_regression.py",
+    "tests/tools/test_module_loader.lua",
+    "tests/tools/test_module_registry.py",
+    "tests/tools/test_questionless_confirm.lua",
+    "tests/tools/test_structure.py",
+    "tests/tools/validate_luajit.py",
+    "tests/tools/validate_structure.lua",
+    "tests/tools/validate_structure.py"
+  ],
+  "final_root": [
+    "AGENTS.md",
+    "COPYING",
+    "NOTICE.txt",
+    "README.md",
+    "_meta.lua",
+    "ai",
+    "assets",
+    "docs",
+    "lib",
+    "main.lua",
+    "tests"
+  ],
+  "legacy_root_exceptions": [],
+  "modules": {
+    "flipside_ai_auto": "ai/auto/flipside_ai_auto.lua",
+    "flipside_ai_auto_monitor": "ai/auto/flipside_ai_auto_monitor.lua",
+    "flipside_ai_auto_queue": "ai/auto/flipside_ai_auto_queue.lua",
+    "flipside_ai_auto_ui": "ai/auto/flipside_ai_auto_ui.lua",
+    "flipside_ai_auto_worker": "ai/auto/flipside_ai_auto_worker.lua",
+    "flipside_ai_batch_baseline": "ai/batch/flipside_ai_batch_baseline.lua",
+    "flipside_ai_batch_cache": "ai/batch/flipside_ai_batch_cache.lua",
+    "flipside_ai_batch_diagnostics": "ai/batch/flipside_ai_batch_diagnostics.lua",
+    "flipside_ai_batch_discovery": "ai/batch/flipside_ai_batch_discovery.lua",
+    "flipside_ai_batch_popup": "ai/batch/flipside_ai_batch_popup.lua",
+    "flipside_ai_batch_queue": "ai/batch/flipside_ai_batch_queue.lua",
+    "flipside_ai_batch_recovery": "ai/batch/flipside_ai_batch_recovery.lua",
+    "flipside_ai_batch_runner": "ai/batch/flipside_ai_batch_runner.lua",
+    "flipside_ai_batch_service": "ai/batch/flipside_ai_batch_service.lua",
+    "flipside_ai_batch_storage": "ai/batch/flipside_ai_batch_storage.lua",
+    "flipside_ai_batch_typography": "ai/batch/flipside_ai_batch_typography.lua",
+    "flipside_ai_batch_worker": "ai/batch/flipside_ai_batch_worker.lua",
+    "flipside_ai_cefr_review": "ai/definitions/flipside_ai_cefr_review.lua",
+    "flipside_ai_config": "ai/settings/flipside_ai_config.lua",
+    "flipside_ai_context": "ai/context/flipside_ai_context.lua",
+    "flipside_ai_context_popup": "ai/context/flipside_ai_context_popup.lua",
+    "flipside_ai_context_store": "ai/context/flipside_ai_context_store.lua",
+    "flipside_ai_define": "ai/definitions/flipside_ai_define.lua",
+    "flipside_ai_define_view": "ai/definitions/flipside_ai_define_view.lua",
+    "flipside_ai_definition_only": "ai/definitions/flipside_ai_definition_only.lua",
+    "flipside_ai_device_auth": "ai/auth/flipside_ai_device_auth.lua",
+    "flipside_ai_device_menu": "ai/auth/flipside_ai_device_menu.lua",
+    "flipside_ai_device_store": "ai/auth/flipside_ai_device_store.lua",
+    "flipside_ai_device_worker": "ai/auth/flipside_ai_device_worker.lua",
+    "flipside_ai_fast": "ai/providers/flipside_ai_fast.lua",
+    "flipside_ai_generation_log": "ai/definitions/flipside_ai_generation_log.lua",
+    "flipside_ai_generation_metadata": "ai/definitions/flipside_ai_generation_metadata.lua",
+    "flipside_ai_languages": "ai/settings/flipside_ai_languages.lua",
+    "flipside_ai_local_settings": "ai/settings/flipside_ai_local_settings.lua",
+    "flipside_ai_meaning_cards": "ai/definitions/flipside_ai_meaning_cards.lua",
+    "flipside_ai_meaning_pages": "ai/definitions/flipside_ai_meaning_pages.lua",
+    "flipside_ai_model_discovery": "ai/providers/flipside_ai_model_discovery.lua",
+    "flipside_ai_models": "ai/providers/flipside_ai_models.lua",
+    "flipside_ai_preferences": "ai/settings/flipside_ai_preferences.lua",
+    "flipside_ai_providers": "ai/providers/flipside_ai_providers.lua",
+    "flipside_ai_reading": "ai/context/flipside_ai_reading.lua",
+    "flipside_ai_response": "ai/definitions/flipside_ai_response.lua",
+    "flipside_ai_sections": "ai/definitions/flipside_ai_sections.lua",
+    "flipside_ai_settings": "ai/settings/flipside_ai_settings.lua",
+    "flipside_ai_siwc": "ai/auth/flipside_ai_siwc.lua",
+    "flipside_ai_siwc_crypto": "ai/auth/flipside_ai_siwc_crypto.lua",
+    "flipside_ai_siwc_menu": "ai/auth/flipside_ai_siwc_menu.lua",
+    "flipside_ai_siwc_store": "ai/auth/flipside_ai_siwc_store.lua",
+    "flipside_ai_smooth_frame": "ai/definitions/flipside_ai_smooth_frame.lua",
+    "flipside_ai_transport": "ai/providers/flipside_ai_transport.lua",
+    "flipside_calendar_cloud": "lib/sync/flipside_calendar_cloud.lua",
+    "flipside_card_meanings": "lib/cards/flipside_card_meanings.lua",
+    "flipside_cefr_lexicon": "ai/definitions/flipside_cefr_lexicon.lua",
+    "flipside_compat": "lib/core/flipside_compat.lua",
+    "flipside_cram_cloud": "lib/sync/flipside_cram_cloud.lua",
+    "flipside_cram_store": "lib/review/flipside_cram_store.lua",
+    "flipside_db": "lib/database/flipside_db.lua",
+    "flipside_diagnostics": "lib/diagnostics/flipside_diagnostics.lua",
+    "flipside_dialog_design": "lib/ui/flipside_dialog_design.lua",
+    "flipside_dictionary_char_selection": "lib/dictionary/flipside_dictionary_char_selection.lua",
+    "flipside_dictionary_locks": "lib/dictionary/flipside_dictionary_locks.lua",
+    "flipside_dictionary_reference": "lib/dictionary/flipside_dictionary_reference.lua",
+    "flipside_dictionary_touch_offset": "lib/dictionary/flipside_dictionary_touch_offset.lua",
+    "flipside_engine": "lib/core/flipside_engine.lua",
+    "flipside_flashcards": "lib/cards/flipside_flashcards.lua",
+    "flipside_floating_review_menu": "lib/ui/flipside_floating_review_menu.lua",
+    "flipside_font_picker": "lib/ui/flipside_font_picker.lua",
+    "flipside_frame_cover": "lib/ui/flipside_frame_cover.lua",
+    "flipside_full_sentence": "lib/cards/flipside_full_sentence.lua",
+    "flipside_import": "lib/database/flipside_import.lua",
+    "flipside_intensive": "lib/review/flipside_intensive.lua",
+    "flipside_learning_audit": "lib/statistics/flipside_learning_audit.lua",
+    "flipside_mainmenu_style": "lib/ui/flipside_mainmenu_style.lua",
+    "flipside_meaning_editor": "lib/dictionary/flipside_meaning_editor.lua",
+    "flipside_meanings_popup": "lib/dictionary/flipside_meanings_popup.lua",
+    "flipside_migrate": "lib/database/flipside_migrate.lua",
+    "flipside_popup_dismiss": "lib/ui/flipside_popup_dismiss.lua",
+    "flipside_popup_header": "lib/ui/flipside_popup_header.lua",
+    "flipside_quick_cefr": "ai/definitions/flipside_quick_cefr.lua",
+    "flipside_quick_cefr_words": "ai/definitions/flipside_quick_cefr_words.lua",
+    "flipside_review_mode": "lib/review/flipside_review_mode.lua",
+    "flipside_review_popup_position": "lib/ui/flipside_review_popup_position.lua",
+    "flipside_rounded_menu": "lib/ui/flipside_rounded_menu.lua",
+    "flipside_saved_meanings": "lib/dictionary/flipside_saved_meanings.lua",
+    "flipside_selection_handles": "lib/dictionary/flipside_selection_handles.lua",
+    "flipside_settings_panel": "lib/ui/flipside_settings_panel.lua",
+    "flipside_sleep_trace": "lib/diagnostics/flipside_sleep_trace.lua",
+    "flipside_standard_menu": "lib/ui/flipside_standard_menu.lua",
+    "flipside_sync": "lib/sync/flipside_sync.lua",
+    "flipside_undo_recovery": "lib/database/flipside_undo_recovery.lua",
+    "flipside_virtual_filters": "lib/review/flipside_virtual_filters.lua",
+    "lib.cards.flipside_card_buttons": "lib/cards/flipside_card_buttons.lua",
+    "lib.cards.flipside_card_content_layout": "lib/cards/flipside_card_content_layout.lua",
+    "lib.cards.flipside_card_style_angular": "lib/cards/flipside_card_style_angular.lua",
+    "lib.cards.flipside_card_style_circuit": "lib/cards/flipside_card_style_circuit.lua",
+    "lib.cards.flipside_card_style_classic": "lib/cards/flipside_card_style_classic.lua",
+    "lib.core.flipside_loader": "lib/core/flipside_loader.lua",
+    "lib.sync.flipside_calendar_merge": "lib/sync/flipside_calendar_merge.lua",
+    "lib.sync.flipside_cram_merge": "lib/sync/flipside_cram_merge.lua",
+    "lib.sync.flipside_sync_utils": "lib/sync/flipside_sync_utils.lua",
+    "lib.ui.flipside_icon_store": "lib/ui/flipside_icon_store.lua",
+    "lib.ui.flipside_pager_bounds": "lib/ui/flipside_pager_bounds.lua",
+    "lib.ui.flipside_tap_bounds": "lib/ui/flipside_tap_bounds.lua"
+  },
+  "recovery_source": {
+    "archive": "FlipSide-9.5.4-Adjustable-Submenus-Developer.zip",
+    "scope": "Only previously absent historical tests and documentation; no runtime files imported.",
+    "sha256": "3d79cff7ec498e7e9ae19fb2f26a0d35461c2005eee59b5275958a6d83519ff7"
+  },
+  "schema": 1,
+  "stage": 11,
+  "status": "compact_inventory_reconciled_full_regression_requires_developer",
+  "target_module_directories": [
+    "ai/auto",
+    "ai/batch",
+    "ai/providers",
+    "ai/auth",
+    "ai/definitions",
+    "ai/context",
+    "ai/settings",
+    "lib/core",
+    "lib/cards",
+    "lib/review",
+    "lib/dictionary",
+    "lib/database",
+    "lib/statistics",
+    "lib/sync",
+    "lib/ui",
+    "lib/diagnostics"
+  ]
+}

@@ -95,6 +95,128 @@ local function equal(a,b)
     if not a or not b then return a==nil and b==nil end
     return a.kind==b.kind and a.created==b.created and a.streak==b.streak
 end
+-- Durable evidence for explicit Undo/reset only. A normal checkpoint never
+-- manufactures permission to remove a word or reduce counters.
+local function validId(id)
+    return type(id)=='string' and #id==32 and id:match('^[0-9a-f]+$') ~= nil
+end
+function M.newOperationId()
+    local f=assert(io.open('/dev/urandom','rb'))
+    local bytes=f:read(16);f:close()
+    assert(bytes and #bytes==16,'Cannot reserve CRAM operation ID')
+    return (bytes:gsub('.',function(c)return string.format('%02x',c:byte()) end))
+end
+local function normalizedState(v)
+    if type(v)~='table' or (v.kind~='queue' and v.kind~='completed') then
+        error('Invalid CRAM Undo evidence state')
+    end
+    if v.created~=nil and not timestamp(v.created) then error('Invalid CRAM Undo creation') end
+    if not integer(v.streak) then error('Invalid CRAM Undo streak') end
+    return {kind=v.kind,created=v.created,streak=v.streak}
+end
+function M.normalizeEvidence(evidence)
+    if evidence==nil then return {} end
+    if type(evidence)~='table' then error('Invalid CRAM operation evidence') end
+    local result={}
+    if evidence.undos~=nil then
+        if type(evidence.undos)~='table' then error('Invalid CRAM Undo evidence') end
+        local n=0
+        for slot,entries in pairs(evidence.undos) do
+            if not validKey(slot) or type(entries)~='table' then error('Invalid CRAM Undo slot') end
+            for word,v in pairs(entries) do
+                n=n+1
+                if n>MAX_ENTRIES or type(word)~='string' or #word==0 or #word>1024
+                        or type(v)~='table' or not validId(v.id) or type(v.active)~='boolean' then
+                    error('Invalid or excessive CRAM Undo evidence')
+                end
+                result.undos=result.undos or {};result.undos[slot]=result.undos[slot] or {}
+                result.undos[slot][word]={id=v.id,active=v.active,before=normalizedState(v.before)}
+            end
+        end
+    end
+    if evidence.reset~=nil then
+        local r=evidence.reset
+        if type(r)~='table' or not validId(r.id) or (r.parent~=nil and not validId(r.parent))
+                or type(r.before)~='table' or (r.stats_before~=nil and type(r.stats_before)~='table')
+                or (r.stats_pending~=nil and type(r.stats_pending)~='table')
+                or (r.stats_before~=nil and r.stats_pending~=nil) then
+            error('Invalid CRAM reset evidence')
+        end
+        result.reset={id=r.id,parent=r.parent,before=M.normalizeSnapshots(r.before),
+            stats_before=r.stats_before and M.normalizeStats(r.stats_before) or nil,
+            stats_pending=r.stats_pending and M.normalizeStats(r.stats_pending) or nil}
+    end
+    return result
+end
+local function evidenceAt(e,slot,word)
+    return e and e.undos and e.undos[slot] and e.undos[slot][word]
+end
+-- Invalidate the proof as soon as a word is queued again. Keep the operation
+-- ID so a stale cloud checkpoint cannot replay that same removal.
+function M.reconcileEvidence(evidence,snapshots)
+    local out=M.normalizeEvidence(evidence)
+    for slot,entries in pairs(out.undos or {}) do
+        local present=states(snapshots[slot])
+        for word,v in pairs(entries) do if present[word] then v.active=false end end
+    end
+    return out
+end
+function M.recordUndo(evidence,oldMap,newMap,slots,word)
+    local out=M.reconcileEvidence(evidence,newMap)
+    for slot in pairs(slots) do
+        local before=states(oldMap[slot])[word]
+        if before and not states(newMap[slot])[word] then
+            out.undos=out.undos or {};out.undos[slot]=out.undos[slot] or {}
+            out.undos[slot][word]={id=M.newOperationId(),active=true,before=normalizedState(before)}
+        end
+    end
+    return M.normalizeEvidence(out)
+end
+function M.newReset(evidence,oldMap,oldStats)
+    local out=M.normalizeEvidence(evidence)
+    local parent=out.reset and out.reset.id
+    out.reset={id=M.newOperationId(),parent=parent,before=M.normalizeSnapshots(oldMap),
+        stats_pending=M.normalizeStats(oldStats)}
+    -- Old Undo proofs are not refreshed by the reset.
+    return out
+end
+function M.newResetSince(evidence,baseEvidence)
+    local r=evidence and evidence.reset
+    local b=baseEvidence and baseEvidence.reset
+    if not r or (b and b.id==r.id) then return nil end
+    if r.parent~=(b and b.id or nil) then
+        error('CRAM reset lineage differs; keep both checkpoints and review backups')
+    end
+    return r
+end
+function M.combineEvidence(a,b,base,snapshots,reset)
+    a,b,base=M.normalizeEvidence(a),M.normalizeEvidence(b),M.normalizeEvidence(base)
+    local out={reset=reset or a.reset or b.reset or base.reset}
+    local slots={}
+    for _,e in ipairs({a,b,base}) do for slot in pairs(e.undos or {}) do slots[slot]=true end end
+    for slot in pairs(slots) do
+        local words={};local present=states(snapshots[slot])
+        for _,e in ipairs({a,b,base}) do for word in pairs(e.undos and e.undos[slot] or {}) do words[word]=true end end
+        for word in pairs(words) do
+            local l,r,old=evidenceAt(a,slot,word),evidenceAt(b,slot,word),evidenceAt(base,slot,word)
+            local selected
+            if l and r and l.id==r.id then
+                selected={id=l.id,before=l.before,active=l.active and r.active}
+            elseif l and r then
+                if old and l.id==old.id then selected=r
+                elseif old and r.id==old.id then selected=l
+                else error('Conflicting CRAM Undo evidence; no data replaced') end
+            else selected=l or r or old end
+            if selected then
+                local active=selected.active and not present[word]
+                if old and old.id==selected.id and not old.active then active=false end
+                out.undos=out.undos or {};out.undos[slot]=out.undos[slot] or {}
+                out.undos[slot][word]={id=selected.id,before=selected.before,active=active}
+            end
+        end
+    end
+    return M.normalizeEvidence(out)
+end
 local function choose(a,b,base)
     if equal(a,b) then return a, false end
     if equal(a,base) then return b, false end
@@ -162,6 +284,47 @@ local function mergeOne(localSnap,remoteSnap,baseSnap)
     end
     table.sort(merged.completed,function(a,b) return a.word<b.word end)
     return merged,conflicts
+end
+-- A missing checkpoint is not evidence of a reset. Compare both sides to
+-- the last acknowledged checkpoint before applying the ordinary three-way merge.
+-- Only an independently verified card-generation deletion may authorize a missing
+-- word. Counter decreases have no durable reset proof in the current wire format.
+function M.checkRestoration(currentMap,currentStats,baseMap,baseStats,deleted,evidence,baseEvidence)
+    local current=M.normalizeSnapshots(currentMap or {})
+    local base=M.normalizeSnapshots(baseMap or {})
+    evidence,baseEvidence=M.normalizeEvidence(evidence),M.normalizeEvidence(baseEvidence)
+    local reset=M.newResetSince(evidence,baseEvidence)
+    for slot,prior in pairs(base) do
+        local snap=current[slot]
+        local now=states(snap)
+        for word,old in pairs(states(prior)) do
+            local present=now[word]
+            if not present or (old.created and present.created ~= old.created) then
+                local proof=evidenceAt(evidence,slot,word)
+                local priorProof=evidenceAt(baseEvidence,slot,word)
+                local undo=not present and proof and proof.active and equal(old,proof.before)
+                    and not (priorProof and priorProof.id==proof.id)
+                local resetWord=reset and equal(old,states(reset.before[slot])[word])
+                if not (undo or resetWord or (old.created and deleted and deleted(word,old.created))) then
+                    return false,'unverified missing or replaced CRAM word'
+                end
+            end
+        end
+        for _,field in ipairs({'attempts','correct','missed'}) do
+            if (snap and snap[field] or 0)<prior[field] and not (reset and reset.before[slot] and reset.before[slot][field]>=prior[field]) then
+                return false,'unverified CRAM checkpoint counter decrease'
+            end
+        end
+    end
+    local before,after=M.normalizeStats(baseStats),M.normalizeStats(currentStats)
+    for mode,prior in pairs(before) do
+        for _,field in ipairs({'correct','missed'}) do
+            if (after[mode] and after[mode][field] or 0)<prior[field] and not (reset and reset.stats_before and reset.stats_before[mode] and reset.stats_before[mode][field]>=prior[field]) then
+                return false,'unverified CRAM training counter decrease'
+            end
+        end
+    end
+    return true
 end
 function M.merge(localMap,remoteMap,baseMap)
     local L=M.normalizeSnapshots(localMap or {})

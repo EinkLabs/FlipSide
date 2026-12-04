@@ -1,0 +1,1807 @@
+{
+  "source": "FlipSide-5.37.7.26.3.8-Review-Back-Centered.zip",
+  "archive_sha256": "9528e78b8182006ee71598147ab2f7dab2f846da9e52040e431cbbe5c10c18f6",
+  "archive_bytes": 977647,
+  "file_count": 340,
+  "root_items": [
+    "COPYING",
+    "NOTICE.txt",
+    "README.md",
+    "_meta.lua",
+    "ai",
+    "assets",
+    "docs",
+    "flipside_ai_auto.lua",
+    "flipside_ai_auto_monitor.lua",
+    "flipside_ai_auto_queue.lua",
+    "flipside_ai_auto_ui.lua",
+    "flipside_ai_auto_worker.lua",
+    "flipside_ai_batch_baseline.lua",
+    "flipside_ai_batch_cache.lua",
+    "flipside_ai_batch_diagnostics.lua",
+    "flipside_ai_batch_discovery.lua",
+    "flipside_ai_batch_popup.lua",
+    "flipside_ai_batch_queue.lua",
+    "flipside_ai_batch_recovery.lua",
+    "flipside_ai_batch_runner.lua",
+    "flipside_ai_batch_service.lua",
+    "flipside_ai_batch_storage.lua",
+    "flipside_ai_batch_typography.lua",
+    "flipside_ai_batch_worker.lua",
+    "flipside_ai_cefr_review.lua",
+    "flipside_ai_config.lua",
+    "flipside_ai_context.lua",
+    "flipside_ai_context_popup.lua",
+    "flipside_ai_context_store.lua",
+    "flipside_ai_define.lua",
+    "flipside_ai_define_view.lua",
+    "flipside_ai_definition_only.lua",
+    "flipside_ai_device_auth.lua",
+    "flipside_ai_device_menu.lua",
+    "flipside_ai_device_store.lua",
+    "flipside_ai_device_worker.lua",
+    "flipside_ai_fast.lua",
+    "flipside_ai_generation_log.lua",
+    "flipside_ai_generation_metadata.lua",
+    "flipside_ai_languages.lua",
+    "flipside_ai_meaning_cards.lua",
+    "flipside_ai_meaning_pages.lua",
+    "flipside_ai_models.lua",
+    "flipside_ai_preferences.lua",
+    "flipside_ai_providers.lua",
+    "flipside_ai_reading.lua",
+    "flipside_ai_response.lua",
+    "flipside_ai_sections.lua",
+    "flipside_ai_settings.lua",
+    "flipside_ai_siwc.lua",
+    "flipside_ai_siwc_crypto.lua",
+    "flipside_ai_siwc_menu.lua",
+    "flipside_ai_siwc_store.lua",
+    "flipside_ai_smooth_frame.lua",
+    "flipside_ai_transport.lua",
+    "flipside_calendar_cloud.lua",
+    "flipside_card_meanings.lua",
+    "flipside_compat.lua",
+    "flipside_cram_cloud.lua",
+    "flipside_cram_store.lua",
+    "flipside_db.lua",
+    "flipside_diagnostics.lua",
+    "flipside_dialog_design.lua",
+    "flipside_dictionary_char_selection.lua",
+    "flipside_dictionary_locks.lua",
+    "flipside_dictionary_touch_offset.lua",
+    "flipside_engine.lua",
+    "flipside_flashcards.lua",
+    "flipside_floating_review_menu.lua",
+    "flipside_font_picker.lua",
+    "flipside_frame_cover.lua",
+    "flipside_full_sentence.lua",
+    "flipside_import.lua",
+    "flipside_intensive.lua",
+    "flipside_learning_audit.lua",
+    "flipside_mainmenu_style.lua",
+    "flipside_meaning_editor.lua",
+    "flipside_meanings_popup.lua",
+    "flipside_migrate.lua",
+    "flipside_popup_dismiss.lua",
+    "flipside_popup_header.lua",
+    "flipside_quick_cefr.lua",
+    "flipside_quick_cefr_words.lua",
+    "flipside_review_mode.lua",
+    "flipside_review_popup_position.lua",
+    "flipside_rounded_menu.lua",
+    "flipside_saved_meanings.lua",
+    "flipside_selection_handles.lua",
+    "flipside_settings_panel.lua",
+    "flipside_sleep_trace.lua",
+    "flipside_standard_menu.lua",
+    "flipside_sync.lua",
+    "flipside_undo_recovery.lua",
+    "flipside_virtual_filters.lua",
+    "lib",
+    "main.lua"
+  ],
+  "uncompressed_bytes": 2887783,
+  "files": [
+    {
+      "path": "COPYING",
+      "bytes": 34273,
+      "sha256": "5132c7f0475b02c8107a2e0f0363e70423c62d2664ab927e76193226e5e05905"
+    },
+    {
+      "path": "NOTICE.txt",
+      "bytes": 409,
+      "sha256": "4146b10002572407744840c97f6c4cb952781dd413ca5e9bfd64461e3f557238"
+    },
+    {
+      "path": "README.md",
+      "bytes": 1311,
+      "sha256": "7aae22ab638e1e9856f28d1fcf7c0a1b9a385cca262dbfd139ad81fa235481bd"
+    },
+    {
+      "path": "_meta.lua",
+      "bytes": 151,
+      "sha256": "994750053aacd6daad1a70c0d2e9e98b0b0a22891a0e2032f5b14211c6278118"
+    },
+    {
+      "path": "ai/AUTO-STAGE-3-QUEUE-RECOVERY.md",
+      "bytes": 2160,
+      "sha256": "31ee0e20fec5501e87649283739f21af7f7544143da0fe98eb4f9c32e6ed0615"
+    },
+    {
+      "path": "ai/AUTO-STAGE-4-PROVIDER-BACKOFF.md",
+      "bytes": 2309,
+      "sha256": "9ddec1377ca5655221061109bb26908634687ce854277f1ee7f651c091f94ea9"
+    },
+    {
+      "path": "ai/AUTO-STAGE-5-FINAL-AUDIT.md",
+      "bytes": 2310,
+      "sha256": "51d0b828ff57291327f9ee7d925c06863e261e00a4a2c8ece22a7e1f5a4e1105"
+    },
+    {
+      "path": "ai/AUTO-STAGE-7.12.md",
+      "bytes": 1626,
+      "sha256": "16383c672a9ba7a4b414fcb89094b3dbc7fc1618b195bceae66dd52ae8a975da"
+    },
+    {
+      "path": "ai/AUTO-STAGE-7.13.md",
+      "bytes": 2072,
+      "sha256": "57bc76d38cb75f3f6fd41634781a1625f995b7b652cb0157139b8ff247c8a945"
+    },
+    {
+      "path": "ai/BATCH-STAGE-1.md",
+      "bytes": 2087,
+      "sha256": "6e551ff1afb52189e1b60a15aa8aeb9245c2397d88ee4c74ebd5abc542e72c04"
+    },
+    {
+      "path": "ai/BATCH-STAGE-2.md",
+      "bytes": 4636,
+      "sha256": "2f01e3538ede635bd3b50af4ac771709071421185bf9e1b4fd1a120e291f9c49"
+    },
+    {
+      "path": "ai/BATCH-STAGE-3.md",
+      "bytes": 3862,
+      "sha256": "4aac68a97c0818f74c295f673442a152a67c49a91e8677fcfaff185801ffb820"
+    },
+    {
+      "path": "ai/BATCH-STAGE-4.md",
+      "bytes": 2655,
+      "sha256": "9c04a94d17dbe1621060d9f774d2cd0ec57264204140136fb6c9230c94b6d063"
+    },
+    {
+      "path": "ai/BATCH-STAGE-5.md",
+      "bytes": 2146,
+      "sha256": "1db5981a0d3175cc17eb7a415037a2051ca818dba7f1b6866b08257dd611290c"
+    },
+    {
+      "path": "ai/BATCH-STAGE-6.2.md",
+      "bytes": 2050,
+      "sha256": "ef714305e46d064735e1eca4408c340ba6bf13048495de637dfec60af96c3080"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.1.md",
+      "bytes": 2033,
+      "sha256": "b77f72e07b109b7c3ed5774e7174b1f953080dc19b07d18c126ac7c7a3ecd405"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.2.md",
+      "bytes": 3318,
+      "sha256": "bd418eaf0ff6df4032463766a72b5771a82cfc697bc04758f6be466a93ada25f"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.24.md",
+      "bytes": 1791,
+      "sha256": "4899e0970b8b6fe0ddf7f8d70f1928f6707cd1acbb7cc0cfe36dcac3368f8639"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.3.md",
+      "bytes": 4058,
+      "sha256": "fc6a6fb5451b31262cc883afd73e5d371afcfe52ce4949a5ce6da6cdffc3ea4e"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.4.md",
+      "bytes": 2933,
+      "sha256": "32ea75aa03ba80dbbc331050768b4b80cb29e6f3c96dc187f666187e34b653ba"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.5.1.md",
+      "bytes": 2181,
+      "sha256": "04eef6fc4a7cf64cd78367f753718f562a8cd28a5ebcd26908a348d2f44d0027"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.5.md",
+      "bytes": 3050,
+      "sha256": "bc2841c1545dd2695cb65638f8f0954306e397d9a6f53cc43b657cac0453b884"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.6.md",
+      "bytes": 2484,
+      "sha256": "fbc7cc25084de37f8cca4c7fb46dd1e9fa08b6fcd2ea93811659b671527ec0d6"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.7.md",
+      "bytes": 2095,
+      "sha256": "888c1a69dc7a5639c4dd1e8563b6b23d982a088aa25ec779f37c01b6b60e62e9"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.9-OPTIMIZATION.md",
+      "bytes": 1335,
+      "sha256": "7a24f0b680bda893bc0fadb11762aad7fe46db9186bdc937f23e5c790a29be24"
+    },
+    {
+      "path": "ai/BATCH-STAGE-7.9.1.md",
+      "bytes": 2298,
+      "sha256": "3b526852a82fc7c915e6af95eaabf66d552e3d722a56a0563e64434f22d21f9c"
+    },
+    {
+      "path": "ai/CEFR-ADVISORY-STAGE-5.md",
+      "bytes": 2230,
+      "sha256": "879ba1dc41f77fa3ce8f234aec278afa93c876b63d9a502a494419b51cc7d183"
+    },
+    {
+      "path": "ai/CONTEXT-EXTRACTION-FIX.md",
+      "bytes": 1743,
+      "sha256": "3c5bbd49bcad2831adb771ff1c98325ee2c62a94e5e8044034e839623dd50cfc"
+    },
+    {
+      "path": "ai/KINDLE-DEVICE-LOGIN.md",
+      "bytes": 3624,
+      "sha256": "261e20621bb2db0bfbeed5568146baaf55fb47e8368bb630ccb73bda71adc0b1"
+    },
+    {
+      "path": "ai/LICENSE-KOAssistant.txt",
+      "bytes": 35149,
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "ai/NOTICE.txt",
+      "bytes": 1776,
+      "sha256": "dfaa5bfc0844976ccdf76a6a726166364966fd4ebdb016422f6d8ddcc472fd91"
+    },
+    {
+      "path": "ai/PHASE-4.md",
+      "bytes": 1822,
+      "sha256": "befe2e0dc4a5813b4868edc0cf24ac6a5e61f287cd36b360cebdc84d45a238e6"
+    },
+    {
+      "path": "ai/PHASE-5.md",
+      "bytes": 2714,
+      "sha256": "3794ef61d989a6d6976c129301d98c47e293b76ae1198794785d8de6760c7fdf"
+    },
+    {
+      "path": "ai/QUICK-CEFR.md",
+      "bytes": 6703,
+      "sha256": "1ce83bfb04db35660a227d5995409bc292e0811d736184d252f2625d303f5144"
+    },
+    {
+      "path": "ai/README.md",
+      "bytes": 22112,
+      "sha256": "f9265ff3e6ab61c49bedfa79c8c1efb0fe29c5cd4b73a0a3aa1377a8affe9cef"
+    },
+    {
+      "path": "ai/tests/advanced_contract.lua",
+      "bytes": 3693,
+      "sha256": "107557b2147beb461a9eb7ca3d9a229614c703f85fbb65220233caea790d808a"
+    },
+    {
+      "path": "ai/tests/ai_sections.lua",
+      "bytes": 2113,
+      "sha256": "6e363e76173f7ce1d320f761658ad6086640eeb9d66aa9cabeb278fc18b499f0"
+    },
+    {
+      "path": "ai/tests/ai_selector_outside.lua",
+      "bytes": 4110,
+      "sha256": "b49ce8b288e2bbf1cd6a30c00e00dde4743e7f8fd42a1dd96e82e0ec608d0b22"
+    },
+    {
+      "path": "ai/tests/auto_auth_recovery.lua",
+      "bytes": 7715,
+      "sha256": "b55949847d15ef5394986120e0500c77cb3584bd166c6a0324fe31977aa0521c"
+    },
+    {
+      "path": "ai/tests/auto_compaction.lua",
+      "bytes": 4539,
+      "sha256": "a903a8fd47cdd94bfe427c8884fa9f2ac59006fe6faf45c0f5a4d9879ea3693e"
+    },
+    {
+      "path": "ai/tests/auto_conflicts.lua",
+      "bytes": 6298,
+      "sha256": "078939e13d223b3f6fb19323e27105441c17ce0318a730139bb294754247662b"
+    },
+    {
+      "path": "ai/tests/auto_current_provider.lua",
+      "bytes": 7344,
+      "sha256": "e6f131f56c5ab2da772c7fbe5be687cfb2041e58ce380f15730b43a0a9a79b72"
+    },
+    {
+      "path": "ai/tests/auto_deletion.lua",
+      "bytes": 6863,
+      "sha256": "b249829a978fada7b55a32af432860c3e483bd585e9a02b7d4424e8134c057db"
+    },
+    {
+      "path": "ai/tests/auto_detection.lua",
+      "bytes": 5431,
+      "sha256": "8139277f2434b349eaf0bc2da344c903e01ae08bfb5b2200076efc596de4a3c3"
+    },
+    {
+      "path": "ai/tests/auto_manual_coordination.lua",
+      "bytes": 6943,
+      "sha256": "da44ad422404c4da8a65e47920258f607ead575f07f431fb79d8c25ca0158e33"
+    },
+    {
+      "path": "ai/tests/auto_monitor.lua",
+      "bytes": 3046,
+      "sha256": "b2e9533f6f66b19e4c8651b0ee56d949a789bd4d97e3f08c1bc24218387d1e5f"
+    },
+    {
+      "path": "ai/tests/auto_preferences_ui.lua",
+      "bytes": 3652,
+      "sha256": "a8f43e3e2e739c9294e259a4ae0a3c6cbfc7a52c312a7fe89123c222d2426c2d"
+    },
+    {
+      "path": "ai/tests/auto_queue.lua",
+      "bytes": 3526,
+      "sha256": "988f1db632f9a258ac610b728ad819e50b3106c7a5ee5ce84a93e9356b76d6af"
+    },
+    {
+      "path": "ai/tests/auto_segment_rollover.lua",
+      "bytes": 8885,
+      "sha256": "9c78e98b0e83a6d07ee2549339df72934b02cf27ac0b1b1eafefacc9db93b9cb"
+    },
+    {
+      "path": "ai/tests/auto_sleep_network.lua",
+      "bytes": 9367,
+      "sha256": "02f83d35ed1e50a293ae857116f95c4c5d5c738105a038db4c66634fead0f8bc"
+    },
+    {
+      "path": "ai/tests/auto_stage3_recovery.lua",
+      "bytes": 7030,
+      "sha256": "6b7a9e206cf266d44487d49cfeaa112778bcb9c5e1c33f82ffcfd2c0949a396c"
+    },
+    {
+      "path": "ai/tests/auto_stage4_backoff.lua",
+      "bytes": 8515,
+      "sha256": "8a2f482ba27104ad17a44875d0fa813bf258e715b53704a3a191a0dc95f3efc8"
+    },
+    {
+      "path": "ai/tests/auto_stage5_integration.lua",
+      "bytes": 5749,
+      "sha256": "e545e367517f1511a0a974c07ba8694adc702d16a525882a6bcadcac996fb184"
+    },
+    {
+      "path": "ai/tests/auto_toggle_worker.lua",
+      "bytes": 4442,
+      "sha256": "1d71de1530c2665bfdcf9dcc581ab34f803829d0e9219d41888822355f2cb601"
+    },
+    {
+      "path": "ai/tests/auto_worker.lua",
+      "bytes": 6973,
+      "sha256": "99b46a6b4c9e9a09f672e2a2c8c973f9c4052ae033555459ffd26e9949f9912d"
+    },
+    {
+      "path": "ai/tests/auto_worker_recovery.lua",
+      "bytes": 5234,
+      "sha256": "6686fb5e962543d4a872a34df351cbd0bfa08ee22a8ea18c81e2797045f282ae"
+    },
+    {
+      "path": "ai/tests/batch_adaptive_recovery.lua",
+      "bytes": 7933,
+      "sha256": "4b2a8e7b9551188dbd547f835f6ded2c4ab4bc4aaa43316149f578eeed197a09"
+    },
+    {
+      "path": "ai/tests/batch_append.lua",
+      "bytes": 5339,
+      "sha256": "940d44935c0acfc20bf8af81a70bd8c2e96363f394da3e88b693352639121184"
+    },
+    {
+      "path": "ai/tests/batch_auto_recovery.lua",
+      "bytes": 9468,
+      "sha256": "e8228ad338b1270b8ad5ca9b62b2bf1d8cc652cef13126ec6de772595359818c"
+    },
+    {
+      "path": "ai/tests/batch_discovery.lua",
+      "bytes": 6545,
+      "sha256": "a3377e6bbe66478932fd514d34564501e556d1b8e14fd384a66e535125746b36"
+    },
+    {
+      "path": "ai/tests/batch_discovery_cache.lua",
+      "bytes": 3803,
+      "sha256": "cc40442b7dce063e28e67de6bad9267dfae37db997d6d33a9c3c25ab01a055f2"
+    },
+    {
+      "path": "ai/tests/batch_gray_layout.lua",
+      "bytes": 17350,
+      "sha256": "de96f90dc55131e695ae92131a379d5dbf82e344d9a7d5d82787e9ef5d841d35"
+    },
+    {
+      "path": "ai/tests/batch_manual_retry.lua",
+      "bytes": 5732,
+      "sha256": "7d548b85d71d1945ce46666fbe30291b9c291692f305e91353448d9cf03aaf10"
+    },
+    {
+      "path": "ai/tests/batch_model_fallback.lua",
+      "bytes": 7721,
+      "sha256": "6764552d77e37f3322e1b7c8c95ca984ae566bffe4ee57b6619ef89182a5cb84"
+    },
+    {
+      "path": "ai/tests/batch_popup.lua",
+      "bytes": 21413,
+      "sha256": "6348ae550edd2bc8839486fe63b0e9f13d9e4061958b47ed4b3bf313e3b07605"
+    },
+    {
+      "path": "ai/tests/batch_queue.lua",
+      "bytes": 7024,
+      "sha256": "804262ebfa255da0f1f2e06c6e119986f414ff4b914f57643d6fd810fa94da48"
+    },
+    {
+      "path": "ai/tests/batch_recovery.lua",
+      "bytes": 6360,
+      "sha256": "117d0a7ee7a248441a9636c8b746b2875ebc955f77eef4e054c87d3c76ce1133"
+    },
+    {
+      "path": "ai/tests/batch_recovery_policy.lua",
+      "bytes": 5029,
+      "sha256": "579c9e72ccf5c13159e4503e0e855f411a724a1debcdd4b54a62296f29489a84"
+    },
+    {
+      "path": "ai/tests/batch_retry_preferences.lua",
+      "bytes": 6306,
+      "sha256": "c8a39bdc52a8cb39f7e95ca05195a28ad537722b614abd62d39e770f6b60af7c"
+    },
+    {
+      "path": "ai/tests/batch_runner.lua",
+      "bytes": 3764,
+      "sha256": "78468bd9d8432a9d657dd99f0128d8995d8c6b6c4a7087892e5f663746ce4365"
+    },
+    {
+      "path": "ai/tests/batch_sleep_recovery.lua",
+      "bytes": 4181,
+      "sha256": "7e6a86598a15f892beb7df87c2848f98bfd54b6cf9a43eccefa7c6cceb44fb06"
+    },
+    {
+      "path": "ai/tests/batch_storage.lua",
+      "bytes": 5644,
+      "sha256": "b7c07744d4d6d33ba694597a4cb409ff60ea7639c38a94a474951519d7f64260"
+    },
+    {
+      "path": "ai/tests/batch_subscription_fallback.lua",
+      "bytes": 2166,
+      "sha256": "a3afb8625a719c7bf175d2279f5e26fa3b61e7cd44e6fcae1bdd6ebdd2b2c8e4"
+    },
+    {
+      "path": "ai/tests/batch_worker.lua",
+      "bytes": 4247,
+      "sha256": "b8554284bdf76015682a53775c8119eaf3859cde363f5f8cd859332894fb831d"
+    },
+    {
+      "path": "ai/tests/card_dictionary_footer.lua",
+      "bytes": 3598,
+      "sha256": "9a19771fc380cff5f323eb446d76778e8c0bf851675d13c3c3b1ba41e07c005e"
+    },
+    {
+      "path": "ai/tests/card_meaning_deletion.lua",
+      "bytes": 6000,
+      "sha256": "d5af57f4bb96082063d2862344cb7ae20654281086e60b31863a229e28eb3d5f"
+    },
+    {
+      "path": "ai/tests/cefr_advisory.lua",
+      "bytes": 3971,
+      "sha256": "8a060b71dddd95956f10fe6b3b586313bd815065afd3def40a4202a5a6e8cfe8"
+    },
+    {
+      "path": "ai/tests/cefr_prompt.lua",
+      "bytes": 3209,
+      "sha256": "1e2fdad1938531a105fb4f8fb323f19497a0560174f90b47dd4c2ac37f4952a0"
+    },
+    {
+      "path": "ai/tests/context.lua",
+      "bytes": 34338,
+      "sha256": "2107d14ab4280173e9becdf7cf95293623b5e4830714e00c01ffe7b0efb1e14b"
+    },
+    {
+      "path": "ai/tests/context_sessions.lua",
+      "bytes": 3314,
+      "sha256": "3e27f5714d674169eb6e7c741392d11a0c086586784f42829790588c7fa889d6"
+    },
+    {
+      "path": "ai/tests/deadline.lua",
+      "bytes": 4801,
+      "sha256": "279cf0f1ef6c4199f4ef66e39962d069b8644eb10eca9f12e3df4ca129744d8b"
+    },
+    {
+      "path": "ai/tests/definition_mode_switch.lua",
+      "bytes": 6416,
+      "sha256": "ede1d04b49006da6e7e04a0af2e4126e133fbff6de9dfa19182e1260b0b23724"
+    },
+    {
+      "path": "ai/tests/delete_today_ai.lua",
+      "bytes": 4486,
+      "sha256": "13ab8e8fae590bef0a7a7ee7e3533e57b189b60c06ba7c0ae547780ce5d408f5"
+    },
+    {
+      "path": "ai/tests/device_auth.lua",
+      "bytes": 5675,
+      "sha256": "8eb9e29a6a754ec392f8175b2bd7a63e1342627bb7320a8215985247b9d9d316"
+    },
+    {
+      "path": "ai/tests/device_menu.lua",
+      "bytes": 4850,
+      "sha256": "3060dfcdf0e4921e5152c4a44b7c6bebf99d828884d1dd2c89b69a0ab8d3f2e7"
+    },
+    {
+      "path": "ai/tests/device_store.lua",
+      "bytes": 3433,
+      "sha256": "93cf35b52b37659c0d802e7b46ec6f148a6eaebb5637e8347cd4c932829bff46"
+    },
+    {
+      "path": "ai/tests/device_transport.lua",
+      "bytes": 3927,
+      "sha256": "ec0ad488a8cade2b7d02f68a1f0ad96e3728a0bc9809314c880d22ae1502bbba"
+    },
+    {
+      "path": "ai/tests/device_worker.lua",
+      "bytes": 2490,
+      "sha256": "e3ccdf62d5381d80ce82a9f041d5349d85cc576c25c63d9a247fd7d4fb4fd852"
+    },
+    {
+      "path": "ai/tests/dialog_design.lua",
+      "bytes": 5227,
+      "sha256": "e27afa8d78a6d9d7e499a8abe7ef1e29f0b3e85c4280355d2ed5e070895c4ca2"
+    },
+    {
+      "path": "ai/tests/dictionary_mode.lua",
+      "bytes": 7445,
+      "sha256": "c2df988d23d28b61d7900004ec07caf4f546cbfecfa5e2043af0a0deedfe3f0d"
+    },
+    {
+      "path": "ai/tests/dictionary_numbered_popup.lua",
+      "bytes": 13727,
+      "sha256": "198a6bc2417df49cf6f5e7737cc843e5b7ccf7fac4764b5fea629d95d84d89d0"
+    },
+    {
+      "path": "ai/tests/dictionary_split_row.lua",
+      "bytes": 2581,
+      "sha256": "ab12a3a0aab969cc62cada5be83b41bf7cf80683ae19a2804889b8a1b260c04f"
+    },
+    {
+      "path": "ai/tests/fast.lua",
+      "bytes": 1537,
+      "sha256": "b01a687aab6ddc2a7ea9cd5886fcae92df27246382a8e910fe98efeee2b4f5d2"
+    },
+    {
+      "path": "ai/tests/fixtures/structured_fixture.lua",
+      "bytes": 1181,
+      "sha256": "ce17ec2ae7dae33f087ebd101b3ad54730fff75c82e6635ef4b7027b03b6ee80"
+    },
+    {
+      "path": "ai/tests/floating_exit_footer.lua",
+      "bytes": 7689,
+      "sha256": "850cbc2b3b70288be7bf0916954bb8dd49f3d008135f6e27d8013badbe15b541"
+    },
+    {
+      "path": "ai/tests/floating_library_management.lua",
+      "bytes": 5532,
+      "sha256": "c4d2609afb36152151f1a74e1b1f325bbb5041e119c4ca333291a9992b747d13"
+    },
+    {
+      "path": "ai/tests/floating_review_menu.lua",
+      "bytes": 17093,
+      "sha256": "f3697456b908717f0a49428e13dfb1340419ad4da4e7ceee0a4d49e03381a50b"
+    },
+    {
+      "path": "ai/tests/gemini503.lua",
+      "bytes": 18622,
+      "sha256": "d9261a29922f63602159b15d711579b87b8aaa5d2a8e8b307fd4e083df494eee"
+    },
+    {
+      "path": "ai/tests/general_context.lua",
+      "bytes": 3038,
+      "sha256": "bd728ad9d52c9ca7197a808ecb523e579c174c81a69e859665cde453e0299991"
+    },
+    {
+      "path": "ai/tests/generation_log.lua",
+      "bytes": 1344,
+      "sha256": "62dd04e21595a77762057cd52062572c6e5742ddde91d03678f6b22580249070"
+    },
+    {
+      "path": "ai/tests/generation_metadata.lua",
+      "bytes": 6132,
+      "sha256": "19ab20285e9cf12a7baf3be7e2bb5f1e605978ef85660f8b05a90fbbc3e32465"
+    },
+    {
+      "path": "ai/tests/generation_preferences.lua",
+      "bytes": 7969,
+      "sha256": "18b004dd87212734d2514f786c3386ac36538d3077abc7589e96635e61bf8d0d"
+    },
+    {
+      "path": "ai/tests/meaning_cards.lua",
+      "bytes": 23788,
+      "sha256": "615e11f0a5b1eaec4bd57c3346889716586ec8ea7eacf8b901dc28476414451c"
+    },
+    {
+      "path": "ai/tests/meaning_frame_geometry.lua",
+      "bytes": 5160,
+      "sha256": "637d8de34cfe7528920ffa6e2ab8d900e02163d69f92caaa3b09271fb8a1c3b5"
+    },
+    {
+      "path": "ai/tests/meaning_options_outside.lua",
+      "bytes": 2909,
+      "sha256": "d679ed7ab91e2daea10874bec58a758b5b7fffcbf11d230a6ae1d67f8a0e50cd"
+    },
+    {
+      "path": "ai/tests/meaning_pages.lua",
+      "bytes": 2445,
+      "sha256": "526fe1005b4fb7c5768edb29250e5b9731988e5b240474ae94ede18f93c435ac"
+    },
+    {
+      "path": "ai/tests/meaning_popup_toggle.lua",
+      "bytes": 9665,
+      "sha256": "b7f9e235707292890275b455f056361be339c93e00c07c91e17ce0c5cbbf4b60"
+    },
+    {
+      "path": "ai/tests/meaning_tabs.lua",
+      "bytes": 2481,
+      "sha256": "345c4f44806a3a972afb846505f415daeb7b1d4e1444db8f362cf972eb27d1ae"
+    },
+    {
+      "path": "ai/tests/menu_typography.lua",
+      "bytes": 3352,
+      "sha256": "0f3d9139f73938424c36de355df2b2375cdc6e8d1ee4cd80a1b451ff2e918be5"
+    },
+    {
+      "path": "ai/tests/native_menu_dismiss.lua",
+      "bytes": 599,
+      "sha256": "6e84b8680350efd8b7f875c8d9cab3b1282aa3077060dc91671191a8e1d44f9e"
+    },
+    {
+      "path": "ai/tests/native_menu_outside_event.lua",
+      "bytes": 1402,
+      "sha256": "eb0b4848ace38aba3e72bc00ecdd0dcbac0d8594d826a8945ccce4dcb9b3b803"
+    },
+    {
+      "path": "ai/tests/native_menu_swipe.lua",
+      "bytes": 3038,
+      "sha256": "555d4be5c05bca620759c80c7b0402ce31e531b7478ae3b11e9e49e6bdcda74b"
+    },
+    {
+      "path": "ai/tests/native_menu_tap.lua",
+      "bytes": 2907,
+      "sha256": "d021b253d9b2532df76e572e81b3e1f64520a6d01533e740c7e9fd523d0d68d7"
+    },
+    {
+      "path": "ai/tests/native_multiswipe_exit.lua",
+      "bytes": 4725,
+      "sha256": "84efb710c152a01be904a8b2e2ef363e19d9c0fef3d839656f0c1186526f8ce9"
+    },
+    {
+      "path": "ai/tests/phase1.lua",
+      "bytes": 7158,
+      "sha256": "1f5bee21ad9b99f690c2af0a741a674d4b8bb5fc1b2c6031caf8a52be5a4ead8"
+    },
+    {
+      "path": "ai/tests/phase2.lua",
+      "bytes": 13429,
+      "sha256": "bec2411a02b3aa1d3474c8d5864f40cfafe2ad4b8b3f206d74cf89a69c3efef6"
+    },
+    {
+      "path": "ai/tests/popup_dismiss_all.lua",
+      "bytes": 1592,
+      "sha256": "a29b8c3510007bb18421994060f7406d9fd75b5d6882661b4170548c034b592a"
+    },
+    {
+      "path": "ai/tests/quick_cefr.lua",
+      "bytes": 8083,
+      "sha256": "a7d62cdca8e4f3f9fefc02d65e35e0a4f5792c06ae02162510f3317eec3937e2"
+    },
+    {
+      "path": "ai/tests/reading_ai.lua",
+      "bytes": 5129,
+      "sha256": "f878040d30c47c0e05d1a328f9f8cad3048250d9bf41d213dd00885111e0279b"
+    },
+    {
+      "path": "ai/tests/regenerate_add_meaning.lua",
+      "bytes": 2382,
+      "sha256": "9024758f6430110a7ffb705505c6d0ac27facaaef8ebbc7af6bbf5e54381780b"
+    },
+    {
+      "path": "ai/tests/response_recovery.lua",
+      "bytes": 3307,
+      "sha256": "1ee7933e35cd6fb160da1fd7e1a9bdd4808b12a878b8adc6bbc5af5b99b857e3"
+    },
+    {
+      "path": "ai/tests/review_mode_persistence.lua",
+      "bytes": 6258,
+      "sha256": "1be2b099fb127b12ee0fd791ac3939e0156dd652ef9188ff5bb03bc324ec5c60"
+    },
+    {
+      "path": "ai/tests/review_popup_center_mask.lua",
+      "bytes": 4547,
+      "sha256": "796a00a011a90bb8aa419ebd70cb7f6b33301dca0ab5850117ce6439502a9f61"
+    },
+    {
+      "path": "ai/tests/review_popup_position.lua",
+      "bytes": 2082,
+      "sha256": "632e045975b45858f1c9ce56ee32e6744b08b58cdf99ee0df5d655d7c4204e7b"
+    },
+    {
+      "path": "ai/tests/saved_detection_real.lua",
+      "bytes": 5849,
+      "sha256": "b2c877cadcec253a61054d6d42aa8c0c8c617f62987180cb07b0a45afd599cab"
+    },
+    {
+      "path": "ai/tests/sentence_context.lua",
+      "bytes": 5519,
+      "sha256": "1290d9800d6f56a3fbc003eea1146b9b36089168670484b473088ec6eacd9867"
+    },
+    {
+      "path": "ai/tests/settings_panel.lua",
+      "bytes": 13286,
+      "sha256": "cf7a07e55aeec6436f561bd0f8ee5ea7dd7431f0778c15c143bdefabd65f80bd"
+    },
+    {
+      "path": "ai/tests/siwc.lua",
+      "bytes": 11151,
+      "sha256": "05b91079a97e663290122aff73183697f936cfb45b18d416402ba00e93b8d93b"
+    },
+    {
+      "path": "ai/tests/siwc_menu.lua",
+      "bytes": 5863,
+      "sha256": "cd46dc4d25f3e15f51683763e5703788e990ba1820eb7c16f5385bb1e37fc42f"
+    },
+    {
+      "path": "ai/tests/siwc_network.lua",
+      "bytes": 5362,
+      "sha256": "631057ba94562d7dd1ce14ca85b91b66b1b98edea250d68103d71c25ccc25e8a"
+    },
+    {
+      "path": "ai/tests/siwc_persistence.lua",
+      "bytes": 4762,
+      "sha256": "7399b14d576accca410798287ec36675a92b5feaa15d1cf1671042f6ea933f6d"
+    },
+    {
+      "path": "ai/tests/siwc_store.lua",
+      "bytes": 3210,
+      "sha256": "ca1e63ffd87f4e71688f615289483c9e4425f72ef539e0886bf7d5de3b997170"
+    },
+    {
+      "path": "ai/tests/standard_menu.lua",
+      "bytes": 5736,
+      "sha256": "2d1e281f9b7d4377d3b80327ecda6cc0ab9eb65cacf2fd18e1f41baae659a86a"
+    },
+    {
+      "path": "ai/tests/structured_response.lua",
+      "bytes": 7930,
+      "sha256": "8ea16a2bd39d32d2f78e5cb1d13d30c0e6f3fceaed11b5e079cc1ee5c5119029"
+    },
+    {
+      "path": "ai/tests/ultraminimal_geometry.lua",
+      "bytes": 18969,
+      "sha256": "f7848b881c149d35ab5757a2a37645a5e5f3352f6509ea1ee0283641feab7189"
+    },
+    {
+      "path": "ai/tests/unified_meanings.lua",
+      "bytes": 9269,
+      "sha256": "de9672f1914f58e901452fa705a815acb258ded05c2e556317db5c4d8bdda2ff"
+    },
+    {
+      "path": "assets/icons/ai-align-left.svg",
+      "bytes": 232,
+      "sha256": "f328a81b5e91ecebec7c9a1f2f844f89103fa7c2de2f2631c1b8a1e0b1c5c9cd"
+    },
+    {
+      "path": "assets/icons/ai-antonyms-detail.png",
+      "bytes": 712,
+      "sha256": "69dc9cdb18453ed922d0d87138bc2e81a9459d724f7e7ac3132b2cfe078dddcb"
+    },
+    {
+      "path": "assets/icons/ai-antonyms.svg",
+      "bytes": 236,
+      "sha256": "2c079c98be39187ffdc3123dc07bd604686b3bed49da4e13aae2e82cc10699c6"
+    },
+    {
+      "path": "assets/icons/ai-batch-cards.svg",
+      "bytes": 299,
+      "sha256": "4a6a15ed1060f47a0206e9781a1cd3ae24c87ac30139a8a7c619a0032de4d810"
+    },
+    {
+      "path": "assets/icons/ai-batch-gear.svg",
+      "bytes": 326,
+      "sha256": "ff140cb909eb19fb18e97160e46b883402a8de36c26d5d697fbf274f82920ea2"
+    },
+    {
+      "path": "assets/icons/ai-batch-globe.svg",
+      "bytes": 296,
+      "sha256": "c89eec17cbcb0cdcc0d39c544585d2ef70ded06981d94d8654a0b1fa634100b1"
+    },
+    {
+      "path": "assets/icons/ai-batch-noexamples.svg",
+      "bytes": 241,
+      "sha256": "3cc6a45913a5339dc6451aad4fe8c3976473fa7c1ba3ce8be8437945ceb184a6"
+    },
+    {
+      "path": "assets/icons/ai-batch-pause.svg",
+      "bytes": 232,
+      "sha256": "5833a915bb574d0c4cc48906fe8dade64ef64be1a9971e65f2cf703d1fc07d56"
+    },
+    {
+      "path": "assets/icons/ai-batch-play.svg",
+      "bytes": 213,
+      "sha256": "ceb1c1f75361cf29338c789d99c9d67471be05b16a4f549babcf7535f3a2a0d4"
+    },
+    {
+      "path": "assets/icons/ai-batch-refresh.svg",
+      "bytes": 261,
+      "sha256": "aeb0de32e7b93d84b38d4b9cef05c1792ce396a86dcc8bdd51561de5a97042b5"
+    },
+    {
+      "path": "assets/icons/ai-batch-tag.svg",
+      "bytes": 253,
+      "sha256": "d71cd36f5d5e16a6da16fbab7cfeb046bd49095777852c989c0a2a217a0d90a4"
+    },
+    {
+      "path": "assets/icons/ai-book-detail.png",
+      "bytes": 1778,
+      "sha256": "2c2101abca37282c4408a699567a04b16dfc96cff5da293e30fc6bfd548b704c"
+    },
+    {
+      "path": "assets/icons/ai-book.svg",
+      "bytes": 264,
+      "sha256": "94945d5f01f59af4be2cd8b58630d18234b1732a836887d4bc8bb5b62fcadd14"
+    },
+    {
+      "path": "assets/icons/ai-cefr-segments-1.svg",
+      "bytes": 481,
+      "sha256": "7a86ba969a260bf0691fdd5a7b17ff4a704eedc951d85163dc8bfc03a7be8f14"
+    },
+    {
+      "path": "assets/icons/ai-cefr-segments-2.svg",
+      "bytes": 481,
+      "sha256": "6e4fca2a9cbecec19ea1c5022293c444509c5a739c037528817fdbbb2c562681"
+    },
+    {
+      "path": "assets/icons/ai-cefr-segments-3.svg",
+      "bytes": 481,
+      "sha256": "4d82f208c23443c68857481801317724595625c75198b3879ecf459c8ffc9f00"
+    },
+    {
+      "path": "assets/icons/ai-cefr-segments-4.svg",
+      "bytes": 481,
+      "sha256": "3627c9775dd332f98f1700b110e2b558d6986fb2ae0ef638604857c01fce1a7c"
+    },
+    {
+      "path": "assets/icons/ai-cefr-segments-5.svg",
+      "bytes": 481,
+      "sha256": "f29f89ec8d0cb92f14e30fc9e6e4f91e24f4e0e9052baf30bda756bd842391ae"
+    },
+    {
+      "path": "assets/icons/ai-cefr-segments-6.svg",
+      "bytes": 481,
+      "sha256": "788241338d5aba45051ca48643f7d3665eea1c9e27120f9e1ba2fcdc02cb2898"
+    },
+    {
+      "path": "assets/icons/ai-cefr-selected.svg",
+      "bytes": 262,
+      "sha256": "2d18ba89b215c8c35543d0d1d62f602bffc49aff16d54b66a30dfa664da547e3"
+    },
+    {
+      "path": "assets/icons/ai-check.svg",
+      "bytes": 208,
+      "sha256": "d7b24bbb8e9089ef8b9061accdee19365a9ab49c11c7f4de40c87802e6bb032b"
+    },
+    {
+      "path": "assets/icons/ai-close.svg",
+      "bytes": 213,
+      "sha256": "71ca26cf6c92890ab135990965204631b286deaa9227473fc8a3c3146e79ffee"
+    },
+    {
+      "path": "assets/icons/ai-down.svg",
+      "bytes": 206,
+      "sha256": "9a1b3778465c533234cb98bf7a2cf3bd913f2fc09ed67b7ce98849af3b3fd480"
+    },
+    {
+      "path": "assets/icons/ai-example-detail.png",
+      "bytes": 1315,
+      "sha256": "0f62a33b997048e000cb9979a75eddf830e295e934a4825e1160a623fd7438f2"
+    },
+    {
+      "path": "assets/icons/ai-example.svg",
+      "bytes": 238,
+      "sha256": "13a366f6262834d9b5396def7454006fefb39562afa0001fe90dc9dac4ea6801"
+    },
+    {
+      "path": "assets/icons/ai-forms.svg",
+      "bytes": 250,
+      "sha256": "e20ed4cad6ba42a7ae8819137f918eee69498496c01e18b22232def7435331f4"
+    },
+    {
+      "path": "assets/icons/ai-info-detail.png",
+      "bytes": 2771,
+      "sha256": "10c6732b77fcae04c9d2709de7b477076c9a5170b711a05366d7243516814d60"
+    },
+    {
+      "path": "assets/icons/ai-info.svg",
+      "bytes": 255,
+      "sha256": "d9574b09c4822aaa492cc59abf391a937b9b65c46b5989c85544030b1391f6a1"
+    },
+    {
+      "path": "assets/icons/ai-ipa-detail.png",
+      "bytes": 1500,
+      "sha256": "cfb129dfdcabc05f56bfa24653bcadf74ba74f3b5f502098556e898a29062a01"
+    },
+    {
+      "path": "assets/icons/ai-ipa.svg",
+      "bytes": 263,
+      "sha256": "30bb6884ba3ae4b4851ff60436a1377ea6c45c7a7751e1a18ff5ec3fb57ce10a"
+    },
+    {
+      "path": "assets/icons/ai-left.svg",
+      "bytes": 207,
+      "sha256": "24d731efd0499ddb950f3fa0b52379ae012c57be39bcc072e5015b69b65b1ea6"
+    },
+    {
+      "path": "assets/icons/ai-level-1.svg",
+      "bytes": 702,
+      "sha256": "678cc0b0857571ec388a34827980bc2eb281e6d2aa74cb21ee4a3846dda76b7d"
+    },
+    {
+      "path": "assets/icons/ai-level-2.svg",
+      "bytes": 702,
+      "sha256": "f8c08c44ffbc3a361e8c35f8ca50db3fb176eafef768eef5bc3e958e39e3b3fc"
+    },
+    {
+      "path": "assets/icons/ai-level-3.svg",
+      "bytes": 702,
+      "sha256": "8616d12ead4532e2520112625e8a1ca14838248774dd71750988daff5b62f72e"
+    },
+    {
+      "path": "assets/icons/ai-level-4.svg",
+      "bytes": 702,
+      "sha256": "9b9e0cf591c4eb597c6fcf5e5ba8d71a207c31bb9060949a94e746556fa5c004"
+    },
+    {
+      "path": "assets/icons/ai-level-5.svg",
+      "bytes": 702,
+      "sha256": "5f865d315cd0eea3e252c8b5f69fe6e9303f76ecf7794f0c8d859e93ef4dedbf"
+    },
+    {
+      "path": "assets/icons/ai-level-6.svg",
+      "bytes": 702,
+      "sha256": "c360a5319d2fbfccd882e2b74a9b1efeac13412f11bd1afdc3cf9d19e73eaea6"
+    },
+    {
+      "path": "assets/icons/ai-level-auto.svg",
+      "bytes": 227,
+      "sha256": "da5186f730b5bc8485f8e82974372abdfc9bc672ce2aca49d40aa4f5de785ba0"
+    },
+    {
+      "path": "assets/icons/ai-link-detail.png",
+      "bytes": 1565,
+      "sha256": "2104a99a6fb6f21aadd5faaa10aa4623a3ed75826373961b17ff85a82c94e9db"
+    },
+    {
+      "path": "assets/icons/ai-link.svg",
+      "bytes": 286,
+      "sha256": "7f52cf1a28785d352f093d3c5a0fa886273ea36fe92d66105c49a3e245ea8b15"
+    },
+    {
+      "path": "assets/icons/ai-off.svg",
+      "bytes": 200,
+      "sha256": "3294348039c725b86d8881cfac0110013b1fa5b1752db8d40381d39d6c1a0cd6"
+    },
+    {
+      "path": "assets/icons/ai-on.svg",
+      "bytes": 200,
+      "sha256": "28a49537c773d806bad0aa7900e4cdf63b50fc4a622b1161feafb9fd139b7980"
+    },
+    {
+      "path": "assets/icons/ai-part.svg",
+      "bytes": 239,
+      "sha256": "a56db0ed184196774048ecb972ae12443f5ff4a88cb4866c8007aea291488d6a"
+    },
+    {
+      "path": "assets/icons/ai-quick.svg",
+      "bytes": 225,
+      "sha256": "e887ca17f80389f6b0086a613f8177928360a241ad237dc4fa36f7b7ac9459d0"
+    },
+    {
+      "path": "assets/icons/ai-right.svg",
+      "bytes": 205,
+      "sha256": "52ff3e6340526f79442a3ec4c97c519263e7b664a536ab2d3de8e19a6d689bd9"
+    },
+    {
+      "path": "assets/icons/ai-shield-check.svg",
+      "bytes": 255,
+      "sha256": "53b123a1a08a071eccee2cfc9f2af95beecdefa7ee290c9559b9498072ee139f"
+    },
+    {
+      "path": "assets/icons/ai-sliders.svg",
+      "bytes": 285,
+      "sha256": "cf20d36e2c4a2b4f4792af0dd3f1bb5d62c3020478740631aa5b0734c447db3d"
+    },
+    {
+      "path": "assets/icons/ai-spinner-1.svg",
+      "bytes": 332,
+      "sha256": "03d04157fb84ce8fba8723ac174843d583f61550e3ca2a0448966d808ad0fffa"
+    },
+    {
+      "path": "assets/icons/ai-spinner-2.svg",
+      "bytes": 331,
+      "sha256": "4963e8ad3bfb7a1f8d9376d87205e0a12a5bd897b31bfb410ff5b5c6a3d655a9"
+    },
+    {
+      "path": "assets/icons/ai-spinner-3.svg",
+      "bytes": 331,
+      "sha256": "66971a175205e766c128136d5045830c36fc7eced4a079f9bb82f14d5f4dacc3"
+    },
+    {
+      "path": "assets/icons/ai-spinner-4.svg",
+      "bytes": 333,
+      "sha256": "1113cd206cf825bcd6bd595344a1814c62219a8a0c124b3572bdba3112ef9917"
+    },
+    {
+      "path": "assets/icons/ai-spinner-5.svg",
+      "bytes": 334,
+      "sha256": "90852c109bf1df3ee52e9031435e7ec374f316f48f84ea278046032770af33f0"
+    },
+    {
+      "path": "assets/icons/ai-spinner-6.svg",
+      "bytes": 335,
+      "sha256": "7e82e2195ad7afc488535ca09c528db4f21f2d120a397deb57bd74246660dc96"
+    },
+    {
+      "path": "assets/icons/ai-spinner-7.svg",
+      "bytes": 335,
+      "sha256": "c62720aa3a37b524b882bf6ca0fb67a741327f13b33541a7d6d9e37dec481c0f"
+    },
+    {
+      "path": "assets/icons/ai-spinner-8.svg",
+      "bytes": 333,
+      "sha256": "0d059c8f7d819be8e0bbac40cab0249317c0305d2d645d8d0d02c9ec549bb63f"
+    },
+    {
+      "path": "assets/icons/ai-synonyms-detail.png",
+      "bytes": 665,
+      "sha256": "dcc0e8212c6a4b6c0fff11bcf2980da325539700e8f7ea3e938b9788cd0162c4"
+    },
+    {
+      "path": "assets/icons/ai-synonyms.svg",
+      "bytes": 243,
+      "sha256": "c85d587a0aac5125304c655ccc37b1f37dd75429106d4c8ae78c14f1da4604ae"
+    },
+    {
+      "path": "assets/icons/ai-translation.svg",
+      "bytes": 259,
+      "sha256": "5785220fb6e85333c9d714f709a30c93ecceb80550e1a8648db8296946e13ee0"
+    },
+    {
+      "path": "assets/icons/ai-trash.svg",
+      "bytes": 221,
+      "sha256": "15deee46bc7f42415c256bbcb18a2a767bd5b2b04ac55a44f354515dc2167ac0"
+    },
+    {
+      "path": "assets/icons/ai-up.svg",
+      "bytes": 207,
+      "sha256": "1da33b6c64c0fff2ac13dd46a92107638e14d007eb2605e1ecf561105c478eb3"
+    },
+    {
+      "path": "assets/icons/ai-wordforms-detail.png",
+      "bytes": 1714,
+      "sha256": "74dba4d00f27d361543c8e6cf0d0d6bdd443ad1aa676e356dba2112830a8ed3a"
+    },
+    {
+      "path": "assets/icons/ai-wordforms.svg",
+      "bytes": 247,
+      "sha256": "ec57f833b873a8c2be18ef09a3dc988311b1e7285c8cbcb4b4771e4b4e1fa0b7"
+    },
+    {
+      "path": "assets/icons/ai-wrench.svg",
+      "bytes": 256,
+      "sha256": "66d7c6a5fcf0ca693692f5f6b8b6e2e9d9900199f9b2ec0ad9764815c8c2bf83"
+    },
+    {
+      "path": "assets/icons/clean.svg",
+      "bytes": 274,
+      "sha256": "f9d12166c53271198bed63bd0776f6dc080ccc8196746f9316b390f0ca7a23e8"
+    },
+    {
+      "path": "assets/icons/cloud.svg",
+      "bytes": 301,
+      "sha256": "00b2cddf651851c53039e8a05678c2ae3c3f31563d9435df4c4b159fd6911ad6"
+    },
+    {
+      "path": "assets/icons/delete.svg",
+      "bytes": 256,
+      "sha256": "1d9e9f220558728609a45dfc50c084add0c7f39478dd7475aeea466c3a8819d9"
+    },
+    {
+      "path": "assets/icons/filter.svg",
+      "bytes": 224,
+      "sha256": "ed991c3d26d5059a0ada7c9dc886de84a50c81ba1e2e246b035c1043a046fdcc"
+    },
+    {
+      "path": "assets/icons/floating-advance.svg",
+      "bytes": 297,
+      "sha256": "419c954f404aae9e61dc4804a7d74b1014e5a153172cf5a3fcaea24789285cd3"
+    },
+    {
+      "path": "assets/icons/floating-ai.svg",
+      "bytes": 242,
+      "sha256": "4a67e6ed1a824c46abac96e203420e704449ca194738ce47b8ce1be29f3b5ef1"
+    },
+    {
+      "path": "assets/icons/floating-calendar.svg",
+      "bytes": 291,
+      "sha256": "6820670f9d9b940e52af30315856173fa0560b6b67681fd62409d097934f1f56"
+    },
+    {
+      "path": "assets/icons/floating-cloud.svg",
+      "bytes": 284,
+      "sha256": "2e2faf8a2b8f3b7ee5e67144101e8694c5ad7a2d08a8541647d6ec674d799d71"
+    },
+    {
+      "path": "assets/icons/floating-cram.svg",
+      "bytes": 263,
+      "sha256": "21a5f617dba4eb099d04f23b217c5a4e59bfa0355340847db7ff5a06d8df94bc"
+    },
+    {
+      "path": "assets/icons/floating-exit.svg",
+      "bytes": 263,
+      "sha256": "80336c1e6e5a2f7eef46efcffd601c9a157482cece37baf0fbd33110a37b90e3"
+    },
+    {
+      "path": "assets/icons/floating-recall.svg",
+      "bytes": 285,
+      "sha256": "e0cd1c0edd50b0c4c8981960c84d40f1cad4ad8e41a31742bdaacc047bca1193"
+    },
+    {
+      "path": "assets/icons/floating-search.svg",
+      "bytes": 245,
+      "sha256": "81412ec68b475e3def648b87bc08a6d479d074131c0ead647bd5b0b1fbac4944"
+    },
+    {
+      "path": "assets/icons/floating-stats.svg",
+      "bytes": 349,
+      "sha256": "a669524314c4fac44c7fc97c3b6236e222b818e7e0939d60c7f737c0bb22c7a3"
+    },
+    {
+      "path": "assets/icons/floating-style.svg",
+      "bytes": 419,
+      "sha256": "2adbc560b5b29ecb55e17afbe62b042bc442aab65fb1aa245fd2076e88328fb6"
+    },
+    {
+      "path": "assets/icons/reset.svg",
+      "bytes": 265,
+      "sha256": "1cef27ddece66f88e18f1461ba4f8dafc25cdee565e71af89e8385c3efc51418"
+    },
+    {
+      "path": "assets/icons/reverse.svg",
+      "bytes": 243,
+      "sha256": "19c574b185ab12e4adaf1222e43ebaca8f7c8463ec556c9d443dcc925a48a0a7"
+    },
+    {
+      "path": "assets/icons/search.svg",
+      "bytes": 242,
+      "sha256": "8a5c3803c95c36d8a2b25a66934b61b9c727fd01cca75a58dfac879803467f1b"
+    },
+    {
+      "path": "assets/icons/settings-bookmark.svg",
+      "bytes": 249,
+      "sha256": "e98ca5df526fb69e13e73e8f1afc45be9b82a5ff9cc97177dda270fda6c04b37"
+    },
+    {
+      "path": "assets/icons/settings-chip.svg",
+      "bytes": 300,
+      "sha256": "c1b24a69fbb3493c09d8de5eb9fd9728d2e4196101b667c8bed6dd0678aa08a5"
+    },
+    {
+      "path": "assets/icons/settings-gear.svg",
+      "bytes": 325,
+      "sha256": "98b8b99e875f49274e6614ddfe265b2b3b10d1fef4e941e86eaf9dc0cdfb6d69"
+    },
+    {
+      "path": "assets/icons/settings-import.svg",
+      "bytes": 261,
+      "sha256": "9456a06708176c8b28dab5f4df1af283743f8a033635a746e2d3f0f3e4d97432"
+    },
+    {
+      "path": "assets/icons/settings-library.svg",
+      "bytes": 345,
+      "sha256": "cb4d70325fad6f50e0c22a30f9a80cb6a7ddd7b94daa313c2aefcd3414a0e0ea"
+    },
+    {
+      "path": "assets/icons/settings-minus.svg",
+      "bytes": 238,
+      "sha256": "ca9c95ed37af3937eda925a777c2ec07ded2fae37a1f05e6205cdcf219933c40"
+    },
+    {
+      "path": "assets/icons/settings-plus.svg",
+      "bytes": 246,
+      "sha256": "1a9fcc5815c63ec6b365cf38f055d914eef0a8dd0c3424c2e20c47d1cacbd667"
+    },
+    {
+      "path": "assets/icons/settings-reset.svg",
+      "bytes": 266,
+      "sha256": "7e1a1ee61c58a5d6140724010b1b36fec6c51a2359b05a07242d60ad9b75c7d1"
+    },
+    {
+      "path": "assets/icons/settings-sync.svg",
+      "bytes": 341,
+      "sha256": "63015c89b36558a9b3bd0a42a4a19a1326ff4b1a5d0237b0138259613a39947f"
+    },
+    {
+      "path": "assets/icons/settings.svg",
+      "bytes": 325,
+      "sha256": "5c5aca3175a14d5f8b6c539476d80631a5457853a764da4cb20b31f7516f2bf5"
+    },
+    {
+      "path": "assets/icons/stats.svg",
+      "bytes": 238,
+      "sha256": "d11d0441673300ee654cb2bd43ed7a3e21fc0fe93912ec9327ee7ef6937c6bf1"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_14.md",
+      "bytes": 2551,
+      "sha256": "5cb0dabee38a878a1f79ef31fc26f6f28c9fa5b619c52f729f8206120d2f1213"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_15.md",
+      "bytes": 2192,
+      "sha256": "4a6453d57594dbd6556ec4931666777ed5d193840f3aec315cef390d0586900c"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_16.md",
+      "bytes": 2311,
+      "sha256": "eb996b11a8094f408022fda61bb256bd56800f4d7196c290f46c73f72d8333db"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_17.md",
+      "bytes": 2089,
+      "sha256": "5feaf04c9160308e289bef41f05b560024a7a7a36a085790655748ce8a07391f"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_18.md",
+      "bytes": 1673,
+      "sha256": "8859356be7ba743d33c5e251d7e9ffcce18405834dba6d6be672ade9ecac6da2"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_19.md",
+      "bytes": 1968,
+      "sha256": "7f9a1e14274ba505fe46124d3c97f6ae5092375b78692fc7bf88f0bbafd43d45"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_20.md",
+      "bytes": 2574,
+      "sha256": "47f6054818336bb5ff1e9d204263038ad146f271df02366d6710d3797401980a"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_20_1.md",
+      "bytes": 1426,
+      "sha256": "56ef94e05dda9cb3fe5a968eda04fe2615fc51bac96274fb212b8c8e18947751"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_21.md",
+      "bytes": 2322,
+      "sha256": "6faaf83df1d58b3794f2ec039d7b83e0de9d5aff020f42c8c2f39ac07a929922"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_22.md",
+      "bytes": 2779,
+      "sha256": "f202a08a82af4e4269b9e6b359a2999a8bd5ec9948c3fa9fe458ecbb3b9338b7"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_23_1.md",
+      "bytes": 2411,
+      "sha256": "8fe2f7455ad9ea431ff573ee26e0d6724e96cc57b190dc161195698a984af08f"
+    },
+    {
+      "path": "docs/AUTO_AI_STAGE_7_23_2.md",
+      "bytes": 1599,
+      "sha256": "da222f289d7c93b140727d9a33a5c9e176aecba4dd97021e57546af9134e2290"
+    },
+    {
+      "path": "docs/FLIPSIDE_DIAGNOSTICS.md",
+      "bytes": 5192,
+      "sha256": "828670c61345c05605424a7b872089be0401b23c350abcc02465cf7f2c13c914"
+    },
+    {
+      "path": "docs/POPUP_DISMISS_ALL.md",
+      "bytes": 797,
+      "sha256": "f5a4c5edf4b382acd3a5a89b351aa577f22056599cdceb35e2cfc16e18685601"
+    },
+    {
+      "path": "docs/SLEEP_OVERLAY_DIAGNOSTICS_REPORT.md",
+      "bytes": 2884,
+      "sha256": "6109519324d9a0e500021d58085caeab0ee1a85938b998f2f00cc30563012fe7"
+    },
+    {
+      "path": "flipside_ai_auto.lua",
+      "bytes": 1383,
+      "sha256": "49c97f30e805b24cab1dcbabf0e8f989437baf006fc07d843c67a7039e251f0d"
+    },
+    {
+      "path": "flipside_ai_auto_monitor.lua",
+      "bytes": 5882,
+      "sha256": "8f900c71fbff1b8b95936340dd33c3df09e35295703be338f3c5e120f264ac79"
+    },
+    {
+      "path": "flipside_ai_auto_queue.lua",
+      "bytes": 13949,
+      "sha256": "52455167367a30376f567877814e0936e026560f51deaee77b61c2c5cc079671"
+    },
+    {
+      "path": "flipside_ai_auto_ui.lua",
+      "bytes": 14899,
+      "sha256": "0130618618e0270b897abddb012576c64b6f0a428e31d75bd599824d66165c40"
+    },
+    {
+      "path": "flipside_ai_auto_worker.lua",
+      "bytes": 24911,
+      "sha256": "8e1a15b1b32b4de27b8a99abd6e0f61c75174442becdb865ed4bb4e4b740e6ee"
+    },
+    {
+      "path": "flipside_ai_batch_baseline.lua",
+      "bytes": 1486,
+      "sha256": "71e6a3a7f8937968392196217330765cc2324ae2ff7c7a2ee600c23703a35e0c"
+    },
+    {
+      "path": "flipside_ai_batch_cache.lua",
+      "bytes": 3230,
+      "sha256": "e95fcd39532196eeae45a7849567d98a936c7c58093f230a4ea0efdfc6513a75"
+    },
+    {
+      "path": "flipside_ai_batch_diagnostics.lua",
+      "bytes": 1397,
+      "sha256": "74274dbbf19dc313b833c8ab7177f3c2d662b0600c32d2a061e79fb180954067"
+    },
+    {
+      "path": "flipside_ai_batch_discovery.lua",
+      "bytes": 5544,
+      "sha256": "db7ce3d02da9d39ac9abc9d5e3287bc33d36aaa441fb90bfe47fcb3fcf0664b7"
+    },
+    {
+      "path": "flipside_ai_batch_popup.lua",
+      "bytes": 36628,
+      "sha256": "b4ed895be992f0f9552081878a95b0a3e60fa80290d2176e0013b2bcbd1eb72e"
+    },
+    {
+      "path": "flipside_ai_batch_queue.lua",
+      "bytes": 23077,
+      "sha256": "da0ed678536b7aaf11546311065fb09c4414ad6c583f7d7da9aa0edd7972d1b7"
+    },
+    {
+      "path": "flipside_ai_batch_recovery.lua",
+      "bytes": 15113,
+      "sha256": "3366fe0692fbfd8b17a1ae4e4a02fec94dac355269f0660cbf4c9762402e664e"
+    },
+    {
+      "path": "flipside_ai_batch_runner.lua",
+      "bytes": 12516,
+      "sha256": "e69aa426cffdbf997a0b0aa31b48769d8ec5a981c6c59d0408b3e9ebc62324f7"
+    },
+    {
+      "path": "flipside_ai_batch_service.lua",
+      "bytes": 5319,
+      "sha256": "dd0950cdb26fc1075e89aadf4e37c53eedc799823e1387f2645b00b428d613b0"
+    },
+    {
+      "path": "flipside_ai_batch_storage.lua",
+      "bytes": 3101,
+      "sha256": "f4a64d4ca60e89f9e0923aa5701d3f5f69a3ccbf0e7a9fdf7a83495fa53ea124"
+    },
+    {
+      "path": "flipside_ai_batch_typography.lua",
+      "bytes": 3614,
+      "sha256": "e1d771df4fc0cb1e3883ac3370452e05b48552138521d523d7cc48ea330ce344"
+    },
+    {
+      "path": "flipside_ai_batch_worker.lua",
+      "bytes": 4587,
+      "sha256": "aa892b0ea1cbe84d6ffe2724f447e24976b4ad5f4dbd491431018eb165b7a0d5"
+    },
+    {
+      "path": "flipside_ai_cefr_review.lua",
+      "bytes": 6801,
+      "sha256": "694e5c403797b6f69834e45ed84ea10a3b8dea464206012121d8b4c9039ec536"
+    },
+    {
+      "path": "flipside_ai_config.lua",
+      "bytes": 7685,
+      "sha256": "aa8f04507829075770b31198911ace56fe9f27b44c945f89e52724e694e9f5d2"
+    },
+    {
+      "path": "flipside_ai_context.lua",
+      "bytes": 13404,
+      "sha256": "4599366b97175cc31283700ecd5b7c84862bf0a090324abb531f68eb88bf591d"
+    },
+    {
+      "path": "flipside_ai_context_popup.lua",
+      "bytes": 25241,
+      "sha256": "e9bb22bb908c2d9bba49f260eff969d5bd55cb4e9835c79c1e84c57fdc6879b3"
+    },
+    {
+      "path": "flipside_ai_context_store.lua",
+      "bytes": 20997,
+      "sha256": "04abd509820a01903dc1f9a472b3cd07a8053ff3682c8f8863b4b26097883a84"
+    },
+    {
+      "path": "flipside_ai_define.lua",
+      "bytes": 15018,
+      "sha256": "bf5336b42ba1e134bdc728fed571d55ff633c664aa9f0b88d7ed2b4977be18f8"
+    },
+    {
+      "path": "flipside_ai_define_view.lua",
+      "bytes": 35639,
+      "sha256": "b784d2a2e1cb3f777a83f33e94b90d0045ac00e13c5a0ceb318f8367cd5ab993"
+    },
+    {
+      "path": "flipside_ai_definition_only.lua",
+      "bytes": 4534,
+      "sha256": "542a67d344bf1a1310705813fea9cafbf71975ba6ad8dd262ba77d086171274e"
+    },
+    {
+      "path": "flipside_ai_device_auth.lua",
+      "bytes": 6806,
+      "sha256": "40689f68a2fa8ff2f88c640a8a7d98e5469884f6783dd0f00a10635018f97f2d"
+    },
+    {
+      "path": "flipside_ai_device_menu.lua",
+      "bytes": 11856,
+      "sha256": "ea558256da9ef42c7c37a43f015b585df7473c2198af5f76f369879459b73056"
+    },
+    {
+      "path": "flipside_ai_device_store.lua",
+      "bytes": 4050,
+      "sha256": "5666c378efaa2c505fae95e6ac6d56854b7e8421d8f7735efb5e6cb861c29323"
+    },
+    {
+      "path": "flipside_ai_device_worker.lua",
+      "bytes": 3976,
+      "sha256": "14f202bbd33a9066e31282d98ae22d22d4bcfc6b05e995178e0367af497d8539"
+    },
+    {
+      "path": "flipside_ai_fast.lua",
+      "bytes": 1588,
+      "sha256": "6430e373135f1f8e709ece7d9b6a21ff8fabdc7e43fb13c9f7ef234a0cd3719e"
+    },
+    {
+      "path": "flipside_ai_generation_log.lua",
+      "bytes": 5926,
+      "sha256": "3c22a6b1b95b4c261c470507dd329e4322f6ed45d821f2cca3f0af50ac336e1d"
+    },
+    {
+      "path": "flipside_ai_generation_metadata.lua",
+      "bytes": 2846,
+      "sha256": "4cf38ca62d4d5ca434448e607c9bfb69f587dd375d9673bca2ac4e3808af7754"
+    },
+    {
+      "path": "flipside_ai_languages.lua",
+      "bytes": 7431,
+      "sha256": "f5527cd27c5e65c04701e18d051160373cc3c9ddccc772a884beab1d6c58bfd5"
+    },
+    {
+      "path": "flipside_ai_meaning_cards.lua",
+      "bytes": 16360,
+      "sha256": "d8661d582079ee3b31adba74ba50a7c182ebb2a8daead40ac830db0c5bb7be92"
+    },
+    {
+      "path": "flipside_ai_meaning_pages.lua",
+      "bytes": 6402,
+      "sha256": "4e6b915bec88e19c195a5b2a41b8eca31934e4687a3bd475d8daf2fd77cec26e"
+    },
+    {
+      "path": "flipside_ai_models.lua",
+      "bytes": 4610,
+      "sha256": "09166239e7244a28a5e1ddd07b09660fa8acfd8042c366b326142c7e2d8e8d18"
+    },
+    {
+      "path": "flipside_ai_preferences.lua",
+      "bytes": 3655,
+      "sha256": "a6844354490a649f07e356afeb7aacbed702ac1974eb4ebb03ab3cfe177676d0"
+    },
+    {
+      "path": "flipside_ai_providers.lua",
+      "bytes": 3979,
+      "sha256": "e3e4e90decb7c66a6cf0062913fcc6839d8fa6badbf289a503f5253c02c4fb9b"
+    },
+    {
+      "path": "flipside_ai_reading.lua",
+      "bytes": 11337,
+      "sha256": "03c430448d43e6a4dbf504566197d7963e7034965c2dbd12fb83b29009fe7e8e"
+    },
+    {
+      "path": "flipside_ai_response.lua",
+      "bytes": 27866,
+      "sha256": "1ff0e4fe2daef8d318e6096fb9d2487a595f6891b3cf9d3cf2d03379dd6c4b7d"
+    },
+    {
+      "path": "flipside_ai_sections.lua",
+      "bytes": 3903,
+      "sha256": "99a87da8c3cd20688797109b6f67a217b86d8b72481239243efac37c877cd1f0"
+    },
+    {
+      "path": "flipside_ai_settings.lua",
+      "bytes": 8438,
+      "sha256": "10a41fd3f0784b295109c9ebaa54fdd16a9b7e4dfc724ac14fff65adb546a8ad"
+    },
+    {
+      "path": "flipside_ai_siwc.lua",
+      "bytes": 15328,
+      "sha256": "fb73e808a029668e22be3b5e835e0b3d8b1bf5d3139da588b952bb69afab87af"
+    },
+    {
+      "path": "flipside_ai_siwc_crypto.lua",
+      "bytes": 2199,
+      "sha256": "682a1912556c3634b4ba9c130c2370722fecc6a9200c24c0c75bdf37b3815c90"
+    },
+    {
+      "path": "flipside_ai_siwc_menu.lua",
+      "bytes": 20897,
+      "sha256": "79fd270e823fde0c8bec92c142493deb0963278386e4e6a9ee7a952aeb2bebdc"
+    },
+    {
+      "path": "flipside_ai_siwc_store.lua",
+      "bytes": 4031,
+      "sha256": "a943e46431d48ff5f47de412a74f1aeb8d98b675ac65d1924c1397b8fe74ab3b"
+    },
+    {
+      "path": "flipside_ai_smooth_frame.lua",
+      "bytes": 3997,
+      "sha256": "2bccbf3fb19b874e6baccd0a29634aa305bbc9272bb33308f20512c55ab5f715"
+    },
+    {
+      "path": "flipside_ai_transport.lua",
+      "bytes": 38739,
+      "sha256": "3dac2a6762c06014e93fac31b58493e6411ddc6f62f829325c04a3ab80a495c5"
+    },
+    {
+      "path": "flipside_calendar_cloud.lua",
+      "bytes": 11353,
+      "sha256": "ff0d91cb6b041d41cfb77b505a97f94e2f8a5cace0cf487810683e5af664c2c5"
+    },
+    {
+      "path": "flipside_card_meanings.lua",
+      "bytes": 3203,
+      "sha256": "a7a731de4dd69470a51e0bbc3c3c9779f1e17e2fbf7752cdb5bcdec98a86c0a1"
+    },
+    {
+      "path": "flipside_compat.lua",
+      "bytes": 2305,
+      "sha256": "deb93e5a816415f9b2cd5a52ec892149ea1ffc679ec777e3d52d5b6bc77e581b"
+    },
+    {
+      "path": "flipside_cram_cloud.lua",
+      "bytes": 14408,
+      "sha256": "9468d7c76ff7488d2ccf273b23eb07f2a38b36617b9878b22b918cb883aa8a37"
+    },
+    {
+      "path": "flipside_cram_store.lua",
+      "bytes": 16193,
+      "sha256": "01962eb4362059cb433643b93458f73eda069d4bbc11f73a1b9ff4d7cdc042d4"
+    },
+    {
+      "path": "flipside_db.lua",
+      "bytes": 31117,
+      "sha256": "91cf38c94016f7581daa88b71c1374f7a263c6dd3d68d532f062f254a937e8e2"
+    },
+    {
+      "path": "flipside_diagnostics.lua",
+      "bytes": 15070,
+      "sha256": "1a09ee738717fb92d0fdf68f06efd23449a45fe20efb72f99846b64017614018"
+    },
+    {
+      "path": "flipside_dialog_design.lua",
+      "bytes": 7157,
+      "sha256": "3f2607c2ef825d77571ea9c07c94b753f6c5ae53a2f16f094772be3a055737ee"
+    },
+    {
+      "path": "flipside_dictionary_char_selection.lua",
+      "bytes": 66309,
+      "sha256": "66d8972ba88689c79110f39c51e04cb8fd3c30593bbd39682773c7d2b62a1345"
+    },
+    {
+      "path": "flipside_dictionary_locks.lua",
+      "bytes": 36976,
+      "sha256": "5c366024125bcff98b88b981d08e1c46820ac0c226e70554670b7b41042edd36"
+    },
+    {
+      "path": "flipside_dictionary_touch_offset.lua",
+      "bytes": 25049,
+      "sha256": "83cc8b55879fee9b42f5abbf4e339df18a228d6c4b21a015320de83a721146e4"
+    },
+    {
+      "path": "flipside_engine.lua",
+      "bytes": 89838,
+      "sha256": "0d6d4feb759c44d533995c248c309ed1a529ed54e29edad1de9349ec97bdcaf1"
+    },
+    {
+      "path": "flipside_flashcards.lua",
+      "bytes": 388580,
+      "sha256": "ced26150612e7ce82e5d96141bd323a5f4410894e4c1b019083389f581db7ef0"
+    },
+    {
+      "path": "flipside_floating_review_menu.lua",
+      "bytes": 22097,
+      "sha256": "2d6e8d98ff8553b73a436054e958330c88ee799fc542ba0bf15142e683858afd"
+    },
+    {
+      "path": "flipside_font_picker.lua",
+      "bytes": 16805,
+      "sha256": "726f53fefc9858eb6d229e359123d7731294250d250079d7326f5930abec9a77"
+    },
+    {
+      "path": "flipside_frame_cover.lua",
+      "bytes": 8349,
+      "sha256": "036d7c0e947c63bd370c71eec50a8fab54c027a11caede8b24f197825f9bf11f"
+    },
+    {
+      "path": "flipside_full_sentence.lua",
+      "bytes": 50139,
+      "sha256": "be11cb378aeefb9edd28130d10c6b886583ec0f9af9fe6012d8ff89aecb6d71a"
+    },
+    {
+      "path": "flipside_import.lua",
+      "bytes": 6695,
+      "sha256": "a8e47b03d8721c181a572a5e04ef1f88001c086e452bf93bf6fc782c01484886"
+    },
+    {
+      "path": "flipside_intensive.lua",
+      "bytes": 7752,
+      "sha256": "e7ee38b608fb98b4ae6a8c5ff83acee6bf9eff060dc90ceef6959926626e57e5"
+    },
+    {
+      "path": "flipside_learning_audit.lua",
+      "bytes": 263849,
+      "sha256": "3de25d48325db99051d1d1d15114e209d78be22d66947ecb1e4fb99fa536afcd"
+    },
+    {
+      "path": "flipside_mainmenu_style.lua",
+      "bytes": 18672,
+      "sha256": "5b7146b06773fe65b4d608c4e62a686de943b6fb7623437ca825d0d5e24ae7bd"
+    },
+    {
+      "path": "flipside_meaning_editor.lua",
+      "bytes": 4378,
+      "sha256": "75e848f7cc110c8555f8d8b2fc8f8ffd98b61481767c611c230b251757402f26"
+    },
+    {
+      "path": "flipside_meanings_popup.lua",
+      "bytes": 44594,
+      "sha256": "e77829df68f3d24de0ce803d90b064afb9a5a54c4fc7e7528be6bf36b6c4bb80"
+    },
+    {
+      "path": "flipside_migrate.lua",
+      "bytes": 895,
+      "sha256": "cdf7d93138902a5828580ed535148fc3a21a8ac9aaabacf96d54f9108dcb5aaf"
+    },
+    {
+      "path": "flipside_popup_dismiss.lua",
+      "bytes": 2195,
+      "sha256": "0e7e20898f4c9e4eab3e4e7c9f352f92f051d589cdb57822ad91b9bc16f83057"
+    },
+    {
+      "path": "flipside_popup_header.lua",
+      "bytes": 1872,
+      "sha256": "19d61a0cadadb5c9bab4116598c7e7e5c5910cb908fee1538cd11d9d545b0f4f"
+    },
+    {
+      "path": "flipside_quick_cefr.lua",
+      "bytes": 8146,
+      "sha256": "f59a8d349f5eb9444c1a3ebbf1654def8ecf798e7093ae05790a38259baed3bf"
+    },
+    {
+      "path": "flipside_quick_cefr_words.lua",
+      "bytes": 69241,
+      "sha256": "27c042080a3b3a2030239fdde21a85ba8482bebcf80998fcf0e23d75f31bfed2"
+    },
+    {
+      "path": "flipside_review_mode.lua",
+      "bytes": 2117,
+      "sha256": "780ba0f5187c02b148821ca1cd8d9f1bc7b317dc23e608547a1b1d40bc537bf8"
+    },
+    {
+      "path": "flipside_review_popup_position.lua",
+      "bytes": 1484,
+      "sha256": "a313cff7bd097992cd2f7b7ac70f00a195ec112c365c0600c03d9e08ccba3069"
+    },
+    {
+      "path": "flipside_rounded_menu.lua",
+      "bytes": 257,
+      "sha256": "9a279d5f7d5b902d9afa5a53c7155179b7adf2ca3acf3443ac31f25777b5964e"
+    },
+    {
+      "path": "flipside_saved_meanings.lua",
+      "bytes": 50662,
+      "sha256": "7bcd755ae8eb017d0e082d51f2d945798cab16a2fa830ef18f37fdfc5336c158"
+    },
+    {
+      "path": "flipside_selection_handles.lua",
+      "bytes": 26716,
+      "sha256": "4f6d8d421a7777ef49f19c200c3489e8ca7ff8b470ac15b875041867a8d41c80"
+    },
+    {
+      "path": "flipside_settings_panel.lua",
+      "bytes": 16584,
+      "sha256": "75cd47b5a27802bdd47208ece870276a974a253a253562deab8b8f712ca7d805"
+    },
+    {
+      "path": "flipside_sleep_trace.lua",
+      "bytes": 7315,
+      "sha256": "2ef7ce078b7a58b847790b518d30b76bbe9f4e812dd0dabd2b9c0ac65b173c43"
+    },
+    {
+      "path": "flipside_standard_menu.lua",
+      "bytes": 13165,
+      "sha256": "7a5c414e7b2d64f5bb4f91e235eaba84464ef5b9e7a1b1a6e9a5487e3f0f55c8"
+    },
+    {
+      "path": "flipside_sync.lua",
+      "bytes": 17774,
+      "sha256": "cb592177e0e4b13940d3a85c42ea3a63eb00439cac0867cf2216ffffe3fc0d52"
+    },
+    {
+      "path": "flipside_undo_recovery.lua",
+      "bytes": 5301,
+      "sha256": "168cb695be33be997c5c58517d92ac9b1dbcc0cc1d0c85f9fe7e6dd83c95eb9e"
+    },
+    {
+      "path": "flipside_virtual_filters.lua",
+      "bytes": 20622,
+      "sha256": "17acf99a556e9c8ceac2795a5f02257e00f5d37032355345eb9e215a1feafe23"
+    },
+    {
+      "path": "lib/cards/flipside_card_buttons.lua",
+      "bytes": 8142,
+      "sha256": "e0aa7a4aa18129f806eec5839e95b8d83a56945aa9dc0a905e039c15534af862"
+    },
+    {
+      "path": "lib/cards/flipside_card_content_layout.lua",
+      "bytes": 4049,
+      "sha256": "c4dd1cdcda29782f22fe67f0ce6b8ee96e820f43067a1a77ee96079dc0604702"
+    },
+    {
+      "path": "lib/cards/flipside_card_style_angular.lua",
+      "bytes": 7985,
+      "sha256": "58facb34d3131f1bd6fbb84b7b8fe7974ceded94e53ad8c967933f4f9f94e2d4"
+    },
+    {
+      "path": "lib/cards/flipside_card_style_circuit.lua",
+      "bytes": 19047,
+      "sha256": "84b4eca7819dded8dc2e01ba5d7206ff0255bd18246374ab4182128b53f930d6"
+    },
+    {
+      "path": "lib/cards/flipside_card_style_classic.lua",
+      "bytes": 12255,
+      "sha256": "0f9176132797cecd2eeb808226c8f226a86b938721c2538577b3d526d9e687e2"
+    },
+    {
+      "path": "lib/sync/flipside_calendar_merge.lua",
+      "bytes": 3516,
+      "sha256": "08316b993832e495ac29fc67b2d6e0a7bd86c88cfeaf43b84fa06d6cdd4c1f54"
+    },
+    {
+      "path": "lib/sync/flipside_cram_merge.lua",
+      "bytes": 8203,
+      "sha256": "328173f1f0976fbe0f1202c81ac41a3f0383d53bef6370fa9a3fbcf4b6410cae"
+    },
+    {
+      "path": "lib/sync/flipside_sync_utils.lua",
+      "bytes": 1649,
+      "sha256": "61ca4096ba6df9d1172819e03265e532246603abb72dab0ec7a1edce6a6d46f4"
+    },
+    {
+      "path": "lib/ui/flipside_icon_store.lua",
+      "bytes": 1279,
+      "sha256": "6e92566c474b4d1c71809866239ca2accd71ca64f27882205aec105e2de78e87"
+    },
+    {
+      "path": "lib/ui/flipside_pager_bounds.lua",
+      "bytes": 4541,
+      "sha256": "62d44aaa44d37a100e6cf38036ac22b298c3065033012e196c4115524d4b52d2"
+    },
+    {
+      "path": "main.lua",
+      "bytes": 2803,
+      "sha256": "30c7213d702c2efae74f136988475ae3396d737fb69e4074c132529cd3ff4c70"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+AI Define — independent foundation, phase 1 (2026-11-24)
+
+Source: KOAssistant 0.25.0, https://github.com/zeeyado/koassistant.koplugin
+License: GNU GPL version 3, included as LICENSE-KOAssistant.txt.
+- flipside_ai_languages.lua: unmodified copy of koassistant/core/languages.lua.
+- flipside_ai_providers.lua: provider endpoint data adapted from koassistant/api/defaults.lua;
+  extracted registry, omitted unrelated provider settings and experimental subscription endpoints.
+- flipside_ai_transport.lua: new implementation inspired by the network architecture of
+  koassistant/api/base.lua and KOReader's native Trapper. Does not copy its insecure TLS path.
+The existing FlipSide / KOReader-derived sources retain their original licenses and notices.
+See COPYING and NOTICE.txt in the plugin root. Combined work must respect GPLv3/AGPLv3
+compatibility provisions (section 13) on redistribution. No keys, tokens or user settings included.
+
+Phase 2 additions (2026-11-24):
+- flipside_ai_models.lua: flat model IDs extracted from KOAssistant 0.25.0,
+  koassistant/request/model_lists.lua; no live catalogue or runtime dependency.
+- flipside_ai_define.lua: independent request/response adapters informed by
+  koassistant/api/{openai,openai_compatible,anthropic,gemini}.lua and
+  koassistant/request/model_constraints.lua (OpenAI token field selection).
+- flipside_ai_config.lua and flipside_ai_settings.lua: new FlipSide code.
+
+Phase 4 additions (2026-11-25):
+- flipside_ai_fast.lua: fast-tier model IDs adapted from KOAssistant 0.25.0,
+  koassistant/request/model_lists.lua; GPL-3.0 attribution above applies.
+  Resolver is independent FlipSide code. Only matching existing provider/catalogue
+  entries are included; ChatGPT subscription candidates require live account listing.

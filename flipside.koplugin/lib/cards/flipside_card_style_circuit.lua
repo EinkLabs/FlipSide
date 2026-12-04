@@ -4,22 +4,27 @@
 local BB = require("ffi/blitbuffer")
 local Device = require("device")
 local TextWidget = require("ui/widget/textwidget")
+local Buttons = require("lib.cards.flipside_card_buttons")
 
 local Screen = Device.screen
 local M = {}
 local BLACK, WHITE = BB.COLOR_BLACK, BB.COLOR_WHITE
--- The e-ink palette is provided by KOReader's own BlitBuffer.  Reusing
--- these ready-made colors avoids FFI allocations during painting.
-local GREYS = {
-    BLACK, BB.COLOR_GRAY_1 or BLACK, BB.COLOR_GRAY_2 or BLACK,
-    BB.COLOR_GRAY_3 or BLACK, BB.COLOR_GRAY_4 or BLACK,
-    BB.COLOR_GRAY_5 or BLACK, BB.COLOR_GRAY_6 or BLACK,
-    BB.COLOR_GRAY_7 or BLACK, BB.COLOR_DARK_GRAY or BLACK,
-    BB.COLOR_GRAY_9 or BLACK, BB.COLOR_GRAY or WHITE,
-    BB.COLOR_GRAY_B or WHITE, BB.COLOR_LIGHT_GRAY or WHITE,
-    BB.COLOR_GRAY_D or WHITE, BB.COLOR_GRAY_E or WHITE, WHITE,
-}
-local SUBPIXEL = { 1/6, 1/2, 5/6 }
+-- Native 16-level grayscale. Color8 also supports KOReader builds which do
+-- not export every intermediate named gray constant.
+local GREYS = {}
+local named = {BLACK, BB.COLOR_GRAY_1, BB.COLOR_GRAY_2, BB.COLOR_GRAY_3,
+    BB.COLOR_GRAY_4, BB.COLOR_GRAY_5, BB.COLOR_GRAY_6, BB.COLOR_GRAY_7,
+    BB.COLOR_DARK_GRAY, BB.COLOR_GRAY_9, BB.COLOR_GRAY, BB.COLOR_GRAY_B,
+    BB.COLOR_LIGHT_GRAY, BB.COLOR_GRAY_D, BB.COLOR_GRAY_E, WHITE}
+for i=0,15 do
+    if i==0 or i==15 then
+        GREYS[i+1] = named[i+1]
+    else
+        local ok, color = pcall(function() return BB.Color8(i*17) end)
+        GREYS[i+1] = ok and color or named[i+1] or (i<8 and BLACK or WHITE)
+    end
+end
+local SAMPLES = 8
 
 local function scale(n)
     return math.max(1, Screen:scaleBySize(n))
@@ -34,162 +39,147 @@ local function rect(bb, x, y, w, h, color)
     end
 end
 
--- A small, bounded set of immutable drawing commands, built ONCE per geometry.
--- All routine e-ink refreshes simply replay rects: no fonts, polygons or sqrt.
+-- Rasterize the UNION of strokes, joins, nodes and tabs before quantizing.
+-- Each subscanline stores sparse intervals; no full-size supersample bitmap.
+-- Exact horizontal coverage + eight vertical samples, cached once per scene.
+-- White slots are subtracted from the combined silhouette, not painted over
+-- independently antialiased edges. Thus joins cannot erase existing ink.
 local function sceneBuilder()
-    local ops = {}
-    local function r(x, y, w, h, color)
-        w, h = iround(w), iround(h)
-        if w > 0 and h > 0 then
-            ops[#ops + 1] = {iround(x), iround(y), w, h, color or BLACK}
+    local rows = {}
+    local function span(k, l, r, cut)
+        if r <= l then return end
+        local row=rows[k]
+        if not row then row={ink={},cut={}}; rows[k]=row end
+        local list=cut and row.cut or row.ink
+        list[#list+1]={l,r}
+    end
+    local function scanRange(lo,hi)
+        return math.ceil(lo*SAMPLES-0.5),math.ceil(hi*SAMPLES-0.5)-1
+    end
+    local function poly(points,cut)
+        local lo,hi=points[1][2],points[1][2]
+        for i=2,#points do
+            lo=math.min(lo,points[i][2]); hi=math.max(hi,points[i][2])
+        end
+        local first,last=scanRange(lo,hi)
+        for k=first,last do
+            local y=(k+0.5)/SAMPLES
+            local hits={}
+            for i=1,#points do
+                local a,b=points[i],points[i%#points+1]
+                if (a[2]<=y and b[2]>y) or (b[2]<=y and a[2]>y) then
+                    hits[#hits+1]=a[1]+(y-a[2])*(b[1]-a[1])/(b[2]-a[2])
+                end
+            end
+            table.sort(hits)
+            for i=1,#hits-1,2 do span(k,hits[i],hits[i+1],cut == true) end
         end
     end
-    -- Supersampled diagonals, quantized to the native 16-tone e-ink palette.
-    -- This code runs only while building the immutable scene, never on each
-    -- paintTo. Horizontal/vertical rules stay single native rectangles.
-    -- No additional FFI objects, offscreen images or global hooks.
-    local function line(x0, y0, x1, y1, pen, color)
-        pen = math.max(1, pen or 1)
-        color = color or BLACK
-        x0, y0, x1, y1 = iround(x0), iround(y0), iround(x1), iround(y1)
-        local dx, dy = x1-x0, y1-y0
-        if dx == 0 then
-            r(x0, math.min(y0,y1), pen, math.abs(dy)+pen, color)
-            return
-        elseif dy == 0 then
-            r(math.min(x0,x1), y0, math.abs(dx)+pen, pen, color)
-            return
+    local function r(x,y,w,h,cut)
+        if w>0 and h>0 then poly({{x,y},{x+w,y},{x+w,y+h},{x,y+h}},cut) end
+    end
+    local function disk(cx,cy,radius,cut)
+        local first,last=scanRange(cy-radius,cy+radius)
+        for k=first,last do
+            local dy=(k+0.5)/SAMPLES-cy
+            local dx=math.sqrt(math.max(0,radius*radius-dy*dy))
+            span(k,cx-dx,cx+dx,cut == true)
         end
-        local radius = pen * 0.5
-        local radius_sq = radius * radius
-        local length_sq = dx*dx + dy*dy
-        local pad = radius + 1
-        local left = math.floor(math.min(x0,x1) - pad)
-        local right = math.ceil(math.max(x0,x1) + pad)
-        local top = math.floor(math.min(y0,y1) - pad)
-        local bottom = math.ceil(math.max(y0,y1) + pad)
-        for py=top,bottom do
-            local run_x, run_color, run_width
-            local function flush()
-                if run_width then r(run_x,py,run_width,1,run_color) end
-                run_x,run_color,run_width=nil,nil,nil
+    end
+    local function line(x0,y0,x1,y1,pen,cut)
+        pen=math.max(1,iround(pen or 1))
+        -- A common pixel-center convention for EVERY segment of the path.
+        local shift=(pen%2)*0.5
+        x0,y0,x1,y1=x0+shift,y0+shift,x1+shift,y1+shift
+        local dx,dy=x1-x0,y1-y0
+        local len=math.sqrt(dx*dx+dy*dy)
+        local radius=pen/2
+        if len>0 then
+            local nx,ny=-dy*radius/len,dx*radius/len
+            poly({{x0+nx,y0+ny},{x1+nx,y1+ny},
+                {x1-nx,y1-ny},{x0-nx,y0-ny}},cut)
+        end
+        disk(x0,y0,radius,cut); disk(x1,y1,radius,cut)
+    end
+    local function path(p,pen,cut)
+        for i=1,#p-1 do line(p[i][1],p[i][2],p[i+1][1],p[i+1][2],pen,cut) end
+    end
+    local function union(list)
+        table.sort(list,function(a,b) return a[1]<b[1] end)
+        local out={}
+        for _,v in ipairs(list) do
+            local last=out[#out]
+            if last and v[1]<=last[2] then last[2]=math.max(last[2],v[2])
+            else out[#out+1]={v[1],v[2]} end
+        end
+        return out
+    end
+    local function addCoverage(dest,l,r)
+        for x=math.floor(l),math.ceil(r)-1 do
+            local v=math.min(x+1,r)-math.max(x,l)
+            if v>0 then dest[x]=(dest[x] or 0)+v/SAMPLES end
+        end
+    end
+    local function finish()
+        local pixels={}
+        for k,row in pairs(rows) do
+            local y=math.floor(k/SAMPLES)
+            local dst=pixels[y]
+            if not dst then dst={ink={},base={}}; pixels[y]=dst end
+            local ink,cut=union(row.ink),union(row.cut)
+            for _,v in ipairs(ink) do
+                addCoverage(dst.base,v[1],v[2])
+                local start=v[1]
+                for _,hole in ipairs(cut) do
+                    if hole[1]>=v[2] then break end
+                    if hole[2]>start then
+                        if hole[1]>start then addCoverage(dst.ink,start,math.min(hole[1],v[2])) end
+                        start=math.max(start,hole[2])
+                        if start>=v[2] then break end
+                    end
+                end
+                if start<v[2] then addCoverage(dst.ink,start,v[2]) end
             end
-            for px=left,right do
-                local covered=0
-                for _,sy in ipairs(SUBPIXEL) do
-                    local cy=py+sy
-                    for _,sx in ipairs(SUBPIXEL) do
-                        local cx=px+sx
-                        local proj=((cx-x0)*dx+(cy-y0)*dy)/length_sq
-                        if proj<0 then proj=0 elseif proj>1 then proj=1 end
-                        local ddx=cx-(x0+proj*dx)
-                        local ddy=cy-(y0+proj*dy)
-                        if ddx*ddx+ddy*ddy<=radius_sq then
-                            covered=covered+1
-                        end
-                    end
-                end
-                if covered>0 then
-                    local shade
-                    if color == BLACK then
-                        shade=GREYS[16-math.floor(covered*15/9+0.5)]
+        end
+        local ops={}
+        local ys={}; for y in pairs(pixels) do ys[#ys+1]=y end; table.sort(ys)
+        local previous={}
+        local previous_y
+        for _,y in ipairs(ys) do
+            if previous_y~=y-1 then previous={} end
+            local current={}
+            local dst=pixels[y]
+            local xs={}; for x in pairs(dst.base) do xs[#xs+1]=x end; table.sort(xs)
+            local left,last,shade
+            local function flush()
+                if left then
+                    local width=last-left+1
+                    local prior=previous[left]
+                    local op
+                    if prior and prior[3]==width and prior[6]==shade then
+                        prior[4]=prior[4]+1; op=prior
                     else
-                        -- All scene diagonals are black. Preserve a safe
-                        -- native-color fallback if a future design adds one.
-                        shade=color
+                        op={left,y,width,1,GREYS[16-shade],shade}; ops[#ops+1]=op
                     end
-                    if run_width and run_color == shade then
-                        run_width=run_width+1
-                    else
-                        flush()
-                        run_x,run_color,run_width=px,shade,1
-                    end
-                else
-                    flush()
+                    current[left]=op
                 end
+                left,last,shade=nil,nil,nil
+            end
+            for _,x in ipairs(xs) do
+                local level=math.min(15,math.max(0,math.floor((dst.ink[x] or 0)*15+0.5)))
+                -- Do not paint tiny zero-coverage fringes outside the art.
+                -- Fully white cutouts within the silhouette remain explicit.
+                if level>0 or dst.base[x]>=0.5 then
+                    if left and x==last+1 and shade==level then last=x
+                    else flush(); left,last,shade=x,x,level end
+                else flush() end
             end
             flush()
+            previous,previous_y=current,y
         end
+        return ops
     end
-    local function path(p, pen, color)
-        for i=1,#p-1 do
-            line(p[i][1],p[i][2],p[i+1][1],p[i+1][2],pen,color)
-        end
-    end
-    local function disk(cx, cy, radius, color)
-        radius = iround(radius)
-        for dy=-radius,radius do
-            local dx=math.floor(math.sqrt(radius*radius-dy*dy))
-            r(cx-dx,cy+dy,2*dx+1,1,color)
-        end
-    end
-    -- Four horizontal subsamples give each diagonal polygon edge gradual
-    -- coverage instead of alternating hard one-pixel stair steps. Interior
-    -- runs are coalesced, keeping the overlay compact and cheap to replay.
-    local function poly(points, color)
-        local min_y,max_y=points[1][2],points[1][2]
-        for i=2,#points do
-            min_y=math.min(min_y,points[i][2])
-            max_y=math.max(max_y,points[i][2])
-        end
-        for yi=math.floor(min_y),math.ceil(max_y)-1 do
-            local coverage={}
-            local min_x,max_x
-            for sub=0,3 do
-                local scan=yi+(sub+0.5)/4
-                local hits={}
-                for i=1,#points do
-                    local a,b=points[i],points[i % #points+1]
-                    if (a[2]<=scan and b[2]>scan)
-                            or (b[2]<=scan and a[2]>scan) then
-                        hits[#hits+1]=a[1]+(scan-a[2])*(b[1]-a[1])/(b[2]-a[2])
-                    end
-                end
-                table.sort(hits)
-                for i=1,#hits-1,2 do
-                    local xl,xr=hits[i],hits[i+1]
-                    for px=math.floor(xl),math.ceil(xr)-1 do
-                        local overlap=math.min(px+1,xr)-math.max(px,xl)
-                        if overlap>0 then
-                            coverage[px]=(coverage[px] or 0)+overlap/4
-                            min_x=math.min(min_x or px,px)
-                            max_x=math.max(max_x or px,px)
-                        end
-                    end
-                end
-            end
-            if min_x then
-                local run_x,run_color,run_width
-                local function flush()
-                    if run_width then r(run_x,yi,run_width,1,run_color) end
-                    run_x,run_color,run_width=nil,nil,nil
-                end
-                for px=min_x,max_x do
-                    local area=math.min(1,coverage[px] or 0)
-                    if area>0 then
-                        local shade
-                        if color == BLACK then
-                            shade=GREYS[16-math.floor(area*15+0.5)]
-                        elseif color == WHITE then
-                            shade=GREYS[1+math.floor(area*15+0.5)]
-                        else
-                            shade=color
-                        end
-                        if run_width and run_color == shade then
-                            run_width=run_width+1
-                        else
-                            flush()
-                            run_x,run_color,run_width=px,shade,1
-                        end
-                    else
-                        flush()
-                    end
-                end
-                flush()
-            end
-        end
-    end
-    return ops,r,line,path,disk,poly
+    return finish,r,line,path,disk,poly
 end
 
 local function getProgressTextWidth(progress)
@@ -209,7 +199,7 @@ local function getProgressTextWidth(progress)
 end
 
 local function makeScene(width,height,margin,content_height,count_text_width,count_height,show_count)
-    local ops,r,line,path,disk,poly=sceneBuilder()
+    local finish,r,line,path,disk,poly=sceneBuilder()
     local side = math.max(scale(15),iround(margin*0.76))
     local fw = width-2*side
     local frame_gap=math.min(scale(24),math.max(scale(15),iround(height*0.04)))
@@ -226,143 +216,214 @@ local function makeScene(width,height,margin,content_height,count_text_width,cou
 
     local function X(u) return iround(fx+u*fw) end
     local function Y(v) return iround(fy+v*fh) end
-    local function normalized(p)
-        local out={}
-        for i=1,#p do out[i]={X(p[i][1]),Y(p[i][2])} end
-        return out
-    end
-    local function drawPath(p,pen,color)
-        path(normalized(p),pen,color)
-    end
     local thin=math.max(1,scale(1))
     local heavy=math.max(2,scale(2))
-
-    -- Two precisely independent stepped contours (not parallel rectangles).
-    drawPath({
-        {.013,.113},{.013,.085},{.063,.014},{.791,.014},
-        {.813,.032},{.837,.014},{.951,.014},{.987,.076},
-        {.987,.881},{.942,.975},{.094,.975},{.014,.916},{.013,.113}
-    },heavy)
-    drawPath({
-        {.035,.165},{.035,.119},{.095,.071},{.228,.071},
-        {.263,.040},{.925,.040},{.968,.086},{.968,.895},
-        {.920,.947},{.808,.947},{.777,.960},{.255,.960},
-        {.226,.945},{.100,.945},{.036,.890},{.035,.165}
-    },thin)
-
-    -- Top-left and bottom-right asymmetric black tabs with WHITE diagonal
-    -- cutouts. Their positions match the original art rather than the long
-    -- angular bars visible in the previous implementation.
-    poly(normalized({
-        {.010,.082},{.060,.014},{.249,.014},{.216,.058},
-        {.196,.064},{.093,.064},{.042,.116},{.010,.101}
-    }),BLACK)
+    local os, ins=(heavy%2)*0.5,(thin%2)*0.5
+    -- Work in actual pixel-center coordinates, not independently scaled
+    -- horizontal/vertical percentages. Preserve the original outer bounds.
+    local l,t=X(.013)+os,Y(.014)+os
+    local rr,bb=X(.987)+os,Y(.975)+os
+    local sx,sy=l+rr,t+bb
+    local unit=math.min(rr-l,bb-t)
+    local radius=scale(3)
+    local gap=math.max(scale(9),iround(unit*.022),2*radius+heavy+scale(3))+ins-os
+    local bevel=math.max(gap*1.5,iround(unit*.065))
+    local depth=math.max(gap*1.65,iround(unit*.049))
+    local tab_end=math.max(bevel+depth*2.15,iround((rr-l)*.24))
+    local function mirror(p) return {sx-p[1],sy-p[2]} end
+    local function opposite(half)
+        local out={}
+        for _,p in ipairs(half) do out[#out+1]=p end
+        for _,p in ipairs(half) do out[#out+1]=mirror(p) end
+        return out
+    end
+    local function stroke(points,pen,closed)
+        local shift=(pen%2)*0.5
+        local out={}
+        for i,p in ipairs(points) do out[i]={p[1]-shift,p[2]-shift} end
+        if closed then out[#out+1]=out[1] end
+        path(out,pen)
+    end
+    -- Equal 45 degree corner cuts; both notches share identical geometry.
+    -- The inner rail is deliberately straight under the notch, with a
+    -- measured clear gap even at the terminal disk.
+    local notch_x=rr-(rr-l)*.18
+    local notch_d=math.max(0,math.min(gap*.42,gap-radius-thin/2-scale(2)))
+    local notch_w=math.max(scale(6),notch_d*1.6)
+    local outer=opposite({{l,t+bevel},{l+bevel,t},
+        {notch_x-notch_w,t},{notch_x,t+notch_d},{notch_x+notch_w,t},
+        {rr-bevel,t},{rr,t+bevel}})
+    stroke(outer,heavy,true)
+    -- One tab and its exact 180 degree counterpart. The inner rail is
+    -- offset from the tab's interior edges rather than intersecting them.
+    local tab={{l,t+bevel},{l+bevel,t},{l+tab_end,t},
+        {l+tab_end-depth,t+depth},{l+bevel+depth*.4,t+depth},
+        {l,t+bevel+depth*1.4}}
+    local function paired_poly(p,cut)
+        poly(p,cut)
+        local q={}; for i,v in ipairs(p) do q[i]=mirror(v) end
+        poly(q,cut)
+    end
+    paired_poly(tab,false)
+    -- Three identical diagonal slots, entirely inside the black tabs.
+    local slot_h=depth*.54
+    local slot_w=depth*.38
+    local pitch=depth*.56
+    local slot_x=l+bevel+depth*.50
+    local slot_y=t+depth*.23
     for i=0,2 do
-        local u=.099+i*.026
-        poly(normalized({
-            {u+.023,.023},{u+.045,.023},{u+.017,.051},{u-.005,.051}
-        }),WHITE)
+        local x=slot_x+i*pitch
+        paired_poly({{x+slot_h,slot_y},{x+slot_h+slot_w,slot_y},
+            {x+slot_w,slot_y+slot_h},{x,slot_y+slot_h}},true)
     end
-    poly(normalized({
-        {.804,.924},{.924,.924},{.988,.851},{.988,.913},
-        {.944,.981},{.783,.981}
-    }),BLACK)
-    for i=0,2 do
-        local u=.833+i*.026
-        poly(normalized({
-            {u+.020,.938},{u+.042,.938},{u+.016,.968},{u-.006,.968}
-        }),WHITE)
-    end
-
-    -- Circuit border nodes and side terminal marks.
-    disk(X(.813),Y(.032),scale(3),BLACK)
-    disk(X(.257),Y(.960),scale(3),BLACK)
-    for i=0,2 do
-        disk(X(.976),Y(.207)+i*scale(15),scale(3),BLACK)
-        r(X(.028),Y(.724)+i*scale(15),scale(5),scale(5),BLACK)
-    end
-    line(X(.037),Y(.385),X(.037),Y(.407),thin)
-    line(X(.969),Y(.532),X(.969),Y(.557),thin)
-
-    -- Keep counter visually in the upper frame, with rails no more than
-    -- ~12px from the actual rendered numerals, not a wide arbitrary gap.
-    local count_y=Y(.145)
-    local half_gap=iround(count_text_width/2)+scale(11)
-    local mid=iround(width/2)
-    local left_end=mid-half_gap
-    local right_start=mid+half_gap
-    local lstart=X(.105)
-    local rend=X(.895)
-    if show_count and left_end>lstart+scale(25) and rend>right_start+scale(25) then
-        path({
-            {lstart,count_y+scale(10)},
-            {lstart+scale(16),count_y},
-            {left_end,count_y}
-        },thin)
-        path({
-            {right_start,count_y},
-            {rend-scale(16),count_y},
-            {rend,count_y+scale(10)}
-        },thin)
-    end
-
-    return {ops=ops, counter_y=count_y, frame={x=fx,y=fy,w=fw,h=fh}}
-end
-
--- Geometries are shared by key, with weak values so obsolete orientations
--- and rebuilt cards do not keep their large buffers alive. Prepaint once into
--- a transparent BB8A. The C alpha compositor replaces thousands of Lua
--- paintRect calls during every e-ink refresh. Fallback replays cached rects.
-local scene_cache=setmetatable({}, {__mode="v"})
-local function buildOverlay(width,height,scene)
-    if type(BB.new)~="function" or not BB.TYPE_BB8A then return nil end
-    -- Restrict memory/bandwidth to the actual framed card. A full-height
-    -- 710x1090 BB8A is ~1.55MB; the cropped near-square border is ~0.8MB.
-    local frame=scene.frame
-    if not frame then return nil end
-    local margin=scale(7)
-    local x=math.max(0,frame.x-margin)
-    local y=math.max(0,frame.y-margin)
-    local w=math.min(width-x,frame.w+2*margin)
-    local h=math.min(height-y,frame.h+2*margin)
-    local ok,mask=pcall(BB.new,w,h,BB.TYPE_BB8A)
-    if not ok or not mask then return nil end
-    -- BB.new() calloc initializes BB8A to transparent black, alpha=0.
-    local drawn=pcall(function()
-        for i=1,#scene.ops do
-            local a=scene.ops[i]
-            mask:paintRect(a[1]-x,a[2]-y,a[3],a[4],a[5])
+    local boundary=opposite({tab[6],tab[5],tab[4],tab[3],
+        {rr-bevel,t},{rr,t+bevel}})
+    -- Intersect inward-offset edge lines. This yields constant perpendicular
+    -- separation along straight, beveled and stepped segments alike.
+    local function inset_polygon(p,d)
+        local edges={}
+        for i,a in ipairs(p) do
+            local b=p[i%#p+1]
+            local dx,dy=b[1]-a[1],b[2]-a[2]
+            local len=math.sqrt(dx*dx+dy*dy)
+            edges[i]={a[1]-dy*d/len,a[2]+dx*d/len,dx/len,dy/len}
         end
-    end)
-    if not drawn then
-        if type(mask.free)=="function" then mask:free() end
-        return nil
+        local out={}
+        for i,e in ipairs(edges) do
+            local prev=edges[(i-2)%#edges+1]
+            local cross=prev[3]*e[4]-prev[4]*e[3]
+            if math.abs(cross)<1e-9 then out[i]={e[1],e[2]}
+            else
+                local u=((e[1]-prev[1])*e[4]-(e[2]-prev[2])*e[3])/cross
+                out[i]={prev[1]+u*prev[3],prev[2]+u*prev[4]}
+            end
+        end
+        return out
     end
-    scene.overlay_x=x
-    scene.overlay_y=y
-    return mask
+    local inner=inset_polygon(boundary,gap)
+    stroke(inner,thin,true)
+    local node={notch_x,t+notch_d}
+    local node2=mirror(node)
+    disk(node[1],node[2],radius,false)
+    disk(node2[1],node2[2],radius,false)
+    -- Preserve the circuit's distinct circles and squares, but center both
+    -- sets on matched rail positions and use equal pitch and clearance.
+    local pitch_side=scale(15)
+    local first_y=t+math.max((bb-t)*.205,bevel+gap+radius+scale(2))
+    local max_y=(t+bb)/2-pitch_side*2-radius-scale(2)
+    first_y=math.min(first_y,max_y)
+    for i=0,2 do
+        local cy=first_y+i*pitch_side
+        local px=rr-gap
+        disk(px,cy,radius,false)
+        local q=mirror({px,cy})
+        local size=scale(5)
+        r(q[1]-size/2,q[2]-size/2,size,size,false)
+    end
+    -- A quiet header: no decorative rails. Keep the counter inside the
+    -- inner top edge even on small frames or with a multiline label.
+    local count_y=math.max(Y(.09),math.ceil(t+gap+thin/2+scale(5)+count_height/2))
+
+    -- Keep the side nodes and the actual inset polygon outside the popup.
+    -- Only the portions of the top rail over the popup's horizontal span
+    -- constrain its height; the extreme corner vertices do not.
+    local function safeInterior(extra)
+        local side_clearance=radius+thin+scale(extra)
+        local vertical_clearance=thin+scale(5)
+        local left=math.ceil(l+gap+side_clearance)
+        local right=math.floor(rr-gap-side_clearance)
+        local upper=t
+        for i=1,#inner/2-1 do
+            local a,b=inner[i],inner[i+1]
+            local lo=math.max(left,math.min(a[1],b[1]))
+            local hi=math.min(right,math.max(a[1],b[1]))
+            if lo<=hi then
+                local dx=b[1]-a[1]
+                if math.abs(dx)<1e-9 then upper=math.max(upper,a[2],b[2])
+                else
+                    upper=math.max(upper,a[2]+(b[2]-a[2])*(lo-a[1])/dx,
+                        a[2]+(b[2]-a[2])*(hi-a[1])/dx)
+                end
+            end
+        end
+        local lower=math.floor(sy-upper-vertical_clearance)
+        upper=math.ceil(upper+vertical_clearance)
+        if show_count then upper=math.max(upper,math.ceil(count_y+count_height/2+scale(5))) end
+        return {x=left,y=upper,w=right-left,h=lower-upper}
+    end
+    local safe=safeInterior(4)
+    -- The stepped corners permit a taller rectangle when inset slightly.
+    -- Keep the broadest choice by default and expose measured alternatives
+    -- for expanded content that would otherwise need another page.
+    safe.alternatives={}
+    for _,extra in ipairs({8,12,16,20,24}) do
+        local candidate=safeInterior(extra)
+        if candidate.w>0 and candidate.h>safe.h then
+            safe.alternatives[#safe.alternatives+1]=candidate
+        end
+    end
+    return {ops=finish(), counter_y=count_y, frame={x=fx,y=fy,w=fw,h=fh},
+        meaning_safe=safe}
 end
-function M.decorateCenter(center,width,height,margin,content_height,progress)
+
+-- Geometry and native paint commands are cached; no alpha buffer or color
+-- comparisons are needed in the draw path. Works with RGB and grayscale BBs.
+-- Keep a small, strong FIFO cache across card reconstruction/GC. The
+-- frame depends on effective height, not the unbounded content height.
+local scene_cache,scene_keys={},{}
+local SCENE_LIMIT=8
+local function sceneGeometry(width,height,margin,content_height)
+    local side=math.max(scale(15),iround(margin*0.76))
+    local fw=width-2*side
+    local gap=math.min(scale(24),math.max(scale(15),iround(height*0.04)))
+    return math.min(height-2*gap,math.max(iround(fw*0.93),content_height+scale(116)))
+end
+function M.decorateCenter(center,width,height,margin,content_height,progress,has_word_and_context)
     if not center or type(center.paintTo)~="function" then return center end
     local count_h=progress and progress:getSize().h or 0
     local count_w=getProgressTextWidth(progress)
     local show_count=progress~=nil
         and height>scale(300)
         and content_height+count_h+scale(110)<height
-    local key=table.concat({width,height,margin,content_height,count_w,show_count and 1 or 0},":")
-    local scene=scene_cache[key]
+    local key=table.concat({width,height,margin,content_height,count_w,count_h,show_count and 1 or 0},":")
+    -- Keep the original static repaint key. Share only immutable paint data;
+    -- count width never affects makeScene's geometry. Include scale inputs.
+    local geometry_key=table.concat({width,height,margin,sceneGeometry(width,height,margin,content_height),count_h,show_count and 1 or 0,
+        scale(1),scale(2),scale(3),scale(4),scale(5),scale(6),scale(8),scale(9),scale(12),scale(15),scale(16),scale(20),scale(24),scale(116),scale(200),scale(240),scale(260)},':')
+    local scene=scene_cache[geometry_key]
     if not scene then
         scene=makeScene(width,height,margin,content_height,count_w,count_h,show_count)
         if not scene then return center end
-        scene.overlay=buildOverlay(width,height,scene)
-        -- Keep lightweight rect commands as a safe fallback if an older
-        -- device does not expose alphablitFrom for its target BlitBuffer.
-        scene_cache[key]=scene
+        if #scene_keys>=SCENE_LIMIT then scene_cache[table.remove(scene_keys,1)]=nil end
+        scene_keys[#scene_keys+1]=geometry_key
+        scene_cache[geometry_key]=scene
     end
-    -- The frame scene is immutable for a given key.  The parent may update
-    -- only the text if the new card uses exactly the same cached frame.
-    center._flipside_static_key=key
-    -- Exact screen-independent bounds of the ornament, relative to center.
+    -- Reuse the original native content layout, but move the word and
+    -- its context together, without changing font sizes or frame bounds.
+    -- A word-only card remains centered. Long cards keep their safe spacing.
+    local content=center[1]
+    local content_top=math.floor((height-content_height)/2)
+    local first_visible=content_top+count_h
+    if content and content[1]==progress and content[2] and content[2].getSize then
+        first_visible=first_visible+content[2]:getSize().h
+    end
+    local counter_bottom=scene.counter_y-iround(count_h/2)+count_h
+    local headroom=first_visible-counter_bottom-scale(5)
+    if show_count and headroom<0 then show_count=false end
+    local rise=0
+    if show_count and has_word_and_context and content and type(content.paintTo)=="function" then
+        rise=math.max(0,math.min(scale(16),math.floor(headroom)))
+        if rise>0 then
+            local paint_content=content.paintTo
+            content.paintTo=function(widget,bb,x,y)
+                return paint_content(widget,bb,x,y-rise)
+            end
+        end
+    end
+    center._flipside_content_offset_y=-rise
+    -- The frame scene stays immutable; include the actual layout in the key.
+    center._flipside_static_key=key..":"..rise..":"..(show_count and 1 or 0)
+    center._flipside_meaning_safe=scene.meaning_safe
     center._flipside_frame_bounds=scene.frame
     if show_count then
         center._flipside_counter={
@@ -381,22 +442,14 @@ function M.decorateCenter(center,width,height,margin,content_height,progress)
     end
     center.paintTo=function(widget,bb,x,y)
         original(widget,bb,x,y)
-        if show_count then
+        if show_count and not widget._fs_review_hide_counter then
             count_paint(progress,bb,
                 x+iround((width-count_box_w)/2),
                 y+scene.counter_y-iround(count_h/2))
         end
-        -- Avoid the slow Lua per-pixel alpha fallback on builds without the
-        -- accelerated C blitter: replay cached rectangles there instead.
-        if scene.overlay and type(bb.alphablitFrom)=="function"
-                and type(bb.canUseCbbTogether)=="function"
-                and bb:canUseCbbTogether(scene.overlay) then
-            bb:alphablitFrom(scene.overlay,x+scene.overlay_x,y+scene.overlay_y)
-        elseif scene.ops then
-            for i=1,#scene.ops do
-                local op=scene.ops[i]
-                bb:paintRect(x+op[1],y+op[2],op[3],op[4],op[5])
-            end
+        for i=1,#scene.ops do
+            local op=scene.ops[i]
+            bb:paintRect(x+op[1],y+op[2],op[3],op[4],op[5])
         end
     end
     return center
@@ -404,6 +457,7 @@ end
 
 -- KOReader Button widgets and callback/hitbox remain untouched. Both sides
 -- use the same two bent inlays, with inverse ink on the negative button.
+local inlay_cache,inlay_keys={},{}
 function M.decorateButton(button,negative)
     local frame=button and button.frame
     if not frame then return button end
@@ -414,24 +468,41 @@ function M.decorateButton(button,negative)
     if button.label_widget then
         button.label_widget.fgcolor=negative and WHITE or BLACK
     end
+    Buttons.smoothRoundedButton(button,negative)
     local original=frame.paintTo
-    local sz=frame:getSize()
-    local inset=math.max(scale(7),math.floor(sz.h*.18))
-    local arm=math.max(scale(18),math.min(scale(26),math.floor(sz.w*.13)))
-    local pen=math.max(1,scale(1))
-    local col=negative and WHITE or BLACK
+    local cached_key,ops
     frame.paintTo=function(widget,bb,x,y)
         original(widget,bb,x,y)
-        -- Top-left: short horizontal, 45deg elbow, vertical stem.
-        rect(bb,x+inset+scale(5),y+inset,arm-scale(5),pen,col)
-        rect(bb,x+inset,y+inset+scale(5),pen,scale(11),col)
-        for i=0,scale(5) do rect(bb,x+inset+i,y+inset+scale(5)-i,pen,pen,col) end
-        -- Bottom-right: exact mirror of the upper-left inlay.
-        local bx=x+sz.w-inset
-        local by=y+sz.h-inset
-        rect(bb,bx-arm,by-pen,arm-scale(5),pen,col)
-        rect(bb,bx-pen,by-scale(16),pen,scale(11),col)
-        for i=0,scale(5) do rect(bb,bx-scale(5)+i,by-scale(5)+i,pen,pen,col) end
+        local sz=widget:getSize()
+        local w,h=math.ceil(widget.width or sz.w),math.ceil(widget.height or sz.h)
+        local inset=math.max(scale(7),math.floor(h*.18))
+        local arm=math.max(scale(18),math.min(scale(26),math.floor(w*.13)))
+        local pen=math.max(1,scale(1))
+        local bend=scale(5)
+        if arm<=bend or w<2*(inset+arm+pen) or h<2*(inset+bend+pen) then return end
+        local key=table.concat({inset,arm,pen,bend,scale(11)},':')
+        if cached_key~=key then
+            ops=inlay_cache[key]
+            if not ops then
+                local finish,_,_,path=sceneBuilder()
+                path({{inset,inset+bend+scale(11)-1},{inset,inset+bend},
+                    {inset+bend,inset},{inset+arm-1,inset}},pen,false)
+                ops=finish()
+                if #inlay_keys>=16 then inlay_cache[table.remove(inlay_keys,1)]=nil end
+                inlay_keys[#inlay_keys+1]=key;inlay_cache[key]=ops
+            end
+            cached_key=key
+        end
+        -- One coverage mask, mirrored by exactly 180 degrees. Grayscale
+        -- is inverted numerically for the white ornament on Forgot.
+        local inverse=negative
+        if widget.invert then inverse=not inverse end
+        x,y=math.ceil(x),math.ceil(y)
+        for _,op in ipairs(ops) do
+            local col=inverse and GREYS[op[6]+1] or op[5]
+            bb:paintRect(x+op[1],y+op[2],op[3],op[4],col)
+            bb:paintRect(x+w-op[1]-op[3],y+h-op[2]-op[4],op[3],op[4],col)
+        end
     end
     return button
 end

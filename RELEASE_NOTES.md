@@ -1,4 +1,4 @@
-# FlipSide 2.0.0 — release notes (upcoming)
+# FlipSide 2.0.0 — release notes
 
 A major update from 1.0.1, centered on AI-assisted vocabulary learning and a redesigned e-ink interface.
 
@@ -20,4 +20,3 @@ Back up your settings and databases. Replace only `flipside.koplugin/`, use the 
 ## Validation status
 The Stage 9 development host run reported 174/174 historical regression scripts and 173/173 targeted checks passing. The user subsequently reported passing the short Kindle/Android physical checklist, including Koofr synchronization. The later Delete ALL dialog change passed 48 simulated scenarios, and the maintainer subsequently confirmed its visual correction on the device. GitHub Actions and native LuaJIT validation are not part of the recorded acceptance. These results are not a guarantee of compatibility with every device or AI provider.
 
-Version 2.0.0 has not yet been published.
