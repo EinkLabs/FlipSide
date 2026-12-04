@@ -2,7 +2,7 @@
 
 ## Introduction
 
-FlipSide is a free, e-ink-friendly vocabulary learning plugin for KOReader. Turn words and sentences from your books into flashcards, review them with spaced repetition, and enrich them with optional AI-generated or manually saved dictionary meanings.
+FlipSide is a free, cross-platform vocabulary learning plugin for KOReader, extensively tested on Kindle and Android. Turn words and sentences from your books into flashcards, review them with spaced repetition, and enrich them with optional AI-generated or manually saved dictionary meanings.
 
 **FlipSide 2.0.0 is being prepared for release.** The screenshots and features below describe the upcoming version, not the currently published 1.0.1 release.
 
