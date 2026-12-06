@@ -13,7 +13,11 @@ class Gate(unittest.TestCase):
     def test_valid(self): self.assertEqual(v.check(self.f),[])
     def test_extra_root(self): self.mutate(lambda f:f.update({'stray.lua':b'return 1'}),'forbidden root entry')
     def test_missing(self): self.mutate(lambda f:f.pop('main.lua'),'missing file')
-    def test_protected(self): self.mutate(lambda f:f.update({'_meta.lua':f['_meta.lua']+b'\n-- edit'}),'protected baseline file changed')
+    def test_protected(self):
+        # _meta.lua is an authorized edited baseline entry in 2.0.0.
+        # COPYING is still protected; exercise the same immutable-file rule.
+        self.assertEqual(json.loads(self.f[v.STRUCT])['baseline_mapping']['COPYING']['status'],'unchanged')
+        self.mutate(lambda f:f.update({'COPYING':f['COPYING']+b'\n-- edit'}),'protected baseline file changed')
     def test_baseline(self): self.mutate(lambda f:f.update({v.BASE:f[v.BASE]+b' '}),'immutable baseline hash mismatch')
     def test_import(self): self.mutate(lambda f:f.update({'main.lua':f['main.lua']+b'\nrequire("flipside_nonexistent")'}),'unresolved literal internal import')
     def test_duplicate(self): self.mutate(lambda f:f.update({'lib/review/flipside_engine.lua':b'return {}'}),'duplicate production module basename')

@@ -4,7 +4,7 @@
 
 FlipSide is a free, cross-platform vocabulary learning plugin for KOReader, extensively tested on Kindle and Android. Turn words and sentences from your books into flashcards, review them with spaced repetition, and enrich them with optional AI-generated or manually saved dictionary meanings.
 
-**FlipSide 2.0.0** is a major version. It brings a redesigned interface, extensive AI tools and safer synchronization.
+**FlipSide 2.1.0** adds redesigned Statistics, per-word review results, review-mode comparison, longer review history and study time sync. See the in-app What's new guide and the [release notes](docs/RELEASE-NOTES.md).
 
 ## AI-powered vocabulary learning
 
@@ -47,7 +47,7 @@ Import from Vocabulary Builder is a manual, one-way action under Setup → Libra
 
 ## Learning analysis
 
-Statistics and the reading calendar provide review and study history, accuracy information and study activity views. Practice and extra CRAM training are distinct from normal scheduled review progress.
+Statistics and the review calendar provide review and study history, accuracy information and study activity views. Practice and extra CRAM training are distinct from normal scheduled review progress.
 
 ## Cloud synchronization
 

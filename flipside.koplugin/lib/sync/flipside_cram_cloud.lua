@@ -337,6 +337,18 @@ local function withProvider(plugin, done)
                                 evidence=missing_store and base.evidence or local_state.evidence}
                         end
                     end
+                    -- Repair only a narrow, independently corroborated loss:
+                    -- the remote and last verified ancestor agree, local slot
+                    -- counters and surviving entries are unchanged, and SQLite
+                    -- still contains the exact card incarnation. No new answers.
+                    if base and status == 200 then
+                        local repaired, restored = Merge.recoverMissingCompleted(effective_local,
+                            remote, base, CramStore.cardGenerationStatus, Compare.sameData)
+                        if restored > 0 then
+                            effective_local = repaired
+                            Diag.event('sync','cram_checkpoint_recovered',{stage='cram',count=restored})
+                        end
+                    end
                     guardRestoration(effective_local,base,deleted)
                     merged,result_conflicts=mergeData(effective_local,remote,base,status~=200)
                     -- A download remains necessary to detect changes from
@@ -394,9 +406,13 @@ local function withProvider(plugin, done)
                 if not unchanged_base then atomicWrite(base_path,encode(merged)) end
                 -- Rebuild only when actual new CRAM progress was imported.
                 if local_changed and widget and widget._cram_store==store then
+                    -- Never reconstruct from the pre-Sync All catalog. Drop
+                    -- the stale in-memory queue and rebuild at the final UI
+                    -- refresh, once the authoritative cards are available.
                     widget.training=nil
                     widget._cram_slot=nil
-                    widget:_initializeIntensive()
+                    widget._cram_import_pending=true
+                    widget:requestSyncRefresh()
                 end
                 if upload_skipped and not local_changed then
                     return 'Already up to date'

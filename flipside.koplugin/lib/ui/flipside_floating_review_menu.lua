@@ -175,7 +175,8 @@ local function control(menu,key,m,opts)
     local icon
     if opts.icon then
         local d=opts.icon_size or math.max(10,math.min(math.floor(h*.55),math.floor(band*.72)))
-        icon=Icon:new{file=root..'assets/icons/floating-'..opts.icon..'.svg',width=d,height=d,alpha=true}
+        local path=opts.icon=='info' and 'ai-info.svg' or ('floating-'..opts.icon..'.svg')
+        icon=Icon:new{file=root..'assets/icons/'..path,width=d,height=d,alpha=true}
     end
     local native=f.paintTo
     local native_free=f.free
@@ -194,7 +195,7 @@ local function control(menu,key,m,opts)
             -- the label inside the remainder of an oversized hit target.
             local tw=0
             for _,t in ipairs(labels) do tw=math.max(tw,t:getSize().w) end
-            local ix=math.max(inset,w-inset-z.w-opts.icon_gap-tw)
+            local ix=opts.left and inset or math.max(inset,w-inset-z.w-opts.icon_gap-tw)
             icon:paintTo(bb,x+ix,y+math.floor((h-z.h)/2))
             labelPaintX,labelPaintW,labelLeft=ix+z.w+opts.icon_gap,tw,true
         elseif icon then
@@ -581,7 +582,7 @@ function M.build(menu,size,safe,spec,fit_height,font_limit,density,retry)
     end
     local r1=pair(tile('Recall mode',{'Recall','mode'},'recall',tilew,spec.recall,spec.recall_enabled,spec.recall_label),
         tile('Statistics',{'Statistics'},'stats',tilew2,spec.statistics))
-    local r2=pair(tile('Reading calendar',{'Reading','calendar'},'calendar',tilew,spec.calendar),
+    local r2=pair(tile('Review calendar',{'Review','calendar'},'calendar',tilew,spec.calendar),
         tile('Cloud sync',{'Cloud sync'},'cloud',tilew2,spec.sync))
     local r3=pair(tile('AI Define',{'AI Define'},'ai',tilew,spec.batch),
         tile('Card style',{'Card','style'},'style',tilew2,spec.style,nil,spec.style_label))
@@ -598,9 +599,30 @@ function M.build(menu,size,safe,spec,fit_height,font_limit,density,retry)
     local exit=control(menu,key,m,{text=spec.exit_label or 'Exit',w=exit_w,h=m.footer,
         font=nominal,label_padding=0,icon='exit',plain_icon=true,icon_size=exit_size,icon_gap=exit_gap,
         inset=exit_inset,background=WHITE,radius=0,callback=action(spec.exit),left=false})
-    addFocus({exit})
     content[#content+1]=VS:new{width=m.footer_gap}
-    content[#content+1]=H:new{HS:new{width=math.max(0,inside-exit.frame:getSize().w)},exit}
+    local free_w=math.max(0,inside-exit.frame:getSize().w)
+    if spec.whats_new and free_w>0 then
+        local label="What's new"
+        local news_font=nominal
+        local news_size=math.max(1,math.min(exit_size,math.floor(free_w*.14)))
+        local function measureNews(n)
+            local t=Text:new{text=label,face=face(key,n),bold=false,italic=false,padding=0}
+            local z=t:getSize();local w,h=z.w,z.h;t:free();return w,h
+        end
+        local tw,th=measureNews(news_font)
+        while news_font>1 and (tw+news_size+exit_gap+2*exit_inset>free_w or th>m.footer-2*exit_inset) do
+            news_font=news_font-1;tw,th=measureNews(news_font)
+        end
+        local news_w=math.min(free_w,tw+news_size+exit_gap+2*exit_inset)
+        local news=control(menu,key,m,{text=label,w=news_w,h=m.footer,font=news_font,
+            label_padding=0,icon='info',plain_icon=true,icon_size=news_size,icon_gap=exit_gap,
+            inset=exit_inset,background=WHITE,radius=0,callback=action(spec.whats_new),left=true})
+        addFocus({news,exit})
+        content[#content+1]=H:new{news,HS:new{width=math.max(0,free_w-news.frame:getSize().w)},exit}
+    else
+        addFocus({exit})
+        content[#content+1]=H:new{HS:new{width=free_w},exit}
+    end
     local panel=round(content,m.pad,WHITE,m.border,m.radius+px(3),m.footer_pad)
     local measured=panel:getSize()
     if (measured.h>centered_h or measured.w>centered_w) and retry<12 and (nominal>1 or chromeScale>.15) then

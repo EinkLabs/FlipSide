@@ -198,7 +198,7 @@ local function restoreDefaultReviewViewOnce()
     -- A view repair must never reset an explicit Practice/Due choice.
     G_reader_settings:saveSetting(VIEW_RECOVERY_MARKER, true)
     G_reader_settings:flush()
-    logger.info("FlipSide v2.0.0: restored All books without changing the review mode or cards")
+    logger.info("FlipSide v2.1.0: restored All books without changing the review mode or cards")
 end
 restoreDefaultReviewViewOnce()
 -- Session-safe, day-scoped choice. Do not change SQLite due_time when enabled.
@@ -970,6 +970,80 @@ local function flashShown()
     return Flash.current ~= nil and UIManager:isWidgetShown(Flash.current)
 end
 
+-- Opening rollback is identity-scoped. Never walk the stack closing foreign
+-- windows, and never clear a plugin reference installed by a newer session.
+function Flash.closeOpeningWidget(widget)
+    if not widget then return true end
+    if not UIManager:isWidgetShown(widget) then
+        if Flash.retired_opening_widgets then Flash.retired_opening_widgets[widget] = nil end
+        return true
+    end
+    local ok, err = pcall(UIManager.close, UIManager, widget, "ui")
+    if not ok then logger.warn("flipside: opening rollback close failed:", err) end
+    if UIManager:isWidgetShown(widget) then
+        -- A close hook can fail before deregistration. Retry the native close
+        -- once; do not mutate UIManager's internal stack ourselves.
+        pcall(UIManager.close, UIManager, widget, "ui")
+    end
+    if UIManager:isWidgetShown(widget) then
+        -- Last-resort input quarantine, not a claim that removal succeeded.
+        -- This object is retired and must never dispatch an invisible tap.
+        Flash.retired_opening_widgets = Flash.retired_opening_widgets or {}
+        if not Flash.retired_opening_widgets[widget] then
+            local native = widget.handleEvent
+            widget.handleEvent = function(self, event)
+                local h = event and event.handler
+                if h == "onGesture" or h == "onKeyPress" or h == "onKeyRepeat"
+                        or h == "onKeyRelease" then return true end
+                if native then return native(self, event) end
+            end
+            Flash.retired_opening_widgets[widget] = true
+        end
+        widget.skip_paint = true
+        logger.warn("flipside: retired opening widget still registered after native close")
+        return false
+    end
+    if Flash.retired_opening_widgets then Flash.retired_opening_widgets[widget] = nil end
+    return true
+end
+
+function Flash.cleanupFailedOpening(list)
+    local flash = Flash.current
+    if flash and flash.menu_list == list then
+        -- Use the existing close lifecycle first (including timers and flush).
+        -- If it throws or the widget was never registered, finish the rollback.
+        local closed = false
+        if UIManager:isWidgetShown(flash) and not flash._closing and flash.onClose then
+            closed = pcall(flash.onClose, flash)
+        end
+        if not closed or UIManager:isWidgetShown(flash) or Flash.current == flash then
+            flash._closing = true
+            flash._first_paint_pending = true
+            for _, method in ipairs({"_cancelWakeTasks", "_stopReviewClock", "_stopDueWatch"}) do
+                if type(flash[method]) == "function" then pcall(flash[method], flash) end
+            end
+            Flash.closeOpeningWidget(flash)
+        end
+        if Flash.current == flash then Flash.current = nil end
+        if Flash.menu_for == flash then Flash.menu_for = nil end
+    end
+    if list._flipside_opening_loading then
+        Flash.closeOpeningWidget(list._flipside_opening_loading)
+        list._flipside_opening_loading = nil
+    end
+    -- A reentrant close callback may have installed a different owner. Only
+    -- retire this exact backing list, not the replacement or its flashcards.
+    local owner = list.vocabbuilder
+    if UIManager:isWidgetShown(list) or (owner and owner.widget == list) then
+        if type(list.onClose) == "function" then pcall(list.onClose, list) end
+        Flash.closeOpeningWidget(list)
+        if owner and owner.widget == list then
+            owner.widget = nil
+            owner[1] = nil
+        end
+    end
+end
+
 ---------------------------------------------------------------- dictionary popup
 -- Do not rewrite the native dictionary's ButtonTable or hide Vocabulary
 -- Builder controls. Both plugins register their own independent buttons.
@@ -1379,71 +1453,113 @@ local function answerCard(w, card, got)
         return false, "Vocabulary Builder database handlers not available"
     end
 
-    local row = findRow(w, card)
-    local old
-    if type(db.hasWord) == "function" then
-        local ok, item = pcall(db.hasWord, db, card.word)
-        if ok then old = item end
+    -- Read the canonical SQLite row, never a possibly stale list widget.
+    local read_ok, old = pcall(db.hasWord, db, card.word)
+    if not read_ok or type(old) ~= "table" then
+        return false, "Could not read the saved card before review"
     end
-    if not old and row and row.item then old = row.item end
-    if not old then
-        return false, "word no longer exists in the database"
+    local function matches(actual, expected)
+        return type(actual) == "table" and type(expected) == "table"
+            and tonumber(actual.review_count) == expected.review_count
+            and tonumber(actual.streak_count) == expected.streak_count
+            and tonumber(actual.review_time) == expected.review_time
+            and tonumber(actual.due_time) == expected.due_time
+            and tonumber(actual.create_time) == expected.create_time
     end
-    local previous = {
-        review_count = tonumber(old.review_count) or 0,
-        streak_count = tonumber(old.streak_count) or 0,
-        review_time = tonumber(old.review_time),
-        due_time = tonumber(old.due_time),
-        never_reviewed = isNeverReviewed(old.review_count, old.streak_count,
-            old.review_time, old.create_time or card.created),
-    }
-    if not previous.due_time then
-        return false, "word has no due date"
-    end
-
-    if row then
-        local ok, err = pcall(guarded, function()
-            -- KOReader opens the dictionary as a side effect of onForgot()
-            -- unless no_lookup is true. In a flashcard session we only record
-            -- the answer; the dictionary remains available by tapping the word.
-            if got then row:onGotIt() else row:onForgot(true) end
-        end)
-        if not ok then return false, tostring(err) end
-        if not flushToDB(w) then
-            return false, "answer updated in memory but could not be saved"
+    local previous, expected, after
+    local pending = card._pending_review_commit
+    if pending then
+        -- A read failure after a write is ambiguous. Check the earlier
+        -- attempt before ever scheduling another answer for this card.
+        if matches(old, pending.expected) then
+            if got ~= pending.got then
+                return false, "Previous answer was saved; confirm the same rating to continue"
+            end
+            previous, expected, after = pending.previous, pending.expected, old
+        elseif matches(old, pending.previous) then
+            card._pending_review_commit = nil
+        else
+            return false, "Saved card changed while verifying the previous answer; reopen FlipSide"
         end
-    else
+    end
+    if not after then
+        previous = {
+            review_count = tonumber(old.review_count),
+            streak_count = tonumber(old.streak_count),
+            review_time = tonumber(old.review_time),
+            due_time = tonumber(old.due_time),
+            create_time = tonumber(old.create_time),
+            never_reviewed = isNeverReviewed(old.review_count, old.streak_count,
+                old.review_time, old.create_time or card.created),
+        }
+        if not previous.due_time or not previous.review_count or not previous.streak_count
+                or not previous.create_time then
+            return false, "Invalid saved scheduling state"
+        end
         local item = {
-            word = card.word,
-            review_count = previous.review_count,
-            streak_count = previous.streak_count,
-            due_time = previous.due_time,
-            review_time = previous.review_time,
+            word = card.word, review_count = previous.review_count,
+            streak_count = previous.streak_count, due_time = previous.due_time,
+            review_time = previous.review_time, create_time = previous.create_time,
         }
-        local ok, err = pcall(guarded, function()
-            db:gotOrForgot(item, got)
-            db:batchUpdateItems({ item })
-        end)
-        if not ok then return false, tostring(err) end
-    end
-    -- Remember the *committed* review timestamp. It identifies the single
-    -- Learning Audit / Activity Stats event to reverse on Undo. A prior review
-    -- timestamp from _before would identify the WRONG event.
-    local ok_after, after = pcall(db.hasWord, db, card.word)
-    if ok_after and type(after) == "table" then
-        card._answered_at = tonumber(after.review_time)
-        card._after = {
-            review_count = tonumber(after.review_count),
-            streak_count = tonumber(after.streak_count),
-            due_time = tonumber(after.due_time),
-            review_time = tonumber(after.review_time),
+        local scheduled, schedule_err = pcall(guarded, db.gotOrForgot, db, item, got)
+        if not scheduled then return false, tostring(schedule_err) end
+        -- The native hook can allocate the identity if the bridge was not
+        -- available at beginReviewMode. Keep that exact ID through readback.
+        if type(item._flipside_review_key) == "string" then
+            card._review_identity = item._flipside_review_key
+        end
+        expected = {
+            review_count = tonumber(item.review_count), streak_count = tonumber(item.streak_count),
+            review_time = tonumber(item.review_time), due_time = tonumber(item.due_time),
+            create_time = previous.create_time,
         }
-    else
-        card._answered_at = nil
-        card._after = nil
-        logger.warn("vocab flashcards: could not verify committed review for Undo")
-        Diag.report("ERROR", "SRS_COMMIT_UNVERIFIED", {native_saved=true}, "Committed review row did not match Undo metadata")
+        if not expected.review_count or not expected.streak_count or not expected.review_time
+                or not expected.due_time then
+            return false, "Scheduler returned incomplete review state"
+        end
+        -- Persist only this answer. The existing database hooks still receive
+        -- the exact scheduled item (including audit mode and creation time).
+        card._pending_review_commit = {previous=previous, expected=expected, got=got}
+        local write_ok, result = pcall(guarded, db.batchUpdateItems, db, { item })
+        local verify_ok, saved = pcall(db.hasWord, db, card.word)
+        if not verify_ok or type(saved) ~= "table" then
+            Diag.report("ERROR", "SRS_COMMIT_UNVERIFIED", {stage="readback"},
+                "Could not read the card after review; no second write attempted")
+            return false, "Review save could not be verified; retry the same rating"
+        end
+        if not matches(saved, expected) then
+            if matches(saved, previous) then card._pending_review_commit = nil end
+            Diag.report("ERROR", "SRS_COMMIT_UNVERIFIED", {stage="compare", write_ok=write_ok},
+                "Saved review fields do not match the scheduler result")
+            return false, "Saved review does not match the expected scheduling state"
+        end
+        -- A post-commit hook may fail after SQLite already saved the answer.
+        -- Never apply that rating twice; the caller verifies audit separately.
+        if not write_ok or result == false then
+            Diag.report("WARNING", "SRS_POST_COMMIT_HOOK_FAILED", {native_saved=true},
+                "Review verified despite a database hook failure")
+        end
+        after = saved
     end
+    card._pending_review_commit = nil
+    card._answered_at = tonumber(after.review_time)
+    card._after = {
+        review_count = tonumber(after.review_count), streak_count = tonumber(after.streak_count),
+        due_time = tonumber(after.due_time), review_time = tonumber(after.review_time),
+    }
+    -- Mirror committed fields in cached list rows; no dirty review flag may
+    -- remain to overwrite the verified answer on list close.
+    for _, item in ipairs(w.item_table or {}) do
+        if item.word == card.word then
+            item.review_count = card._after.review_count
+            item.streak_count = card._after.streak_count
+            item.due_time = card._after.due_time
+            item.review_time = nil
+            item.is_dim = item.due_time > os.time()
+        end
+    end
+    Diag.event("answer", "srs_commit_verified", {answer=got and "correct" or "missed",
+        native_saved=true})
     card._before = previous
     -- After a committed first review it must immediately disappear from the
     -- Never Reviewed collection, even before the next database reload.
@@ -1505,7 +1621,7 @@ end
 -- Undo statistics integration: the Learning Audit bridge reverses its own
 -- event AND forwards the undo to Stats v7.x exactly once. When Learning Audit
 -- is not installed, notify Stats directly. Never call both bridges here.
-local function notifyUndoStatistics(word, stamped)
+local function notifyUndoStatistics(word, stamped, identity)
     if not tonumber(stamped) or tonumber(stamped) <= 0 then
         return false, "missing committed review timestamp"
     end
@@ -1513,7 +1629,7 @@ local function notifyUndoStatistics(word, stamped)
     -- replace the generic bridge later in KOReader startup.
     local audit = package.loaded["flipside_learning_audit_undo_v2"]
     if type(audit) == "table" and type(audit.undoReview) == "function" then
-        local ok, accepted, detail = pcall(audit.undoReview, word, stamped)
+        local ok, accepted, detail = pcall(audit.undoReview, word, stamped, identity)
         if not ok then return false, tostring(accepted) end
         if accepted == false or accepted == nil then
             return false, tostring(detail or "Learning Audit could not reverse the review")
@@ -1522,7 +1638,7 @@ local function notifyUndoStatistics(word, stamped)
     end
     local stats = package.loaded["flipside_activity_stats_v7"]
     if type(stats) == "table" and type(stats.undoReview) == "function" then
-        local ok, accepted = pcall(stats.undoReview, word, stamped)
+        local ok, accepted = pcall(stats.undoReview, word, stamped, identity)
         if not ok or accepted == false or accepted == nil then
             return false, tostring(accepted)
         end
@@ -1588,6 +1704,7 @@ local function undoCard(w, card)
         return false, "the word was reviewed again after this answer"
     end
     local answered_at = card._answered_at or tonumber(current.review_time)
+    local identity = card._committed_review_identity
     local ok, err = pcall(function()
         local DataStorage = require("datastorage")
         local SQ3 = require("lua-ljsqlite3/init")
@@ -1623,6 +1740,7 @@ local function undoCard(w, card)
     card._before = nil
     card._after = nil
     card._answered_at = nil
+    card._committed_review_identity = nil
 
     -- The native SQLite review was restored. Persist the exact stats Undo
     -- identity before notifying the two statistics stores. If a subsequent
@@ -1631,7 +1749,7 @@ local function undoCard(w, card)
     if checkpoint_ok then
         checkpoint_ok, store = pcall(function()
             local journal = store
-            local saved, why = journal:add(card.word, tonumber(answered_at))
+            local saved, why = journal:add(card.word, tonumber(answered_at), identity)
             if saved ~= true then error(why or "Undo checkpoint not saved", 0) end
             return journal
         end)
@@ -1645,10 +1763,10 @@ local function undoCard(w, card)
     -- schedule but left both Learning Audit and Stats counting the answer.
     -- Only notify *after* the database update succeeds; a notification failure
     -- must not claim the restored review was never restored.
-    local notified, reason = notifyUndoStatistics(card.word, answered_at)
+    local notified, reason = notifyUndoStatistics(card.word, answered_at, identity)
     if notified and checkpoint_ok then
         local complete, err = pcall(store.complete, store, card.word,
-            tonumber(answered_at))
+            tonumber(answered_at), identity)
         if not complete or err ~= true then
             logger.warn("FlipSide Undo: statistics updated but recovery checkpoint"
                 .. " could not be cleared:", err)
@@ -1701,7 +1819,8 @@ local function liveList(current)
     -- would recursively reopen the flashcard interface. Just reuse the
     -- plugin's existing list widget when it has changed.
     local plugin = getPlugin()
-    if plugin and type(plugin.widget) == "table" then
+    if plugin and type(current) == "table" and current.vocabbuilder == plugin
+            and isListWidget(plugin.widget) and UIManager:isWidgetShown(plugin.widget) then
         return plugin.widget
     end
     return current
@@ -1717,7 +1836,8 @@ local function watchList(w)
     local orig = w.reloadItems
     w.reloadItems = function(self, ...)
         local a, b = orig(self, ...)
-        if Flash.depth == 0 and Flash.current then
+        if Flash.depth == 0 and Flash.current and Flash.current.menu_list == self
+                and not Flash.current._closing and flashShown() then
             Flash.current:onListChanged()
         end
         return a, b
@@ -2510,7 +2630,7 @@ function Flashcards:_offerCramResetForEmptyDeck()
             text = "FlipSide has no saved words, but Smart Cram still has old progress.\n\n"
                 .. "Reset Smart Cram and its training counters? A copy of the "
                 .. "old progress will be saved first.\n\n"
-                .. "Learning Analysis and Study Calendar history will NOT be deleted.",
+                .. "Learning Analysis and Review Calendar history will NOT be deleted.",
             ok_text = "Reset Smart Cram",
             cancel_text = "Keep progress",
             cancel_callback = function()
@@ -2637,6 +2757,7 @@ function Flashcards:_clockPulse(flush)
     -- e-reader on a card all evening should not count as active studying.
     local recently_active = (now - (self._clock_last_touch or now)) <= 300
     local active = recently_active and not self._closing and self.state == "card"
+        and not self._first_paint_pending
         and not self._sleep_paused and not Device.screen_saver_mode
         and UIManager:isWidgetShown(self)
         and UIManager:getTopmostVisibleWidget() == self
@@ -3498,7 +3619,8 @@ function Flash.paintReviewCenter(owner, widget, bb, x, y, w, h, native)
     widget._fs_review_hide_counter = mode == "hidden" or (mode == "prompt"
         and not widget._fs_meaning_keep_counter)
     -- Ordinary menus conceal the entire center, including Default progress.
-    -- Prompt-mode meaning/dictionary exceptions remain unchanged.
+    -- Undo inspection retains its existing counter (and template frame),
+    -- while its prompt stays hidden. Meaning/dictionary rules are unchanged.
     if mode == "hidden" then return end
     return native(widget, bb, x, y)
 end
@@ -4189,7 +4311,7 @@ function Flashcards:_render()
                 child.paintTo = function(widget, bb, x, y)
                     local mode = self._fs_review_paint_mode
                     if mode == "hidden" then return end
-                    if mode == "prompt"
+                    if (mode == "prompt" or mode == "undo_counter")
                             and (not is_counter or center._fs_review_hide_counter) then return end
                     return original(widget, bb, x, y)
                 end
@@ -4763,7 +4885,8 @@ function Flashcards:_initializeIntensive()
     if self.intensive_mode == "off" or not self._cram_store then
         return
     end
-    if not (self.all_cards and self.all_cards.full_catalog) then
+    local initial_catalog = self.all_cards
+    if not (initial_catalog and initial_catalog.full_catalog) then
         -- A fallback/partial database view must never prune persisted cards.
         -- Disable cram for this view instead of overwriting the checkpoint.
         logger.warn("FlipSide cram: full catalog unavailable; saved queues protected")
@@ -4775,14 +4898,40 @@ function Flashcards:_initializeIntensive()
     self._cram_unavailable = false
     -- No saved words: do not normalize/prune or save stale CRAM queues.
     -- The user will be offered a backup-first reset separately.
-    if #self.all_cards == 0 then return end
-    local cards_by_word = {}
-    for _, card in ipairs(self.all_cards or {}) do
-        cards_by_word[card.word] = card
+    if #initial_catalog == 0 then return end
+    local function index(deck)
+        local by_word = {}
+        for _, card in ipairs(deck) do by_word[card.word] = card end
+        return by_word
     end
-    self._cram_slot = CramStore.key(self.intensive_mode, self.filter)
-    self.training = Intensive.restore(self.intensive_mode,
-        self._cram_store:get(self._cram_slot), cards_by_word)
+    local slot = CramStore.key(self.intensive_mode, self.filter)
+    local saved = self._cram_store:get(slot)
+    local catalog = self.all_cards
+    local cards_by_word = index(catalog)
+    -- In particular, a cloud import may introduce words absent from a
+    -- previously complete catalog. Re-read before trusting any absence.
+    if not Intensive.canRestore(saved, cards_by_word) then
+        catalog = self:_readFreshCatalog()
+        -- The training queue must share card objects with the current view.
+        -- If the authoritative catalog changed, defer to the normal reload;
+        -- do not build a second set of card objects against an old view.
+        if catalog and not self:_sameLiveCatalog(self.all_cards, catalog) then
+            self._cram_unavailable = true
+            self._cram_import_pending = true
+            self:requestSyncRefresh()
+            return
+        end
+        if not catalog or not Intensive.canRestore(saved, cards_by_word, function(word, created)
+                return CramStore.cardGenerationStatus(word, created) == "deleted"
+            end) then
+            self._cram_unavailable = true
+            Diag.report("WARNING", "CRAM_CATALOG_UNVERIFIED",
+                {mode=self.intensive_mode}, "Saved checkpoint protected; missing or replaced word not verified")
+            return
+        end
+    end
+    self._cram_slot = slot
+    self.training = Intensive.restore(self.intensive_mode, saved, cards_by_word)
     if self.intensive_mode == "ultra" then
         local in_view = {}
         for _, card in ipairs(self.cards or {}) do
@@ -5076,10 +5225,13 @@ function Flashcards:answer(got)
         -- Record the presentation actually answered. Sentence Card gets its
         -- own audit label; original/Off reviews remain unidentified. Do not
         -- reclassify historical events or change the native SRS transaction.
-        local audited_mode = self:_strategyForCard(card) == "off"
-            and "unknown" or answer_mode
+        local strategy = self:_strategyForCard(card)
+        local audited_mode = strategy == "off" and "unknown"
+            or strategy == "adaptive" and ("adaptive_" .. answer_mode) or answer_mode
         if type(audit) == "table" and type(audit.beginReviewMode) == "function" then
-            pcall(audit.beginReviewMode, card.word, audited_mode)
+            local started, key = pcall(audit.beginReviewMode, card.word, audited_mode,
+                card._review_identity)
+            if started and type(key) == "string" then card._review_identity = key end
         end
         ok, found, err = pcall(self.answer_func, card, got)
         if ok and found then
@@ -5090,13 +5242,32 @@ function Flashcards:answer(got)
             elseif not card._answered_at then
                 problem = "Could not verify the saved review time."
             else
-                local called, recorded, detail = pcall(audit.confirmCommittedReview,
-                    card.word, got == true, card._answered_at, audited_mode)
+                local called, recorded, detail, identity = pcall(audit.confirmCommittedReview,
+                    card.word, got == true, card._answered_at, audited_mode, card._review_identity)
+                if called and recorded == true and type(identity) == "string"
+                        and identity:match("^review%-v1:") then
+                    card._review_identity = identity
+                end
                 if not called then
                     problem = "Learning Audit error: " .. tostring(recorded)
                 elseif recorded ~= true then
                     problem = tostring(detail or "Review mode not saved")
                 end
+            end
+            -- Independently relay the exact verified SRS answer to Activity.
+            -- Native hooks may be absent or overridden by another patch.
+            local activity = package.loaded["flipside_activity_stats_v7"]
+            local activity_ok, activity_saved = false, false
+            if type(activity)=="table" and type(activity.confirmReview)=="function" then
+                activity_ok, activity_saved = pcall(activity.confirmReview, card.word,
+                    card._answered_at, got == true, card._after and card._after.review_count,
+                    problem == nil, card._review_identity)
+            end
+            if not activity_ok or activity_saved ~= true then
+                Diag.report("ERROR", "ACTIVITY_CONFIRM_FAILED", {native_saved=true},
+                    "Calendar activity not confirmed; recovery will retry saved evidence")
+                problem = (problem and (problem .. "\n") or "")
+                    .. "Calendar activity could not be queued or saved."
             end
             if problem then
                 logger.warn("vocab flashcards: Learning Audit:", card.word, problem)
@@ -5113,6 +5284,14 @@ function Flashcards:answer(got)
         if type(audit) == "table" and type(audit.endReviewMode) == "function" then
             pcall(audit.endReviewMode, card.word)
         end
+        -- Keep the ID only while the same native commit is unconfirmed.
+        if ok and found then
+            local key = card._review_identity
+            card._committed_review_identity = type(key)=="string" and key:match("^review%-v1:") and key or nil
+        end
+        if ok and found or not card._pending_review_commit then
+            card._review_identity = nil
+        end
     end
     if not ok or not found then
         self.busy = false
@@ -5120,7 +5299,8 @@ function Flashcards:answer(got)
         Diag.report("ERROR", "SRS_ANSWER_FAILED",
             {practice=self.practice, answer=got and "correct" or "missed"}, ok and err or found)
         UIManager:show(newFlashInfo(self, {
-            text = _("Could not record this answer. The word was not changed."),
+            text = _("Could not verify this answer. The card remains pending.")
+                .. "\n" .. tostring((ok and err or found) or ""),
             timeout = 4,
         }))
         return true
@@ -6006,21 +6186,6 @@ function Flashcards:showAdvanceTodayMenu()
         end)
     end
 
-    -- Information is separate from the action buttons; it never changes
-    -- Advance Today, SRS dates, or the active review queue.
-    local function showAdvanceHelp()
-        UIManager:show(newFlashInfo(self, {
-            text = "Advance Today lets you study some cards early.\n\n"
-                .. "It only picks cards due later today.\n"
-                .. "New cards and cards still learning are not moved.\n\n"
-                .. "Normal mode: follow your usual review times.\n"
-                .. "Advance today: bring eligible reviews forward.\n\n"
-                .. "Your answers still use the normal KOReader review schedule.",
-            show_icon = false,
-            width = math.floor(math.min(Screen:getWidth() * .82,
-                Screen:scaleBySize(570))),
-        }))
-    end
     local popup_w = math.floor(math.min(Screen:getWidth() * 0.70,
         Screen:scaleBySize(480)))
     -- ButtonDialog allocates this width to its header (see
@@ -6032,7 +6197,6 @@ function Flashcards:showAdvanceTodayMenu()
         - 2*(title_padding + title_margin)
     header_w = math.max(100, header_w)
     local vspace = math.max(3, Screen:scaleBySize(5))
-    local info_size = 18
     local pill_padding = math.max(4, Screen:scaleBySize(7))
     local pill_text = ("»  Advance %d %s"):format(
         count, count == 1 and "card" or "cards")
@@ -6074,7 +6238,7 @@ function Flashcards:showAdvanceTodayMenu()
     -- row; only these mutually exclusive choices can receive taps.
     local selected_normal = not self.advance_today
     local popup_header = require("flipside_popup_header").new(
-        "ADVANCE TODAY", header_w, showAdvanceHelp, 18)
+        "ADVANCE TODAY", header_w, nil, 18)
     dialog = ButtonDialog:new{
         width = popup_w,
         use_info_style = true,
@@ -6116,6 +6280,7 @@ function Flashcards:showAdvanceTodayMenu()
             if self._today_dialog == dialog then self._today_dialog = nil end
         end,
     }
+    require("flipside_frame_cover").pin(dialog)
     self._today_dialog = dialog
     UIManager:show(dialog)
     return true
@@ -6314,91 +6479,6 @@ function Flashcards:showIntensiveMenu()
         end)
     end
 
-    -- Keep this popup compact. Explanations, mastery thresholds and the
-    -- independent training counters belong in the optional information view.
-    local function showHelp()
-        local stats = G_reader_settings:readSetting(INTENSIVE_STATS_SETTING)
-        if type(stats) ~= "table" then stats = {} end
-        local function attemptsText(which)
-            local bucket = type(stats[which]) == "table" and stats[which] or {}
-            local correct = math.max(0, tonumber(bucket.correct) or 0)
-            local missed = math.max(0, tonumber(bucket.missed) or 0)
-            return string.format("%d/%d", correct, correct + missed)
-        end
-        local help = table.concat({
-            "OFF: No additional error practice.",
-            "",
-            "Intensive: Train cards missed in the current review until "
-                .. "2 correct recalls in a row.",
-            "",
-            "Ultra Intensive: Train current missed cards and recurring "
-                .. "errors from the last 7 days (2 or more official "
-                .. "misses; up to 40 extra words). Each word needs "
-                .. "3 correct recalls in a row.",
-            "",
-            "During normal reviews: Interleave one training attempt "
-                .. "after every 2 normal answers. Remaining practice "
-                .. "continues when the normal queue ends.",
-            "",
-            "After normal reviews: Complete the normal review "
-                .. "queue before starting error practice.",
-            "",
-            "Training queue: A wrong answer resets the training streak "
-                .. "and moves that word to the END of the queue. "
-                .. "A correct answer also goes to the end until its "
-                .. "target is reached. There is no timed delay.",
-            "",
-            "Review dates: Only Due answers change normal review dates "
-                .. "and official accuracy. Practice and extra CRAM "
-                .. "answers do not change review dates.",
-            "",
-            "Practice: Forgot adds the word to both saved CRAM queues. "
-                .. "Practice never changes normal review dates or official statistics.",
-            "",
-            "Progress: Each mode keeps its own saved queue. Switching "
-                .. "OFF, changing modes or leaving FlipSide does not "
-                .. "erase unfinished correct recalls. Back up "
-                .. "settings/flipside/cram_progress.lua when migrating.",
-            "",
-            "Available numbers: Distinct unfinished cram words in this "
-                .. "filter, including saved progress. Ultra also counts "
-                .. "recurrent errors from dated local AND synced Learning "
-                .. "Analysis history. A historical word awaiting its first "
-                .. "normal review is shown in this PREVIEW but does not "
-                .. "enter training until that normal answer is finished. "
-                .. "These numbers never increase official review counts.",
-            "",
-            (function()
-                local _, _, meta = self:_cramAvailableCounts()
-                meta = meta or self._cram_history_meta or {}
-                if meta.unavailable then
-                    return "Last 7 days: history unavailable. Check Learning Analysis and logs."
-                end
-                return string.format("Last 7 days: %d dated official reviews; "
-                    .. "%d wrong answers; %d words with 2+ errors; "
-                    .. "%d eligible in current filter (%d awaiting normal review)%s.",
-                    tonumber(meta.dated_reviews) or 0,
-                    tonumber(meta.error_attempts) or 0,
-                    tonumber(meta.recurring_total) or 0,
-                    tonumber(meta.in_filter) or 0,
-                    tonumber(meta.awaiting_official) or 0,
-                    meta.partial and "; imported history partly unavailable" or "")
-            end)(),
-            "Older statistics without dated answers cannot be assigned to the last 7 days.",
-            "",
-            "Training correct/attempts: Intensive " .. attemptsText("intensive")
-                .. " | Ultra " .. attemptsText("ultra"),
-        }, "\n")
-        UIManager:show(newFlashInfo(self, {
-            text = help,
-            show_icon = false,
-            width = math.floor(math.min(Screen:getWidth() * 0.83,
-                Screen:scaleBySize(580))),
-            height = math.floor(Screen:getHeight() * 0.62),
-            face = require("flipside_ai_batch_typography").face(),
-        }))
-    end
-
     local function option(text, selected, callback)
         return {{
             text = (selected and "●  " or "○  ") .. text,
@@ -6448,55 +6528,17 @@ function Flashcards:showIntensiveMenu()
             local label = mode == "ultra" and "Ultra Intensive" or "Intensive"
             return label .. " (" .. (count ~= nil and tostring(count) or "—") .. ")"
         end
-        -- A dedicated native header keeps CRAM MODE centered independently
-        -- of the touchable info glyph, which sits in the upper-right corner.
-        -- Avoid an icon asset dependency so this also works on older Kindle
-        -- KOReader builds that don't ship an identical info SVG.
-        local info_button = Button:new{
-            text = "ⓘ",
-            text_font_face = require("flipside_ai_batch_typography").name(),
-            text_font_size = require("flipside_ai_batch_typography").SIZE,
-            text_font_bold = false,
-            bordersize = 0,
-            padding_h = Screen:scaleBySize(6),
-            padding_v = Screen:scaleBySize(5),
-            callback = showHelp,
-            show_parent = self,
-            vsync = true,
-        }
-        local header_title = TextWidget:new{
-            text = "CRAM MODE",
-            face = require("flipside_ai_batch_typography").face(),
-            bold = false, italic = false,
-        }
-        -- ButtonDialog with info_padding/info_margin = 0 uses the full
-        -- ButtonTable inner width for _added_widgets, with no title offset.
+        -- Center the title without an information action.
         local header_width = width - 2 * Size.border.window
             - 2 * Size.padding.button
-        local title_width = header_title:getSize().w
-        local info_width = info_button:getSize().w
-        local right_inset = Screen:scaleBySize(6)
-        local left_span = math.floor((header_width - title_width) / 2)
-        -- Keep enough space for the information touch target on small screens.
-        left_span = math.max(0, math.min(left_span,
-            header_width - title_width - info_width - right_inset))
-        local middle_span = math.max(0, header_width - left_span
-            - title_width - info_width - right_inset)
-        local header_row = HorizontalGroup:new{
-            align = "center",
-            HorizontalSpan:new{ width = left_span },
-            header_title,
-            HorizontalSpan:new{ width = middle_span },
-            info_button,
-            HorizontalSpan:new{ width = right_inset },
-        }
         local header = FrameContainer:new{
             bordersize = 0,
             padding_top = Screen:scaleBySize(4),
             padding_bottom = Screen:scaleBySize(4),
             padding_left = 0,
             padding_right = 0,
-            header_row,
+            require("flipside_popup_header").new("CRAM MODE", header_width, nil,
+                require("flipside_ai_batch_typography").SIZE),
         }
         dialog = ButtonDialog:new{
             width = width,
@@ -6535,6 +6577,7 @@ function Flashcards:showIntensiveMenu()
                 if self._intensive_dialog == dialog then self._intensive_dialog = nil end
             end,
         }
+        require("flipside_frame_cover").pin(dialog)
         self._intensive_dialog = dialog
         UIManager:show(dialog)
     end
@@ -6706,6 +6749,20 @@ function Flashcards:showCardMeanings(card,store,initialId)
             elseif self._flipside_meaning_prompt_overlay==owned_overlay then
                 self._flipside_meaning_prompt_overlay=nil
             end
+        end,function()
+            -- This is evaluated at the headword tap, not when the viewer
+            -- opens. Only describe the actual prepared card, never guess a
+            -- Meaning Recall phase for a stale/unprepared owner.
+            if not alive() or self.dual_card~=card then return nil end
+            local strategy=self:_strategyForCard(card)
+            local phase=self.dual_phase
+            local mode=(phase=="cloze" or phase=="revealed") and "contextual"
+                or phase=="sentence" and "sentence"
+                or phase=="meaning" and "meaning" or nil
+            if not mode or not DUAL_STRATEGIES[strategy] then return nil end
+            -- Original reviews were historically untagged. Keep their
+            -- aggregate scope; Adaptive keeps its concrete presentation.
+            return {strategy=strategy,mode=strategy=="off" and "unknown" or mode}
         end)
 end
 -- Resolve both saved sources before any ordinary meaning/generation action.
@@ -8088,11 +8145,15 @@ function Flashcards:_applySyncRefresh()
         -- historical Undo snapshots. Start a coherent new session, as reopen
         -- would, rather than applying a stale answer to an imported schedule.
         if not self:reloadDeck(deck, true) then return false end
-    elseif self.state ~= "card" then
-        -- Statistics/calendar may have changed without any card change.
-        self:_render()
-        self:_refresh()
+    else
+        if self._cram_import_pending then self:_initializeIntensive() end
+        if self.state ~= "card" then
+            -- Statistics/calendar may have changed without any card change.
+            self:_render()
+            self:_refresh()
+        end
     end
+    self._cram_import_pending = nil
     self._sync_refresh_pending = nil
     return true
 end
@@ -8314,7 +8375,7 @@ function Flashcards:openStudyCalendar()
             logger.warn("vocab flashcards: SRS calendar could not open:", result)
         end
         UIManager:show(newFlashInfo(self, {
-            text = "Study calendar is unavailable. Check the Learning Audit patch and crash.log.",
+            text = "Review calendar is unavailable. Check the Learning Audit patch and crash.log.",
             timeout = 5,
         }))
     end)
@@ -8397,6 +8458,9 @@ function Flashcards:floatingMenuSpec()
         style=invoke("cycleCardStyle"), more=invoke("showMoreTools"),
         search=invoke("showWordSearch"), cram=invoke("showIntensiveMenu"),
         advance=invoke("showAdvanceTodayMenu"),
+        whats_new=require("flipside_whats_new").pending(G_reader_settings) and function()
+            return require("flipside_whats_new").open(self, G_reader_settings)
+        end or nil,
         exit_label=_("Exit"),
         exit=function()
             if not self.busy and not self._closing and not self._sleep_paused
@@ -8513,9 +8577,9 @@ end
 -- w: the Vocabulary builder list window.
 -- list_is_shown: true when that window is currently on screen (below us).
 -- Returns true when the flashcards were opened.
-function Flash.start(w, list_is_shown, auto_opened)
+function Flash.start(w, list_is_shown, auto_opened, foregroundReady)
     if flashShown() then
-        return true
+        return Flash.current.menu_list == w
     end
     -- Repair any statistics Undo that was interrupted after the native SRS
     -- rollback; this is idempotent and never changes review due dates.
@@ -8523,7 +8587,7 @@ function Flash.start(w, list_is_shown, auto_opened)
     -- Never start in place of a list which has not been registered as a
     -- window: KOReader's plugin stores that widget as self.widget and later
     -- expects its CloseWidget/onClose lifecycle when returning to the reader.
-    if type(w) ~= "table" or not UIManager:isWidgetShown(w) then
+    if not isListWidget(w) or w.vocabbuilder.widget ~= w or not UIManager:isWidgetShown(w) then
         logger.warn("vocab flashcards: refusing to start without a live native list")
         return false
     end
@@ -8532,10 +8596,14 @@ function Flash.start(w, list_is_shown, auto_opened)
     watchList(w)
 
     local loading = newFlashInfo(nil, { text = _("Preparing flashcards...") })
-    UIManager:show(loading)
-    UIManager:forceRePaint()
-    local ok, deck, err = pcall(acquireDeck, ctx)
-    UIManager:close(loading)
+    w._flipside_opening_loading = loading
+    local ok, deck, err = pcall(function()
+        UIManager:show(loading)
+        UIManager:forceRePaint()
+        return acquireDeck(ctx)
+    end)
+    if not Flash.closeOpeningWidget(loading) then return false end
+    w._flipside_opening_loading = nil
 
     if not ok or type(deck) ~= "table" then
         logger.warn("vocab flashcards: could not read the word list:", ok and err or deck)
@@ -8548,14 +8616,23 @@ function Flash.start(w, list_is_shown, auto_opened)
         return false
     end
 
+    -- Deck acquisition may dispatch callbacks; the original owner must still be live.
+    if ctx.list ~= w or w.vocabbuilder.widget ~= w or not UIManager:isWidgetShown(w)
+            or flashShown() or (foregroundReady and not foregroundReady()) then
+        return false
+    end
+
+    local flash
     local function useFresh(fresh)
         if type(fresh) == "table" and fresh ~= ctx.list then
             ctx.list = fresh
+            if flash then flash.menu_list = fresh end
             watchList(fresh)
         end
     end
 
-    local flash = Flashcards:new{
+    flash = Flashcards:new{
+        _first_paint_pending = true, -- per-session input barrier, never persisted
         cards = deck,
         menu_list = ctx.list,
         answer_func = function(card, got)
@@ -8642,8 +8719,10 @@ function Flash.start(w, list_is_shown, auto_opened)
             return true
         end,
         on_close = function(touched)
+            -- Late callbacks from a retired card screen cannot clear the live session.
+            if Flash.current ~= flash then return end
             Flash.current = nil
-            Flash.menu_for = nil
+            if Flash.menu_for == flash then Flash.menu_for = nil end
             -- When we opened the native list only as a backing window for
             -- flashcards, closing must return to the READER, not to a hidden or
             -- orphaned Vocabulary Builder widget. Native onClose persists the
@@ -8676,11 +8755,24 @@ function Flash.start(w, list_is_shown, auto_opened)
             end
         end,
     }
+    if w.vocabbuilder.widget ~= w or not UIManager:isWidgetShown(w)
+            or flashShown() or (foregroundReady and not foregroundReady()) then
+        -- init arms a due watcher even before this instance is shown.
+        flash:_stopDueWatch()
+        return false
+    end
     Flash.current = flash
     -- Use a normal UI waveform instead of the flashing `full` waveform.
     -- This still triggers an actual hardware repaint on Kindle; the existing
     -- manual corner refresh remains available if ghosting needs clearing.
     UIManager:show(flash, "ui")
+    -- Finish the initial native paint AND refresh before accepting input.
+    if not flash:_completeOpeningRefresh() then
+        -- Close only our own failed opening, through the normal lifecycle.
+        -- A stale callback must never close a newer review session.
+        Flash.cleanupFailedOpening(w)
+        return false
+    end
     -- With an actual displayed widget, an empty private database can prompt
     -- to archive and restart old CRAM state. Never reset automatically.
     flash:_offerCramResetForEmptyDeck()
@@ -8707,16 +8799,96 @@ end
 
 ---------------------------------------------------------------- hook
 
--- Passive paint observation: if KOReader actually calls the flashcard's
--- painter during a cover, record the stack. We NEVER suppress native paints
--- here: the screensaver may intentionally composite background widgets.
+-- Guard at the window boundary, BEFORE WidgetContainer dispatches to its
+-- children. Checking only onTapCard would leave the answer buttons, menus
+-- and other child controls live while the framebuffer still shows the reader.
+-- Do not intercept lifecycle broadcasts, timers or CloseWidget.
+function Flashcards:handleEvent(event)
+    if self._first_paint_pending and event then
+        local handler = event.handler
+        if handler == "onGesture" or handler == "onKeyPress"
+                or handler == "onKeyRepeat" or handler == "onKeyRelease"
+                or handler == "onTapCard" or handler == "onDoubleTapCard"
+                or handler == "onHoldCard" or handler == "onSwipeCards"
+                or handler == "onMultiSwipe" then
+            -- Consume, never queue or fall through to the hidden backing list.
+            return true
+        end
+    end
+    return InputContainer.handleEvent(self, event)
+end
+
+-- One explicit native paint/refresh cycle per opening. Keep the input gate
+-- armed through driver submission (and the native last-refresh wait when
+-- available). No global refresh hooks, artificial sleep or flashing waveform.
+function Flashcards:_completeOpeningRefresh()
+    if not self._first_paint_pending then return true end
+    if self._opening_refresh_active then return false end
+    local function eligible()
+        if Flash.current ~= self or not UIManager:isWidgetShown(self)
+                or self._closing or self._sleep_paused or Device.screen_saver_mode
+                or UIManager._entered_poweroff_stage or self.skip_paint or not self[1] then
+            return false
+        end
+        local stack = UIManager._window_stack
+        if type(stack) == "table" then
+            for i = #stack, 1, -1 do
+                local w = stack[i].widget
+                if w == self then return true end
+                if w and not w.toast then return false end
+            end
+            return false
+        end
+        return UIManager:getTopmostVisibleWidget() == self
+    end
+    if not eligible() then return false end
+    self._opening_refresh_active = true
+    self._opening_painted_buffer = nil
+    local ok, completed = pcall(function()
+        -- The review widget covers the screen. Explicitly queue its whole
+        -- area, not just the previous notification or an individual control.
+        UIManager:setDirty(self, "ui", self.dimen)
+        UIManager:forceRePaint()
+        if not eligible() or self._opening_painted_buffer ~= Screen.bb
+                or Screen.bb == nil then return false end
+        -- Native waitForVSync waits for the EPDC on MXCFB and is a no-op
+        -- on unsupported backends. Do not invent a hardware completion signal.
+        if type(UIManager.waitForVSync) == "function" then
+            UIManager:waitForVSync()
+        end
+        return eligible() and self._opening_painted_buffer == Screen.bb
+    end)
+    self._opening_refresh_active = nil
+    self._opening_painted_buffer = nil
+    if ok and completed then
+        self._first_paint_pending = false
+        return true
+    end
+    logger.warn("flipside: initial display refresh not confirmed:", ok and "paint/ownership changed" or completed)
+    return false
+end
+
+-- Preserve passive sleep observation and native paint behavior. A successful
+-- paint is evidence only for the explicit opening cycle; never unlock here,
+-- because the UIManager has not yet submitted its refresh queue.
 local native_flash_paint = Flashcards.paintTo
 if type(native_flash_paint) == "function" then
-    Flashcards.paintTo = function(self, ...)
+    Flashcards.paintTo = function(self, bb, ...)
         if Device.screen_saver_mode or self._sleep_paused then
             SleepTrace.blocked("actual_paint", UIManager, Device, self)
         end
-        return native_flash_paint(self, ...)
+        local pending = self._first_paint_pending and self._opening_refresh_active
+            and bb ~= nil and bb == Screen.bb
+            and self[1] ~= nil and not self.skip_paint and not self._closing
+            and not self._sleep_paused and not Device.screen_saver_mode
+            and Flash.current == self and UIManager:isWidgetShown(self)
+        local result = native_flash_paint(self, bb, ...)
+        if pending and Flash.current == self and UIManager:isWidgetShown(self)
+                and not self._closing and not self._sleep_paused
+                and not Device.screen_saver_mode and not self.skip_paint then
+            self._opening_painted_buffer = bb
+        end
+        return result
     end
 end
 
@@ -8847,27 +9019,89 @@ UIManager.show = function(self, widget, ...)
     if isListWidget(widget) then
         -- Register the native list *first* so its onShow/onClose handlers and
         -- the plugin.widget reference agree with UIManager._window_stack.
-        local ret = orig_show(self, widget, ...)
-        if flashMode() and not flashShown() then
+        -- A duplicate show of a backing widget is not a new session.
+        local owner = Flash.auto_pending or (flashShown() and Flash.current.menu_list)
+        if owner then
+            if owner ~= widget and owner.vocabbuilder == widget.vocabbuilder
+                    and widget.vocabbuilder.widget == widget then
+                widget.vocabbuilder.widget = owner
+            end
+            return
+        end
+        if UIManager:isWidgetShown(widget) then return end
+        -- A native close failure is exceptional. Retry only retired objects
+        -- tracked by this opening lifecycle, never unrelated stack entries.
+        local retired = Flash.retired_opening_widgets
+        if retired then
+            local clean = true
+            for old in pairs(retired) do
+                if not Flash.closeOpeningWidget(old) then clean = false end
+            end
+            if not clean then
+                Flash.cleanupFailedOpening(widget)
+                return
+            end
+        end
+        local registered, ret = pcall(orig_show, self, widget, ...)
+        if not registered then
+            Flash.cleanupFailedOpening(widget)
+            error(ret, 0)
+        end
+        if flashMode() and not flashShown() and not Flash.auto_pending then
             Flash.auto_pending = widget
-            UIManager:nextTick(function()
+            -- Native UIManager keeps toast widgets above all ordinary windows.
+            -- They receive input but never stop propagation. A visible toast
+            -- is not a reason to abandon the private backing list. In contrast,
+            -- a modal or other non-toast window can consume the review input.
+            local function foregroundReady()
+                local top = UIManager:getTopmostVisibleWidget()
+                local stack = UIManager._window_stack
+                if type(stack) ~= "table" then return top == widget end
+                for i = #stack, 1, -1 do
+                    local w = stack[i].widget
+                    if w == widget then return true end
+                    if w and not w.toast then return false end
+                end
+                return false
+            end
+            local scheduled, schedule_err = pcall(UIManager.nextTick, UIManager, function()
                 if Flash.auto_pending ~= widget then return end
-                Flash.auto_pending = nil
-                -- A gesture can close the list before the next tick, or a
-                -- different dialog can have been opened by another plugin.
-                if not flashMode() or flashShown() or not UIManager:isWidgetShown(widget)
-                    or UIManager:getTopmostVisibleWidget() ~= widget then
-                    return
-                end
-                local ok, started = pcall(Flash.start, widget, true, true)
-                if not ok then
-                    logger.warn("flipside: automatic opening failed:", started)
-                    if widget.onClose then pcall(widget.onClose, widget) end
-                elseif not started then
-                    logger.warn("flipside: cannot open; closing private backing widget")
-                    if widget.onClose then pcall(widget.onClose, widget) end
-                end
+                -- Keep ownership until the entire opening attempt has finished,
+                -- including forceRePaint, native show and failure cleanup.
+                local completed, dispatch_err = pcall(function()
+                    -- Preserve the existing eligibility and foreground checks.
+                    if not flashMode() or flashShown() or not UIManager:isWidgetShown(widget)
+                        or widget.vocabbuilder.widget ~= widget then
+                        if not (flashShown() and Flash.current and Flash.current.menu_list == widget) then
+                            Flash.cleanupFailedOpening(widget)
+                        end
+                        return
+                    end
+                    if not foregroundReady() then
+                        -- Do not close someone else's dialog, and do not leave
+                        -- a private input-receiving list underneath it. The user
+                        -- can reopen once the blocking window is gone.
+                        Flash.cleanupFailedOpening(widget)
+                        return
+                    end
+                    local ok, started = pcall(Flash.start, widget, true, true, foregroundReady)
+                    if not ok then
+                        logger.warn("flipside: automatic opening failed:", started)
+                        Flash.cleanupFailedOpening(widget)
+                    elseif not started then
+                        logger.warn("flipside: cannot open; closing private backing widget")
+                        Flash.cleanupFailedOpening(widget)
+                    end
+                end)
+                if not completed then Flash.cleanupFailedOpening(widget) end
+                if Flash.auto_pending == widget then Flash.auto_pending = nil end
+                if not completed then error(dispatch_err, 0) end
             end)
+            if not scheduled then
+                Flash.cleanupFailedOpening(widget)
+                if Flash.auto_pending == widget then Flash.auto_pending = nil end
+                error(schedule_err, 0)
+            end
         end
         return ret
     end
@@ -8896,7 +9130,12 @@ end
 -- Non-destructive bridge for FlipSide's main menu: open the existing Aa
 -- appearance menu on the active flashcard screen. No new user setting.
 package.loaded["flipside_flashcards_menu_api"] = {
+    -- Read-only process-local opening state; no persistent settings.
+    isOpening = function() return Flash.auto_pending ~= nil end,
+    hasActiveSession = flashShown,
     latencyProbeClass = function() return Flashcards end,
+    -- Export only persisted local clock seconds during explicit Statistics sync.
+    flushStudyClock = saveReviewClock,
     -- The reading action uses exactly the same context key as review.
     buildSentence = buildSentence,
     buildSurrounding = buildSurrounding,
@@ -9008,6 +9247,6 @@ package.loaded["flipside_flashcards_menu_api"] = {
 -- One observational wrapper around UIManager:setDirty. Never modify its
 -- arguments or screen refresh decision, even during a Kindle suspend.
 SleepTrace.install(UIManager, Device, function() return Flash.current end)
-require("flipside_popup_dismiss").installReviewRefreshPolicy(UIManager, Device, function() return Flash.current end)
+-- Review redraws request their own modes locally; never intercept the global refresh queue.
 logger.info("FlipSide: Kindle sleep/refresh diagnostics v2 loaded")
 logger.info("2-vocabbuilder-flashcards: v2.4.63 (scoped Vocabulary e-ink feedback, native menu typography, nonflashing transitions) loaded")

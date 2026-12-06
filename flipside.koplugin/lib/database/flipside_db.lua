@@ -341,20 +341,52 @@ function VocabularyBuilder:batchUpdateItems(items)
                     WHERE word = ?;]]
 
     local conn = SQ3.open(db_location)
-    local stmt = conn:prepare(sql)
-
-    for _, item in ipairs(items) do
-        if item.review_time then
-            if batchCache and not invalidated then batchCache.invalidate();invalidated=true end
-            stmt:bind(item.review_count, item.streak_count, item.review_time, item.due_time, item.word)
-            stmt:step()
-            stmt:clearbind():reset()
-            item.review_time = nil
+    local stmt, verify
+    local dirty = {}
+    local in_transaction = false
+    local ok, err = pcall(function()
+        for _, item in ipairs(items) do
+            if item.review_time then dirty[#dirty + 1] = item end
         end
-    end
+        if #dirty > 0 then
+            conn:exec("BEGIN IMMEDIATE;")
+            in_transaction = true
+            stmt = conn:prepare(sql)
+            verify = conn:prepare([[SELECT review_count, streak_count, review_time, due_time
+                FROM vocabulary WHERE word = ?;]])
+            for _, item in ipairs(dirty) do
+                if batchCache and not invalidated then batchCache.invalidate();invalidated=true end
+                stmt:bind(item.review_count, item.streak_count, item.review_time, item.due_time, item.word)
+                stmt:step()
+                stmt:clearbind():reset()
+                verify:bind(item.word)
+                local saved = verify:step()
+                if not saved or tonumber(saved[1]) ~= tonumber(item.review_count)
+                        or tonumber(saved[2]) ~= tonumber(item.streak_count)
+                        or tonumber(saved[3]) ~= tonumber(item.review_time)
+                        or tonumber(saved[4]) ~= tonumber(item.due_time) then
+                    error("FlipSide: review write verification failed", 0)
+                end
+                verify:clearbind():reset()
+            end
+            stmt:close(); stmt = nil
+            verify:close(); verify = nil
+        end
+        conn:exec("DELETE FROM title WHERE NOT EXISTS( SELECT title_id FROM vocabulary WHERE id = title_id );")
+        if in_transaction then
+            conn:exec("COMMIT;")
+            in_transaction = false
+        end
+        -- Audit hooks rely on this flag; only clear it after COMMIT.
+        for _, item in ipairs(dirty) do item.review_time = nil end
+    end)
+    if stmt then pcall(stmt.close, stmt) end
+    if verify then pcall(verify.close, verify) end
+    if in_transaction then pcall(conn.exec, conn, "ROLLBACK;") end
+    local closed, close_err = pcall(conn.close, conn)
+    if not ok then error(err, 0) end
+    if not closed then logger.warn("FlipSide: database close after review:", close_err) end
 
-    conn:exec("DELETE FROM title WHERE NOT EXISTS( SELECT title_id FROM vocabulary WHERE id = title_id );")
-    conn:close()
 end
 
 function VocabularyBuilder:insertOrUpdate(entry)

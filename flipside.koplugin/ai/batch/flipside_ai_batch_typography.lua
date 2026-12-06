@@ -76,7 +76,12 @@ local function menuOptions(options,key)
 end
 local function popup(class,w)
     if class==package.loaded['ui/widget/confirmbox'] and w.icon=='notice-question' then
-        return require('flipside_dialog_design').withoutQuestion(w)
+        w=require('flipside_dialog_design').withoutQuestion(w)
+    end
+    if (class==package.loaded['ui/widget/confirmbox'] or class==package.loaded['ui/widget/infomessage']
+            or class==package.loaded['ui/widget/buttondialog']) and w.movable
+            and package.loaded['ui/widget/container/framecontainer'] then
+        require('flipside_ai_smooth_frame').attachPopupTree(w)
     end
     if class==package.loaded["ui/widget/buttondialog"] then
         local ok,ui=pcall(require,"ui/uimanager")

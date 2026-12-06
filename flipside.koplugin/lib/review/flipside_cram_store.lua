@@ -31,6 +31,31 @@ function Store.open()
         evidence=Merge.normalizeEvidence(settings:readSetting("operation_evidence"))}, Store)
 end
 
+-- Exact card incarnation proof, read-only. A failed lookup is UNKNOWN,
+-- not authorization to prune or restore a saved CRAM entry.
+function Store.cardGenerationStatus(word, created)
+    if type(word) ~= "string" or type(created) ~= "number" then return nil end
+    local path = DataStorage:getSettingsDir() .. "/flipside/vocabulary_builder.sqlite3"
+    if lfs.attributes(path, "mode") ~= "file" then return nil end
+    local db, stmt
+    local ok, status = pcall(function()
+        db = require("lua-ljsqlite3/init").open(path, "ro")
+        assert(db, "CRAM identity database unavailable")
+        stmt = db:prepare([[SELECT CASE
+            WHEN EXISTS(SELECT 1 FROM flipside_card_deletions
+                        WHERE word=? AND create_time=?) THEN 'deleted'
+            WHEN EXISTS(SELECT 1 FROM vocabulary
+                        WHERE word=? AND create_time=?) THEN 'present'
+            ELSE 'unknown' END;]])
+        stmt:bind(word, created, word, created)
+        local row = stmt:step()
+        return row and row[1]
+    end)
+    if stmt then pcall(stmt.close, stmt) end
+    if db then pcall(db.close, db) end
+    if ok then return status end
+end
+
 function Store.key(mode, filter)
     filter = type(filter) == "table" and filter or {}
     local kind = tostring(filter.kind or "all")

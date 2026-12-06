@@ -47,14 +47,14 @@ local ok, result = xpcall(loadFlipSide, function(err)
     return err
 end)
 if ok then
-    logger.info("FlipSide v2.0.0: internal modules loaded")
+    logger.info("FlipSide v2.1.0: internal modules loaded")
     return result
 end
 
 -- Never show the legacy list when an integrated component fails.
 -- Present the actual error in the UI instead of silently disappearing.
 local failure = tostring(result)
-logger.err("FlipSide v2.0.0 load failed: " .. failure)
+logger.err("FlipSide v2.1.0 load failed: " .. failure)
 local WidgetContainer = require("ui/widget/container/widgetcontainer")
 local UIManager = require("ui/uimanager")
 local InfoMessage = require('flipside_ai_batch_typography').class(require("ui/widget/infomessage"))

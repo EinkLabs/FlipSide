@@ -15,6 +15,7 @@ local function valid(entry)
     return type(entry) == "table" and type(entry.word) == "string"
         and entry.word ~= "" and type(entry.timestamp) == "number"
         and entry.timestamp > 0
+        and (entry.identity==nil or (type(entry.identity)=="string" and entry.identity:match("^review%-v1:[%w:%-]+$")))
 end
 
 local function copy(entries)
@@ -32,7 +33,7 @@ local function copy(entries)
             error("Invalid or missing stored statistics Undo recovery record")
         end
         output[i] = { word = entry.word,
-            timestamp = math.floor(entry.timestamp) }
+            timestamp = math.floor(entry.timestamp), identity=entry.identity }
     end
     return output
 end
@@ -71,7 +72,7 @@ function Recovery:_commit(entries)
     end
     for i, entry in ipairs(entries) do
         if not valid(saved[i]) or saved[i].word ~= entry.word
-            or math.floor(saved[i].timestamp) ~= entry.timestamp then
+            or math.floor(saved[i].timestamp) ~= entry.timestamp or saved[i].identity~=entry.identity then
             error("Undo statistics recovery checkpoint does not match")
         end
     end
@@ -80,25 +81,25 @@ function Recovery:_commit(entries)
     return true
 end
 
-function Recovery:add(word, timestamp)
+function Recovery:add(word, timestamp, identity)
     if type(word) ~= "string" or word == ""
-        or type(timestamp) ~= "number" or timestamp <= 0 then
+        or not valid({word=word,timestamp=timestamp,identity=identity}) then
         return false, "Missing word or exact review timestamp"
     end
     local at = math.floor(timestamp)
     for _, entry in ipairs(self.pending) do
-        if entry.word == word and entry.timestamp == at then return true end
+        if entry.word == word and entry.timestamp == at and entry.identity==identity then return true end
     end
     local entries = copy(self.pending)
-    entries[#entries + 1] = { word = word, timestamp = at }
+    entries[#entries + 1] = { word = word, timestamp = at, identity=identity }
     return self:_commit(entries)
 end
 
-function Recovery:complete(word, timestamp)
+function Recovery:complete(word, timestamp, identity)
     local at = math.floor(tonumber(timestamp) or 0)
     local entries, found = {}, false
     for _, entry in ipairs(self.pending) do
-        if entry.word == word and entry.timestamp == at then
+        if entry.word == word and entry.timestamp == at and entry.identity==identity then
             found = true
         else
             entries[#entries + 1] = entry
@@ -113,7 +114,7 @@ function Recovery:replay(notify)
     -- are updated. Missing events are harmless, because replay is idempotent.
     local completed, failed = {}, 0
     for _, entry in ipairs(self.pending) do
-        local ok, result = pcall(notify, entry.word, entry.timestamp)
+        local ok, result = pcall(notify, entry.word, entry.timestamp, entry.identity)
         if ok and result == true then
             completed[#completed + 1] = entry
         else
@@ -126,11 +127,11 @@ function Recovery:replay(notify)
     if #completed > 0 then
         local done = {}
         for _, entry in ipairs(completed) do
-            done[entry.word .. "\0" .. tostring(entry.timestamp)] = true
+            done[entry.word .. "\0" .. tostring(entry.timestamp) .. "\0" .. (entry.identity or "")] = true
         end
         local remaining = {}
         for _, entry in ipairs(self.pending) do
-            if not done[entry.word .. "\0" .. tostring(entry.timestamp)] then
+            if not done[entry.word .. "\0" .. tostring(entry.timestamp) .. "\0" .. (entry.identity or "")] then
                 remaining[#remaining + 1] = entry
             end
         end

@@ -1960,10 +1960,15 @@ function VocabularyBuilderWidget:onMultiSwipe(arg, ges_ev)
 end
 
 function VocabularyBuilderWidget:onClose()
+    -- Ignore a repeated close after ownership and stack membership were lost.
+    if self.vocabbuilder.widget ~= self and not UIManager:isWidgetShown(self) then return end
     DB:batchUpdateItems(self.item_table)
     UIManager:close(self)
-    self.vocabbuilder.widget = nil
-    self.vocabbuilder[1] = nil
+    -- A delayed close must never clear a newer session's backing widget.
+    if self.vocabbuilder.widget == self then
+        self.vocabbuilder.widget = nil
+        self.vocabbuilder[1] = nil
+    end
     -- UIManager:setDirty(self, "ui")
 end
 
@@ -2246,22 +2251,36 @@ function VocabBuilder:onDispatcherRegisterActions()
         {category="none", event="SyncFlipSideAll", title="Sync all", general=true})
 end
 
+-- Serialize entry even if a native show/repaint dispatches another open event.
+-- The flashcard bridge keeps the deferred phase busy after this call returns.
+local openingFlipSide = false
 function VocabBuilder:onShowFlipSide()
-    self.widget = VocabularyBuilderWidget:new{
-        title = "FlipSide",
-        vocabbuilder = self,
-        ui = self.ui
-    }
-    UIManager:show(self.widget)
-    -- Show only when Learning Analysis could not load or attach completely.
-    -- Never let a review session quietly appear to have saved its statistics.
-    if self._flipside_audit_load_failed then
-        UIManager:show(InfoMessage:new{
-            text = "Learning Analysis could not initialize completely. Reviews may not be recorded in statistics. Check crash.log before continuing reviews.",
-            timeout = 8,
-        })
+    local bridge = package.loaded["flipside_flashcards_menu_api"]
+    if openingFlipSide or (bridge and bridge.isOpening and bridge.isOpening())
+            or (bridge and bridge.hasActiveSession and bridge.hasActiveSession()) then
+        return true -- consume the duplicate request; do not replace self.widget
     end
-    return true
+    openingFlipSide = true
+    local ok, result = pcall(function()
+        self.widget = VocabularyBuilderWidget:new{
+            title = "FlipSide",
+            vocabbuilder = self,
+            ui = self.ui
+        }
+        UIManager:show(self.widget)
+        -- Show only when Learning Analysis could not load or attach completely.
+        -- Never let a review session quietly appear to have saved its statistics.
+        if self._flipside_audit_load_failed then
+            UIManager:show(InfoMessage:new{
+                text = "Learning Analysis could not initialize completely. Reviews may not be recorded in statistics. Check crash.log before continuing reviews.",
+                timeout = 8,
+            })
+        end
+        return true
+    end)
+    openingFlipSide = false
+    if not ok then error(result, 0) end
+    return result
 end
 
 -- The footer uses FlipSide's own card-sync stage, not KOReader's legacy

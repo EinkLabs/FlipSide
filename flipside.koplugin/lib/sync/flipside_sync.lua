@@ -14,7 +14,7 @@ local Compare = require('lib.sync.flipside_sync_utils')
 local M = { running = false, blocked = false }
 local STAGE_TIMEOUT = 300 -- abort whole sequence on timeout; never overlap transfers
 
-local names = {cards='Flashcards', cram='CRAM progress', audit='Learning Analysis', calendar='Study calendar', dictionary='Dictionary positions',meanings='Saved meanings'}
+local names = {cards='Flashcards', cram='CRAM progress', audit='Learning Analysis', calendar='Review calendar', dictionary='Dictionary positions',meanings='Saved meanings'}
 local stages = { 'cards', 'cram', 'audit', 'calendar', 'dictionary', 'meanings' }
 
 local function message(msg, sync_parent)

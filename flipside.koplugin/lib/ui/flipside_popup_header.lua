@@ -1,4 +1,4 @@
--- Shared native e-ink popup header: centered title and an information button.
+-- Shared native e-ink popup header: centered title with an optional information button.
 -- This module is layout-only. It does not read or change any review data.
 local Button = require("ui/widget/button")
 local TextWidget = require("ui/widget/textwidget")
@@ -12,6 +12,27 @@ local Header = {}
 function Header.new(title, width, showHelp, text_size)
     width = math.max(110, math.floor(width))
     local Typography=require("flipside_ai_batch_typography")
+    if not showHelp then
+        local label
+        for n=Typography.SIZE or 17,10,-1 do
+            label=TextWidget:new{text=title,face=Typography.face(n),bold=false,
+                max_width=n==10 and width or nil}
+            if label:getSize().w<=width or n==10 then break end
+            label:free()
+        end
+        local remaining=math.max(0,width-label:getSize().w)
+        local left=math.floor(remaining/2)
+        return FrameContainer:new{
+            bordersize=0, margin=0,
+            padding_left=0, padding_right=0,
+            padding_top=Screen:scaleBySize(3),
+            padding_bottom=Screen:scaleBySize(3),
+            HorizontalGroup:new{
+                align="center", HorizontalSpan:new{width=left}, label,
+                HorizontalSpan:new{width=remaining-left},
+            },
+        }
+    end
     local info = Button:new{
         text = "ⓘ",
         text_font_face = require("flipside_ai_batch_typography").name(),

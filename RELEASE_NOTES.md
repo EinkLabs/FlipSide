@@ -1,22 +1,32 @@
-# FlipSide 2.0.0 — release notes
+New features
 
-A major update from 1.0.1, centered on AI-assisted vocabulary learning and a redesigned e-ink interface.
+- Word Statistics: Tap the word at the top of any saved meaning to see your learning progress. Works with AI, dictionary and manual meanings.
+- Review Comparison: Compare your results across four review modes.
+- Learning Status: See which words you have learned, which are difficult and which need more practice.
+- Longer review history: New 90-day and 365-day statistics.
+- Study time sync: Share your study time between devices.
+- What's new: Illustrated tutorials explaining the new features.
 
-## Highlights
-- Optional AI Define while reading, individual card generation, Auto AI Define and Batch AI Define; Quick, General, Contextual and Mixed modes.
-- CEFR controls, definition and translation languages, examples, word details, configurable provider profiles, model discovery and optional ChatGPT Subscription integration (Kindle device login is experimental).
-- Redesigned floating menu and Setup; independent interface/card font sizes, adjustable menu dimensions, white/gray backgrounds, improved framed layouts, pagination and gesture navigation.
-- More precise dictionary selection handles, saved-meaning management and dictionary references for AI.
+Completely redesigned Statistics
 
-## Reliability
-- Explicit flashcard deletion records, safer restoration, database validation and retained pre-sync backups.
-- CRAM and calendar recovery safeguards, Undo/reset handling, conflict protection and coherent review data during merge.
-- Improved handling of failed authentication renewal, AI subprocesses, cancelled timers, popup lifecycles and suspend/resume callbacks.
-- Android `.nomedia` support, updated confirmation dialog typography and review counter visibility.
+- Larger numbers and clearer text.
+- New charts and progress indicators.
+- Redesigned Card Status and word lists.
+- Improved Review Calendar and daily review schedule.
+- Statistics pop-ups that fit inside framed cards.
 
-## Updating
-Back up your settings and databases. Replace only `flipside.koplugin/`, use the same release on both devices and verify local data before syncing. Older clients may not recognize explicit deletion records; ambiguous conflicts can be blocked. Sync does not replace a backup.
+Bug fixes
 
-## Validation status
-The Stage 9 development host run reported 174/174 historical regression scripts and 173/173 targeted checks passing. The user subsequently reported passing the short Kindle/Android physical checklist, including Koofr synchronization. The later Delete ALL dialog change passed 48 simulated scenarios, and the maintainer subsequently confirmed its visual correction on the device. GitHub Actions and native LuaJIT validation are not part of the recorded acceptance. These results are not a guarantee of compatibility with every device or AI provider.
+- Improved review saving and Undo.
+- Fixed Statistics filter inconsistencies.
+- Improved review counts and calendar history.
+- Improved cloud sync and CRAM progress recovery.
+- Added safeguards against Bookshelf notification conflicts.
+- Reduced unnecessary screen refreshes on e-ink devices.
+- Improved compatibility with other KOReader plugins.
 
+Updating
+
+Back up your data, replace the flipside.koplugin folder and restart KOReader. Update both devices before syncing.
+
+Automated tests have passed. Final physical device testing is still pending.

@@ -11,7 +11,7 @@ end
 local function sameCreation(saved, card)
     local original = tonumber(saved)
     local current = tonumber(card.created)
-    return not original or not current or original == current
+    return not original or original == current
 end
 
 function Intensive.new(mode)
@@ -174,6 +174,28 @@ function Intensive:snapshot()
     end
     table.sort(result.completed, function(a,b) return a.word < b.word end)
     return result
+end
+
+-- A full_catalog flag describes the original read, not its freshness.
+-- Before a restore is allowed to write back, every absent/replaced saved
+-- incarnation must have independently verified deletion evidence.
+function Intensive.canRestore(snapshot, cards_by_word, deleted)
+    if not snapshot then return true end
+    if type(snapshot) ~= "table" or snapshot.version ~= 1 then return false end
+    for _, field in ipairs({"completed", "queue"}) do
+        if type(snapshot[field]) ~= "table" then return false end
+        for _, item in ipairs(snapshot[field]) do
+            if type(item) ~= "table" or type(item.word) ~= "string" then return false end
+            local card = cards_by_word[item.word]
+            if not validCard(card) or not sameCreation(item.created, card) then
+                if not (deleted and type(item.created) == "number"
+                        and deleted(item.word, item.created)) then
+                    return false
+                end
+            end
+        end
+    end
+    return true
 end
 
 function Intensive.restore(mode, snapshot, cards_by_word)

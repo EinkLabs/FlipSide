@@ -4,7 +4,7 @@
 
 FlipSide is a free, cross-platform vocabulary learning plugin for KOReader, extensively tested on Kindle and Android. Turn words and sentences from your books into flashcards, review them with spaced repetition, and enrich them with optional AI-generated or manually saved dictionary meanings.
 
-**FlipSide 2.0.0** — [Download the latest release](https://github.com/EinkLabs/FlipSide/releases/tag/v2.0.0).
+**FlipSide 2.1.0** — [Download the latest release](https://github.com/EinkLabs/FlipSide/releases/tag/v2.1.0).
 
 ## AI-powered vocabulary learning
 
@@ -70,7 +70,7 @@ Use matching destinations on both devices, update both devices to the same versi
 ## Installation & Update
 
 1. Close KOReader. Back up its settings and databases, including `koreader/settings/flipside/` if present, and keep your previous plugin folder.
-2. Download and extract the installation ZIP from [Releases](https://github.com/EinkLabs/FlipSide/releases/tag/v2.0.0). Place `flipside.koplugin/` in `koreader/plugins/`. For an update, replace only the plugin folder, not settings or databases; avoid nesting the plugin folder.
+2. Download and extract the installation ZIP from [Releases](https://github.com/EinkLabs/FlipSide/releases/tag/v2.1.0). Place `flipside.koplugin/` in `koreader/plugins/`. For an update, replace only the plugin folder, not settings or databases; avoid nesting the plugin folder.
 3. Restart KOReader, open FlipSide in the search/magnifier menu, and verify your cards, saved meanings and settings before syncing.
 
 ## Compatibility

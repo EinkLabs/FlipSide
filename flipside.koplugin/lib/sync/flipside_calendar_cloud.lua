@@ -85,9 +85,14 @@ end
 
 local function localDays(skip_flush)
     -- Flush pending study activity before making the read-only cloud snapshot.
-    local bridge=package.loaded['flipside_stats_bridge']
-    if not skip_flush and type(bridge)=='table' and type(bridge.flush)=='function' then
-        if bridge.flush()==false then error('Pending activity could not be flushed; no upload') end
+    if not skip_flush then
+        -- Use the embedded recorder, not a legacy patch's shared bridge.
+        -- Calendar-only sync must also recover durable review evidence.
+        local bridge=package.loaded['flipside_activity_stats_v7']
+        if type(bridge)~='table' or type(bridge.recoverCalendar)~='function'
+                or bridge.recoverCalendar(true)~=true then
+            error('Calendar recovery incomplete; no upload')
+        end
     end
     if lfs.attributes(ACTIVITY,'mode')~='file' then
         -- Fresh installations may have no activity DB. Never treat a missing
@@ -222,7 +227,6 @@ function M.sync(plugin,done)
                 util.makePath(DIR)
                 local id=deviceId()
                 local cache=decode(CACHE) or Merge.empty()
-                local days,removed=localDays()
                 local endpoint=server.url:gsub('/+$','')..'/'..REMOTE_NAME
                 for attempt=1,4 do
                     os.remove(INCOMING)
@@ -237,6 +241,9 @@ function M.sync(plugin,done)
                         error('Calendar cloud download failed (HTTP '..tostring(code)..')')
                     end
                     os.remove(INCOMING)
+                    -- Network download yields to timers; capture the current
+                    -- local evidence on every attempt, not a pre-download copy.
+                    local days,removed=localDays()
                     -- Reconcile the last acknowledged history before publishing
                     -- a new own revision. A restoration may have lost the cache too.
                     local combined=Merge.merge(cache,remote)

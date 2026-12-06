@@ -1,48 +1,17 @@
 -- FlipSide-only outside dismissal. No KOReader class or UIManager patch.
 local M={}
--- Review-only refresh policy at the queue boundary: native widgets can
--- enqueue flashing modes in deferred callbacks, after show/close returns.
--- Keep native paint, geometry, dithering and merging; do not change global
--- refresh settings, driver waveforms, or any requests outside active review.
-local refresh_policies=setmetatable({}, {__mode='k'})
-local flash_modes={full=true,flashui=true,flashpartial=true,partial=true,
-    ['[partial]']=true}
-local unpack_values=table.unpack or unpack
-local function pack_values(...) return {n=select('#',...),...} end
+-- Refresh requests must retain their origin. At UIManager._refresh the
+-- native queue no longer carries a widget owner, so a visible review cannot
+-- authorize changing modes for notifications, other plugins or native UI.
+-- FlipSide's own repaint paths request "ui" directly at their call sites.
+-- Keep the old entry point for external integrations, but never install a
+-- global refresh interceptor. False means no policy was installed.
 function M.installReviewRefreshPolicy(ui,device,getOwner)
-    if refresh_policies[ui] then return true end
-    if type(ui._refresh)~='function' or type(device.hasEinkScreen)~='function'
-            or not device:hasEinkScreen() then return false end
-    local native=ui._refresh
-    local policy={manual=false,inside=false}
-    refresh_policies[ui]=policy
-    ui._refresh=function(self,mode,...)
-        -- The native queue recursively merges overlapping updates. Do not
-        -- downgrade an already queued explicit manual full refresh on merge.
-        if policy.inside then return native(self,mode,...) end
-        local owner=getOwner()
-        if flash_modes[mode] and not policy.manual and owner and not owner._closing
-                and not owner._sleep_paused and not device.screen_saver_mode
-                and not self._entered_poweroff_stage and self:isWidgetShown(owner) then
-            mode='ui'
-        end
-        policy.inside=true
-        local result=pack_values(pcall(native,self,mode,...))
-        policy.inside=false
-        if not result[1] then error(result[2],0) end
-        return unpack_values(result,2,result.n)
-    end
-    return true
+    return false
 end
 function M.manualReviewRefresh(ui)
-    local policy=refresh_policies[ui]
-    if not policy then return ui:setDirty(nil,'full') end
-    local prior=policy.manual
-    policy.manual=true
-    local result=pack_values(pcall(ui.setDirty,ui,nil,'full'))
-    policy.manual=prior
-    if not result[1] then error(result[2],0) end
-    return unpack_values(result,2,result.n)
+    -- Explicit user gesture; leave mode, queue merge and driver to KOReader.
+    return ui:setDirty(nil,'full')
 end
 -- One stack rule for FlipSide's retained panels. Ignore only non-interactive
 -- paint-only backing widgets, invisible windows and toasts. A native modal
@@ -141,6 +110,11 @@ local meaningOptionsFooter
 function M.reviewVisibility(ui, owner, exclude)
     local foreground=reviewForeground(ui,owner,exclude)
     if not foreground then return 'normal' end
+    -- Preserve the already displayed inspection index for its exact Undo
+    -- confirmation only. All other foreground windows keep their own policy.
+    if owner._inspection_cursor and foreground==owner._undo_dialog then
+        return 'undo_counter'
+    end
     if foreground._fs_review_delete_card_owner==owner then return 'prompt' end
     if foreground._fs_review_primary_meaning then return 'prompt' end
     if foreground._fs_review_framed_settings_owner==owner then return 'prompt' end
@@ -439,6 +413,10 @@ function M.afterShow(ui,child)
     if type(stack)~='table' then return false end
     if parents[child] and not shown(ui,child) then parents[child]=nil;return false end
     local found,dirty=false,false
+    local categoryParent=child._fs_category_parent
+    local regional=categoryParent and child._fs_category_region
+        and child._fs_category_region()
+    local other_hidden=false
     for i=#stack,1,-1 do
         local w=stack[i] and stack[i].widget
         if visible(w) then
@@ -449,10 +427,16 @@ function M.afterShow(ui,child)
                     and not M.retainedPanelVisible(ui,w) then
                 w._fs_hidden_for_child=true
                 dirty=true
+                if w~=categoryParent then other_hidden=true end
+            end
+            -- A different child can cover the dashboard before its next
+            -- paint. Do not reuse a return region for that unrelated child.
+            if found and w~=child and w~=categoryParent and w._fs_category_return_region then
+                w._fs_category_return_region=nil
             end
         end
     end
-    if dirty then ui:setDirty('all','ui') end
+    if dirty then ui:setDirty('all','ui',not other_hidden and regional or nil) end
     return dirty
 end
 function M.outside(p,r)

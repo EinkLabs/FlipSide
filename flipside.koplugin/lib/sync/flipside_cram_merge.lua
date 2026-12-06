@@ -326,6 +326,56 @@ function M.checkRestoration(currentMap,currentStats,baseMap,baseStats,deleted,ev
     end
     return true
 end
+-- Conservative repair of the stale-catalog completion-loss signature.
+-- Requires a verified common ancestor AND a fresh cloud checkpoint; no
+-- local-only guess, counter reconstruction, or resurrection after Undo/reset.
+function M.recoverMissingCompleted(localState, remote, base, generation, sameData)
+    if not (localState and remote and base and generation and sameData) then
+        return localState, 0
+    end
+    local le, re, be = M.normalizeEvidence(localState.evidence),
+        M.normalizeEvidence(remote.evidence), M.normalizeEvidence(base.evidence)
+    if not sameData(le, be) or not sameData(re, be) then return localState, 0 end
+    -- Active old Undo proofs or a reset remain conservative even if all
+    -- sides agree: never infer recovery across a potentially different epoch.
+    if next(le) then return localState, 0 end
+    local L,R,B=M.normalizeSnapshots(localState.snapshots),
+        M.normalizeSnapshots(remote.snapshots), M.normalizeSnapshots(base.snapshots)
+    local total=0
+    for slot, prior in pairs(B) do
+        local current, remoteSnap = L[slot], R[slot]
+        if current and remoteSnap and sameData(remoteSnap, prior)
+                and current.attempts==prior.attempts and current.correct==prior.correct
+                and current.missed==prior.missed and sameData(current.queue,prior.queue) then
+            local old, now=states(prior),states(current)
+            local missing, valid={},true
+            for word, state in pairs(now) do
+                if not equal(state,old[word]) then valid=false;break end
+            end
+            if valid then
+                for _, item in ipairs(prior.completed) do
+                    if not now[item.word] then
+                        if type(item.created)~='number' or generation(item.word,item.created)~='present' then
+                            valid=false;break
+                        end
+                        missing[#missing+1]={word=item.word,created=item.created}
+                    end
+                end
+            end
+            if valid and #missing>0 then
+                for _, item in ipairs(missing) do current.completed[#current.completed+1]=item end
+                table.sort(current.completed,function(a,b) return a.word<b.word end)
+                total=total+#missing
+            end
+        end
+    end
+    if total==0 then return localState,0 end
+    local repaired={}
+    for k,v in pairs(localState) do repaired[k]=v end
+    repaired.snapshots=L
+    return repaired,total
+end
+
 function M.merge(localMap,remoteMap,baseMap)
     local L=M.normalizeSnapshots(localMap or {})
     local R=M.normalizeSnapshots(remoteMap or {})

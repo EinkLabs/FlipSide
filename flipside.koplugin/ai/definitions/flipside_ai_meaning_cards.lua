@@ -150,12 +150,37 @@ local function pill(value,maxw,n,face,px,bg)
     local inner=H:new{align='center',hgap(hp-vp),label,hgap(hp-vp)}
     return frame(inner,vp,edge,radius,bg)
 end
-function M.header(data,w,size,face,px,gear,toggle)
+-- The centered manual title retains its original TextWidget, font and
+-- measured dimensions. Only the painted title rectangle receives taps.
+function M.tapHeadword(widget,callback)
+    if not callback then return widget end
+    return tap(frame(widget,0,0,0,BB.COLOR_WHITE),callback)
+end
+function M.header(data,w,size,face,px,gear,toggle,wordTap)
+    local word_hit,word_hit_width
+    local function wordTarget(widget)
+        if not wordTap then return widget end
+        word_hit=frame(widget,0,0,0,BB.COLOR_WHITE)
+        return word_hit
+    end
     local function headerTap(widget)
-        if not toggle then return widget end
+        if not toggle and not wordTap then return widget end
         -- Native frame supplies painted bounds to the existing local tap handler.
         -- Keep the gear outside the hit target.
-        local input=tap(frame(widget,0,0,0,BB.COLOR_WHITE),toggle)
+        local input=tap(frame(widget,0,0,0,BB.COLOR_WHITE),toggle or wordTap)
+        if wordTap then
+            -- Use the painted headword bounds, not the header's full width.
+            -- POS, IPA, trailing space and gear retain their original actions.
+            function input:onTapAIMeaningCard(_,ges)
+                local p=ges and ges.pos
+                local r=word_hit and word_hit.dimen
+                if p and r and p.x>=r.x and p.x<r.x+math.min(r.w,word_hit_width or r.w) and p.y>=r.y and p.y<r.y+r.h then
+                    wordTap();return true
+                end
+                if toggle then toggle();return true end
+                return false
+            end
+        end
         input._fs_meaning_header_tap=true
         return input
     end
@@ -171,16 +196,24 @@ function M.header(data,w,size,face,px,gear,toggle)
     local spacing=px(10)
     local needed=wordWidget:getSize().w+(posWidget and posWidget:getSize().w+spacing or 0)+(ipaWidget and ipaWidget:getSize().w+spacing or 0)
     if needed<=avail then
-        local row=H:new{align='center',wordWidget}
+        local row=H:new{align='center',wordTarget(wordWidget)}
         if posWidget then row[#row+1]=hgap(spacing);row[#row+1]=posWidget end
         if ipaWidget then row[#row+1]=hgap(spacing);row[#row+1]=ipaWidget end
         row[#row+1]=hgap(avail-needed+px(6))
-        if toggle then return H:new{align='center',headerTap(row),gear} end
+        if toggle or wordTap then return H:new{align='center',headerTap(row),gear} end
         row[#row+1]=gear
         return row
     end
     for _,v in pairs({wordWidget,posWidget,ipaWidget}) do if v.free then v:free() end end
-    local left=V:new{align='left',text(data.word,avail,titleSize,face,false)}
+    local title=text(data.word,avail,titleSize,face,false)
+    local left=V:new{align='left',wordTarget(title)}
+    if wordTap then
+        -- If only the POS/IPA caused wrapping, the word itself still fits.
+        -- Keep its hit area tight while reserving the original header width.
+        local tight=TW:new{text=data.word,face=face(titleSize),bold=false,padding=0}
+        if tight:getSize().w<=avail then word_hit_width=tight:getSize().w end
+        if tight.free then tight:free() end
+    end
     if data.pos or ipa then
         local row=H:new{align='center'}
         if data.pos then

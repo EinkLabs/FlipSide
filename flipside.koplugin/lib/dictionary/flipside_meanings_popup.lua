@@ -204,7 +204,7 @@ local function pinDialog(dialog,fixed_top,safe_rect)
     return y
 end
 
-function M.open(store, word, openDictionary, startInOptions, frame_provider, openAI, initialId, onStepCard, interior_provider, prompt_overlay)
+function M.open(store, word, openDictionary, startInOptions, frame_provider, openAI, initialId, onStepCard, interior_provider, prompt_overlay, review_model_provider)
     local state={position=1,popup=nil,shield=nil,dialog=nil,closed=false,
                  selected=nil,list_offset=nil,fixed_top=nil,navigating=false,detail_page=1,detail_count=1,detail_id=nil,ai_tab='meanings',ai_first=nil,ai_last=nil,ai_page=1,ai_count=1,ai_focus=false}
     local render,options,prioritize,editList,fontSizeMenu
@@ -220,6 +220,10 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
     end
 
     local function removePopup()
+        if state.word_stats and UIManager:isWidgetShown(state.word_stats) then
+            UIManager:close(state.word_stats)
+        end
+        state.word_stats=nil
         if state.popup then
             local old=state.popup
             state.popup=nil
@@ -992,7 +996,7 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
                 returned=true
                 UIManager:nextTick(function()
                     if store.get(word) then
-                        M.open(store,word,openDictionary,true,frame_provider,openAI,nil,onStepCard,interior_provider,prompt_overlay)
+                        M.open(store,word,openDictionary,true,frame_provider,openAI,nil,onStepCard,interior_provider,prompt_overlay,review_model_provider)
                     end
                 end)
             end)
@@ -1497,10 +1501,43 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
         local ai_header
         local ai_flush=false
         local dialog, toggleCardDetails
+        -- Keep input on the statistics modal, including during synchronous
+        -- construction before the native stack has inserted the child.
+        local function wordStatsBlocksInput()
+            return state.word_stats_opening or (state.word_stats
+                and UIManager:isWidgetShown(state.word_stats))
+        end
+        -- All saved-meaning sources share the same live review and modal guards.
+        local function openWordStats()
+            local policy=require("flipside_popup_dismiss")
+            if state.closed or state.popup~=dialog or state.dialog or not dialog
+                    or wordStatsBlocksInput()
+                    or not UIManager:isWidgetShown(dialog) or not policy.isTop(UIManager,dialog) then return end
+            local bridge=package.loaded.flipside_learning_audit_bridge
+            if bridge and bridge.showCompactWordDetails then
+                local review_model=review_model_provider and review_model_provider()
+                if not review_model then return end
+                state.word_stats_opening=true
+                local ok,child=pcall(bridge.showCompactWordDetails,word,dialog,review_model)
+                state.word_stats_opening=nil
+                if not ok then error(child,0) end
+                state.word_stats=child
+                if child then
+                    local nativeClose=child.onCloseWidget
+                    function child:onCloseWidget(...)
+                        if state.word_stats==self then state.word_stats=nil end
+                        if nativeClose then return nativeClose(self,...) end
+                    end
+                end
+            end
+        end
+        local wordTap=prompt_overlay and openWordStats or nil
         local gear=Button:new{
             text='⚙',text_font_face='smallinfofont',text_font_size=22,
             bordersize=0,padding_h=Screen:scaleBySize(6),
-            padding_v=Screen:scaleBySize(3),callback=options,
+            padding_v=Screen:scaleBySize(3),callback=function()
+                if not wordStatsBlocksInput() then return options() end
+            end,
         }
         if framed_safe and frame_alternatives and ai_data then
             -- Prefer a safe rectangle that can display the whole active face
@@ -1627,6 +1664,7 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
             end
             local function toggleDetails()
                 if not has_ai_details or state.closed or state.popup~=dialog or state.dialog
+                        or wordStatsBlocksInput()
                         or not require("flipside_popup_dismiss").isTop(UIManager,dialog) then return end
                 state.ai_tab=expanded and 'meanings' or 'details'
                 state.ai_reveal=not expanded
@@ -1648,7 +1686,7 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
             -- Measure with the configured size. Overflow is paginated, not
             -- handled by silently shrinking the definition font.
             ai_header=AICards.header(AICards.data(row,word),text_w,ai_size,aiFace,scale,gear,
-                has_ai_details and toggleDetails or nil)
+                has_ai_details and toggleDetails or nil,wordTap)
             local available=ai_safe and ai_safe.h or math.floor(sh*.79)
             -- Reserve the measured footer even before we know how many pages
             -- are needed, plus shell padding, borders and header spacing.
@@ -1805,7 +1843,7 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
             local Frame=require('ui/widget/container/framecontainer')
             -- Match the approved reference: a left-aligned word, gear at
             -- right, and a single gray region with a numbered black badge.
-            ai_header=AICards.header({word=word,sections={}},inner_w,ai_size,aiFace,scale,gear)
+            ai_header=AICards.header({word=word,sections={}},inner_w,ai_size,aiFace,scale,gear,nil,wordTap)
             local badge_face=face(store,math.max(12,math.min(24,store.getPopupFontSize())))
             local badge_text=TextWidget:new{text=tostring(dictionary_number),face=badge_face,bold=false,
                 fgcolor=Blitbuffer.COLOR_WHITE,bgcolor=Blitbuffer.COLOR_BLACK,padding=0}
@@ -1896,7 +1934,7 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
         local before=math.max(0,math.min(math.floor((inner_w-title_w)/2),inner_w-title_w-gear_w))
         local after=math.max(0,inner_w-before-title_w-gear_w)
         header=HorizontalGroup:new{
-            align='center',HorizontalSpan:new{width=before},title,
+            align='center',HorizontalSpan:new{width=before},AICards.tapHeadword(title,wordTap),
             HorizontalSpan:new{width=after},gear,
         }
         end
@@ -2013,7 +2051,7 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
             if state.closed or state.popup~=dialog then return false end
             -- The saved meaning may be retained beneath its options/editor.
             -- A swipe on that child must never browse the underlying card.
-            if state.dialog or not require("flipside_popup_dismiss").isTop(UIManager,dialog) then return true end
+            if state.dialog or wordStatsBlocksInput() or not require("flipside_popup_dismiss").isTop(UIManager,dialog) then return true end
             local direction=ges and ges.direction
             local step=direction=='west' and 1 or direction=='east' and -1
             local expanded=state.ai_tab=='details'
@@ -2046,8 +2084,14 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
             UIManager:setDirty(nil,function() return 'ui',self.movable.dimen end)
         end
         require("flipside_popup_dismiss").mark(dialog,finish)
+        local nativeClose=dialog.onClose
+        dialog.onClose=function(self,...)
+            if wordStatsBlocksInput() then return true end
+            if nativeClose then return nativeClose(self,...) end
+        end
         local nativeTap=dialog.onTapClose
         dialog.onTapClose=function(self,arg,ges,...)
+            if wordStatsBlocksInput() then return true end
             if require("flipside_popup_dismiss").outside(ges and ges.pos,self.movable and self.movable.dimen) then
                 if state.popup==self then return require("flipside_popup_dismiss").dismiss(UIManager,self,finish) end
                 return true
@@ -2071,6 +2115,9 @@ function M.open(store, word, openDictionary, startInOptions, frame_provider, ope
         dialog._fs_review_primary_meaning=prompt_overlay~=nil
         local anchor=state.fixed_top
         if ai_data then anchor=nil end -- recenter both disclosure states
+        -- Reuse the actual selected meaning frame interior for word statistics.
+        -- No frame means the statistics center on the physical screen.
+        dialog._fs_word_statistics_frame=framed_safe
         local actual_top=pinDialog(dialog,anchor,framed_safe or ai_safe)
         -- Traditional meanings retain the first placement. AI disclosure
         -- always re-centers from its newly measured size.

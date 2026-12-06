@@ -175,7 +175,7 @@ local function withDB(fn)
                 warn("Accuracy cache tracking unavailable (local):", tracking_err)
                 Diag.report("WARNING", "LEARNING_AUDIT_CACHE_FAILED", {stage="local"}, tracking_err)
             end
-            schema_ready = true
+            schema_ready = tracked and true or "uncached"
         end
         return fn(conn)
     end)
@@ -217,17 +217,22 @@ local SYNC_IMPORT = SYNC_DIR .. "/import.laex1"
 local SYNC_MAGIC_V1 = "LEARNING_AUDIT_MANUAL_EXCHANGE_V1"
 local SYNC_MAGIC = "LEARNING_AUDIT_MANUAL_EXCHANGE_V2"
 local function normalizeReviewMode(mode)
-    return (mode == "meaning" or mode == "contextual" or mode == "sentence")
+    return (mode == "meaning" or mode == "contextual" or mode == "sentence"
+        or mode == "adaptive_meaning" or mode == "adaptive_contextual" or mode == "adaptive_sentence")
         and mode or "unknown"
 end
 local function encodeReviewMode(mode)
     mode = normalizeReviewMode(mode)
     return mode == "meaning" and "M" or mode == "contextual" and "C"
-        or mode == "sentence" and "S" or "U"
+        or mode == "sentence" and "S"
+        or mode == "adaptive_meaning" and "A" or mode == "adaptive_contextual" and "B"
+        or mode == "adaptive_sentence" and "D" or "U"
 end
 local function decodeReviewMode(code)
     return code == "M" and "meaning" or code == "C" and "contextual"
-        or code == "S" and "sentence" or "unknown"
+        or code == "S" and "sentence"
+        or code == "A" and "adaptive_meaning" or code == "B" and "adaptive_contextual"
+        or code == "D" and "adaptive_sentence" or "unknown"
 end
 local SYNC_LIMIT = 16 * 1024 * 1024  -- protect small Kindle memory
 local SYNC_EVENT_LIMIT = 90000
@@ -257,7 +262,7 @@ local function withSyncDB(fn)
                 warn("Accuracy cache tracking unavailable (sync):", tracking_err)
                 Diag.report("WARNING", "LEARNING_AUDIT_CACHE_FAILED", {stage="sync"}, tracking_err)
             end
-            sync_schema_ready = true
+            sync_schema_ready = tracked and true or "uncached"
         end
         return fn(conn)
     end)
@@ -359,7 +364,11 @@ local function syncMergeLists(local_events, remote_events)
     end
     table.sort(combined, function(a, b)
         if a.review_time ~= b.review_time then return a.review_time < b.review_time end
-        if a.seq and b.seq then return a.seq < b.seq end
+        -- Within a timestamp, preserve local SQLite insertion order, then
+        -- order remote-only events by ID. Mixing sequence and key comparisons
+        -- without separating the two groups violates transitivity.
+        if (a.seq ~= nil) ~= (b.seq ~= nil) then return a.seq ~= nil end
+        if a.seq and b.seq and a.seq ~= b.seq then return a.seq < b.seq end
         return a.event_key < b.event_key
     end)
     return combined
@@ -471,7 +480,7 @@ local function syncParse(data)
             mode_code = "U"
         else
             raw_key, raw_word, at, got, undone, archived, hidden, mode_code =
-                line:match("^E\t([^\t]+)\t([^\t]+)\t(%d+)\t([01])\t([01])\t([01])\t([01])\t([MCUS])$")
+                line:match("^E\t([^\t]+)\t([^\t]+)\t(%d+)\t([01])\t([01])\t([01])\t([01])\t([MCUSABD])$")
         end
         if not raw_key then return nil, "invalid review row" end
         local function validEncoded(part)
@@ -665,6 +674,7 @@ local function loadMetadata()
     if result then archived, legacy_hidden, legacy_disabled =
         result.excluded, result.legacy_hidden, result.disabled
     else warn("Could not open the learning database:", err) end
+    return result ~= nil, err
 end
 loadMetadata()
 
@@ -823,11 +833,33 @@ end
 local function decode(s)
     return (s:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end))
 end
-local seq = 0
+local seq = {value=0}
 local session = tostring(os.time()) .. "-" .. tostring({}):gsub("table: ", "")
-local function nextKey()
-    seq = seq + 1
-    return "learning-v2:" .. session .. ":" .. tostring(seq)
+-- A random session namespace plus a monotonic serial identifies the answer,
+-- not the word, timestamp, rating or mutable SRS counter. No per-answer I/O
+-- once the namespace has been established. Existing learning-v2 keys stay intact.
+local function nextKey(review)
+    if review and not seq.nonce then
+        local f = io.open("/dev/urandom", "rb")
+        local bytes = f and f:read(16)
+        if f then f:close() end
+        local nonce
+        if bytes and #bytes == 16 then
+            nonce = (bytes:gsub(".", function(c) return string.format("%02x", c:byte()) end))
+        else
+            nonce = withDB(function(db)
+                local rows = sqlRows(db, "SELECT lower(hex(randomblob(16))) AS nonce;")
+                return (rows.nonce or {})[1]
+            end)
+        end
+        if type(nonce) ~= "string" or #nonce ~= 32 or not nonce:match("^[0-9a-f]+$") then
+            return nil
+        end
+        seq.nonce = nonce
+    end
+    seq.value = seq.value + 1
+    if review then return "review-v1:" .. seq.nonce .. ":" .. tostring(seq.value) end
+    return "learning-v2:" .. session .. ":" .. tostring(seq.value)
 end
 local function insertEvent(ev)
     return withDB(function(db)
@@ -835,19 +867,45 @@ local function insertEvent(ev)
           (event_key,word,review_time,got,review_mode) VALUES (?,?,?,?,?);]],
           ev.key, ev.word, ev.time, ev.got and 1 or 0,
           normalizeReviewMode(ev.review_mode))
-        return true
+        local changes = sqlRows(db, "SELECT changes() AS n;")
+        if tonumber((changes.n or {})[1]) == 1 then return "inserted" end
+        -- Only duplicate/retry needs a readback here; the ordinary answer
+        -- is verified by confirmCommittedReview after native commit.
+        local rows = sqlRows(db, "SELECT word, review_time, got FROM audit_events WHERE event_key="
+            .. sqlQuote(ev.key) .. ";")
+        if (rows.word or {})[1] ~= ev.word
+                or tonumber((rows.review_time or {})[1]) ~= tonumber(ev.time)
+                or tonumber((rows.got or {})[1]) ~= (ev.got and 1 or 0) then
+            error("Review identity conflicts with stored event", 0)
+        end
+        return "existing"
     end)
 end
 local function persistUndo(key, word, at)
+    local target = key:match("^learning%-undo%-v4:(review%-v1:[%w:%-]+)$")
     return withDB(function(db)
         db:exec("BEGIN IMMEDIATE;")
         local good, result = pcall(function()
             local old = sqlRows(db, "SELECT event_seq FROM audit_undo_ops WHERE op_key="
                 .. sqlQuote(key) .. ";")
-            if tonumber((old.event_seq or {})[1]) then return true end
+            local previous_id=tonumber((old.event_seq or {})[1])
+            if previous_id and not target then return true end
             -- Older FlipSide versions generated a fresh operation ID on retry.
             -- Recognize their already-committed Undo by the *exact* event
             -- identity, so recovery cannot mark a second same-second entry.
+            if target then
+                local selected = sqlRows(db, "SELECT seq, word, review_time FROM audit_events WHERE event_key="
+                    .. sqlQuote(target) .. ";")
+                local id = tonumber((selected.seq or {})[1])
+                if not id then return false end
+                if (selected.word or {})[1] ~= word or tonumber((selected.review_time or {})[1]) ~= at
+                        or (previous_id and previous_id~=id) then
+                    error("Undo review identity conflict", 0)
+                end
+                execute(db, "UPDATE audit_events SET undone=1 WHERE seq=?;", id)
+                execute(db, "INSERT OR IGNORE INTO audit_undo_ops(op_key,event_seq) VALUES(?,?);", key, id)
+                return true
+            end
             if at and at > 0 then
                 local previously_undone = sqlRows(db, [[SELECT o.event_seq AS seq
                     FROM audit_undo_ops o JOIN audit_events e ON e.seq=o.event_seq
@@ -890,7 +948,7 @@ local function readJournal()
     local rows = {}
     for line in f:lines() do
         local key, word, at, code, mode_code =
-            line:match("^([^|]+)|([^|]+)|(%d+)|([01U])|([MCU])$")
+            line:match("^([^|]+)|([^|]+)|(%d+)|([01U])|([MCSUABD])$")
         if not key then
             -- Journals left by earlier versions had no mode field.
             key, word, at, code = line:match("^([^|]+)|([^|]+)|(%d+)|([01U])$")
@@ -912,7 +970,7 @@ local function replayJournal()
         local ok, err
         if ev.undo then ok, err = persistUndo(ev.key, ev.word, ev.time)
         else ok, err = insertEvent(ev) end
-        if ok == nil then warn("Journal needs retry:", err); return false end
+        if ok == nil or (ev.undo and ev.key:match("^learning%-undo%-v4:") and ok ~= true) then warn("Journal needs retry:", err); return false end
     end
     local ok, err = os.remove(JOURNAL_PATH)
     if not ok then warn("Could not remove replayed journal:", err) end
@@ -925,16 +983,17 @@ local function reportSaveFailure(err)
     warn("Learning event not written to SQLite:", err)
     -- Do not block native Vocabulary Builder review with a modal popup.
 end
-local function storeAttempt(word, got, at, review_mode)
+local function storeAttempt(word, got, at, review_mode, event_key)
     if not trimWord(word) then return end
     -- Older pending events must be replayed before newer ones are recorded.
     replayJournal()
-    local ev = {key = nextKey(), word = word, got = got, time = at or os.time(),
+    local ev = {key = event_key or nextKey(), word = word, got = got, time = at or os.time(),
         review_mode = normalizeReviewMode(review_mode)}
     local ok, err = insertEvent(ev)
     if ok == nil and not writeJournal(ev) then
         reportSaveFailure("SQLite and recovery journal unavailable: " .. tostring(err))
     end
+    if ok == "existing" then return end
     local r = state[word]
     if not r then r = startRecord(word); state[word] = r end
     updateRecord(r, ev.time, got)
@@ -949,7 +1008,7 @@ end
 -- Verify the exact word, time, result and recorded mode in SQLite before
 -- telling Flashcards that the review has been captured. Native hooks may have
 -- saved the event first: those are enriched, not duplicated.
-local function confirmCommittedReview(word, got, review_time, review_mode)
+local function confirmCommittedReview(word, got, review_time, review_mode, event_key)
     if not trimWord(word) or type(got) ~= "boolean" then
         return false, "Invalid review data"
     end
@@ -966,12 +1025,13 @@ local function confirmCommittedReview(word, got, review_time, review_mode)
 
     local function matchingEvent()
         return withDB(function(db)
-            local rows = sqlRows(db, [[SELECT e.seq AS seq, e.review_mode AS review_mode
+            local rows = sqlRows(db, [[SELECT e.seq AS seq, e.review_mode AS review_mode, e.event_key AS event_key
                 FROM audit_events e
                 LEFT JOIN audit_hidden_events h ON h.event_seq=e.seq
                 WHERE e.word=]] .. sqlQuote(word)
                 .. " AND e.review_time=" .. at
                 .. " AND e.got=" .. (got and 1 or 0)
+                .. (event_key and " AND e.event_key=" .. sqlQuote(event_key) or "")
                 .. " AND e.undone=0 AND e.archived=0 AND h.event_seq IS NULL"
                 .. " ORDER BY e.seq DESC LIMIT 1;")
             local seq_id = tonumber((rows.seq or {})[1])
@@ -985,7 +1045,7 @@ local function confirmCommittedReview(word, got, review_time, review_mode)
             if mode ~= "unknown" and saved_mode ~= mode then
                 return "conflict"
             end
-            return true
+            return (rows.event_key or {})[1]
         end)
     end
 
@@ -994,11 +1054,11 @@ local function confirmCommittedReview(word, got, review_time, review_mode)
     if found == "conflict" then
         return false, "The saved review has a different retrieval model"
     end
-    if found then return true end
+    if found then return true, nil, found end
 
     -- The stock hook did not capture this answer. Save a NEW event with its
     -- exact, already committed timestamp and the mode used on that card.
-    local ev = {key = nextKey(), word = word, time = at, got = got,
+    local ev = {key = event_key or nextKey(), word = word, time = at, got = got,
         review_mode = mode}
     local saved, write_err = insertEvent(ev)
     if not saved then
@@ -1013,27 +1073,28 @@ local function confirmCommittedReview(word, got, review_time, review_mode)
     -- Keep the Learning dashboard's in-memory record in sync with the event.
     local r = state[word]
     if not r then r = startRecord(word); state[word] = r end
-    updateRecord(r, at, got)
+    if saved == "inserted" then updateRecord(r, at, got) end
     local verified, verify_err = matchingEvent()
-    if verified ~= true then
+    if verified ~= ev.key then
         return false, "Cannot verify recorded retrieval model: "
             .. tostring(verify_err or verified)
     end
-    return true
+    return true, nil, ev.key
 end
 
-local function undoAttempt(word, review_time)
+local function undoAttempt(word, review_time, identity)
     if not trimWord(word) then return false end
-    replayJournal()
+    if not replayJournal() then return nil end
     local at = tonumber(review_time) or 0
     -- Stable ID across restarts: an interrupted recovery is the *same* Undo,
     -- not a new request that might remove another review in that second.
-    local key = at > 0 and ("learning-undo-v3:" .. encode(word) .. ":"
-        .. tostring(math.floor(at))) or nextKey()
+    local key = identity and ("learning-undo-v4:" .. identity)
+        or (at > 0 and ("learning-undo-v3:" .. encode(word) .. ":"
+        .. tostring(math.floor(at))) or nextKey())
     local ev = {key = key, word = word, time = at, undo = true}
     local changed, err = persistUndo(ev.key, word, at)
     if changed then rebuildWord(word)
-    elseif changed == nil then
+    elseif changed == nil and not identity then
         if not writeJournal(ev) then
             reportSaveFailure("Undo journal unavailable: " .. tostring(err))
         end
@@ -1274,26 +1335,15 @@ local function safeUI(name, fn)
     return ok
 end
 
--- One shared 17pt, regular-weight UI style for patch-owned statistics,
--- Learning Audit menus, and supporting dialogs. The selected font from
--- Flashcards is used when that patch is loaded; KOReader's reader, native
--- Vocabulary Builder, and external dictionary fonts are never modified.
+-- Use the same live family and configured UI size as every FlipSide menu.
+-- Keep explicit metric sizes (bold values, symbols) instead of replacing
+-- them with the nominal size, and keep KOReader's global fonts untouched.
 package.loaded["flipside_audit_style"] = {
     name = function()
-        local bridge = package.loaded["flipside_flashcard_typography"]
-        if type(bridge) == "table" and type(bridge.name) == "function" then
-            local ok, name = pcall(bridge.name)
-            if ok and type(name) == "string" and name ~= "" then return name end
-        end
-        return "cfont"
+        return require("flipside_ai_batch_typography").name()
     end,
-    face = function()
-        local bridge = package.loaded["flipside_flashcard_typography"]
-        if type(bridge) == "table" and type(bridge.face) == "function" then
-            local ok, face = pcall(bridge.face, require("flipside_ai_batch_typography").SIZE or 17)
-            if ok and face then return face end
-        end
-        return Font:getFace("cfont", require("flipside_ai_batch_typography").SIZE or 17)
+    face = function(size)
+        return require("flipside_ai_batch_typography").face(size)
     end,
 }
 
@@ -1324,7 +1374,7 @@ package.loaded["flipside_audit_style"].closeDialogWithoutFlash = function(dialog
     end
 end
 
-local function minimalDialog(title, widgets, buttons, cover_card_frame)
+local function minimalDialog(title, widgets, buttons, cover_card_frame, owner, prepare)
     -- The native ButtonTable allows exact control of face, size and weight
     -- for each row. This avoids changing the global KOReader Button class.
     for _, row in ipairs(buttons or {}) do
@@ -1343,8 +1393,18 @@ local function minimalDialog(title, widgets, buttons, cover_card_frame)
         -- Only the Study Calendar is created through this covered-dialog path.
         package.loaded["flipside_audit_style"].closeDialogWithoutFlash(dialog)
         require("flipside_review_popup_position").centerNative(dialog, Device.screen:getHeight())
-        require("flipside_frame_cover").attach(dialog, { preserve_card = true })
+        require("flipside_frame_cover").attach(dialog, { preserve_card = true, pin_popup = true })
     end
+    if owner then
+        -- Native UIManager inserts nonmodal windows below retained modal
+        -- menus. Bind the actual list/detail owner BEFORE showing so the
+        -- private popup policy keeps this child in front and closes only
+        -- its own descendants, never its parents.
+        dialog._fs_explicit_owner = owner
+        dialog.modal = true
+        dialog.dismissable = true
+    end
+    if prepare then prepare(dialog) end
     showAuditWidget(dialog)
     return dialog
 end
@@ -1382,6 +1442,1000 @@ local function detailText(card)
     }
 end
 
+-- Word details: the selected Mastery Dashboard presentation. Native widgets
+-- and existing action callbacks only; no changes to audit records or SRS.
+local function wordDetailsDialog(card, actions, owner, compact_rect, model_pages)
+    local Frame = require("ui/widget/container/framecontainer")
+    local Center = require("ui/widget/container/centercontainer")
+    local Text = require("ui/widget/textwidget")
+    local Button = require("ui/widget/button")
+    local style = package.loaded.flipside_audit_style
+    local typography = require("flipside_ai_batch_typography")
+    local screen = Device.screen:getSize()
+    local popup_width = compact_rect and compact_rect.w or owner and owner._fs_panel and owner._fs_panel:getSize().w
+        or math.floor(math.min(screen.w,screen.h)*.79)
+    popup_width = math.min(popup_width,math.floor(screen.w*.94))
+    -- The native dialog already supplies its border and button padding.
+    -- Center the entire body in that inner width: a narrower unwrapped
+    -- _added_widgets child is otherwise left-aligned by ButtonDialog.
+    local outer = popup_width-2*(Size.border.window+Size.padding.button)
+    local rim = math.max(2,math.floor(popup_width*.032)-Size.border.window-Size.padding.button)
+    local width = outer-2*rim
+    local height_limit = screen.h-2*(Size.border.window+Size.padding.button)-12
+    if compact_rect then
+        popup_width=compact_rect.w
+        outer=popup_width-2*Size.border.window
+        rim=math.max(2,math.floor(popup_width*.025))
+        width=outer-2*rim
+        height_limit=compact_rect.h-(compact_rect.footer_h or 0)-2*Size.border.window-2*rim
+    end
+    local by_id = {}
+    for _,row in ipairs(actions) do for _,action in ipairs(row) do by_id[action.id]=action end end
+    local border = math.max(1,Size.line.medium)
+    local radius = math.max(Size.radius.window,math.floor(width*.018))
+    local gray = Blitbuffer.COLOR_LIGHT_GRAY
+    local white = Blitbuffer.COLOR_WHITE
+    local dark = Blitbuffer.COLOR_DARK_GRAY
+    local function build(font_size, compact, selected_card)
+        local card = selected_card or card
+        local r = card.record or newRecord()
+        local total,correct,wrong = tonumber(r.total) or 0,tonumber(r.correct) or 0,tonumber(r.wrong) or 0
+        local fraction = total>0 and math.max(0,math.min(1,correct/total)) or 0
+        local percent = total>0 and (tostring(math.floor(100*fraction+.5)).."%") or "N/A"
+        local last = tonumber(r.last_review)
+        local date = last and os.date("%d/%m/%Y",last) or _("Never")
+        -- Reference geometry (relative to the inner band width), not
+        -- multiples of the font line height. In short/landscape screens
+        -- reduce the vertical budget as well as the nominal point size.
+        local vscale=math.min(1, height_limit/(width*(compact_rect and .56 or 1.48)))
+        if compact and not compact_rect then vscale=vscale*.85 end
+        local function px(ratio) return math.max(1,math.floor(width*ratio+.5)) end
+        local function vy(ratio) return math.max(1,math.floor(width*ratio*vscale+.5)) end
+        local gap = vy(.018)
+        local pad = px(.009)
+        local big = math.max(font_size+1,math.floor(font_size*1.36+.5))
+        local label_h, value_h = vy(.073), vy(.094)
+        local band_h, tile_h, button_h = vy(.108), vy(.182), vy(.108)
+        if compact_rect then
+            gap=vy(.018)
+            label_h,value_h=vy(.073),vy(.094)
+            band_h,tile_h=vy(.081),vy(.172)
+        end
+        -- Give the compact dashboard's descriptive labels their own larger
+        -- typography role. Keep the header, numbers and parent rectangle on
+        -- their existing sizing policy; fit each label to its measured cell.
+        local detail_label_size=compact_rect and math.floor(font_size*1.45+.5) or font_size
+        local function glyph(label, size, bold, available, max_h, native_padding)
+            label=tostring(label)
+            local w
+            for n=size,max_h and 5 or 9,-1 do
+                w=Text:new{text=label,face=style.face(n),bold=bold==true,padding=not native_padding and 0 or nil,fgcolor=Blitbuffer.COLOR_BLACK}
+                local z=w:getSize()
+                if (not available or z.w<=available) and (not max_h or z.h<=max_h) then w._fs_font_size=n;return w end
+                if w.free then w:free() end
+            end
+            -- Long words and translations wrap instead of clipping.
+            return TextBoxWidget:new{text=label,width=math.max(1,available),face=style.face(9),
+                bold=bold==true,alignment="center",fgcolor=Blitbuffer.COLOR_BLACK,bgcolor=white,_fs_font_size=9}
+        end
+        local function center(child,w,h)
+            return Center:new{dimen=Geom:new{w=w,h=h or child:getSize().h},child}
+        end
+        local function measureInk(label,size,bold,probe_size)
+            local w=Text:new{text=label,face=style.face(size),bold=bold,
+                padding=0,fgcolor=Blitbuffer.COLOR_BLACK}
+            w._fs_font_size=size
+            local z=w:getSize()
+            local left,top,right,bottom
+            local probe={getWidth=function() return math.max(probe_size or width,z.w)+16 end,
+                getHeight=function() return math.max(probe_size or height_limit,z.h)+16 end,
+                colorblitFrom=function(_,_,x,y,_,_,gw,gh)
+                    if gw<=0 or gh<=0 then return end
+                    left=math.min(left or x,x); top=math.min(top or y,y)
+                    right=math.max(right or x+gw,x+gw); bottom=math.max(bottom or y+gh,y+gh)
+                end}
+            local ok=pcall(w.paintTo,w,probe,0,0)
+            -- For a native variant without the glyph-blit interface, keep
+            -- the conservative measured line rectangle instead.
+            if not ok or not left then left,top,right,bottom=0,0,z.w,z.h end
+            return {widget=w,left=left,top=top,right=right,bottom=bottom}
+        end
+        -- Size regular compact labels by their painted ink rather than the
+        -- font's full line box. Reserve two pixels for raster rounding. The
+        -- wrapper never enlarges its assigned cell and owns the text widget.
+        local function detailGlyph(label,available,max_h,bold,preferred)
+            if not compact_rect then return glyph(label,font_size,bold,available,max_h) end
+            for n=preferred or detail_label_size,5,-1 do
+                local m=measureInk(label,n,bold)
+                local w,h=m.right-m.left+2,m.bottom-m.top+2
+                if w<=available and h<=max_h then
+                    local result=center(m.widget,w,h)
+                    function result:paintTo(bb,x,y)
+                        m.widget:paintTo(bb,math.floor(x)+1-m.left,math.floor(y)+1-m.top)
+                    end
+                    return result
+                end
+                if m.widget.free then m.widget:free() end
+            end
+            return glyph(label,font_size,bold,available,max_h)
+        end
+        local function frame(child, fill, stroke, rounding, padding)
+            return Frame:new{radius=rounding or radius,margin=0,padding=padding or 0,
+                bordersize=stroke or 0,color=dark,background=fill or white,child}
+        end
+        local function vgap(n) return VerticalSpan:new{width=n or gap} end
+        local function hgap(n) return HorizontalSpan:new{width=n or gap} end
+        local function labelBar(label)
+            local text=glyph(label,font_size,false,width-2*pad,label_h)
+            return frame(center(text,width,math.max(band_h,text:getSize().h)),gray,0,radius,0)
+        end
+        local function actionButton(action,w,filled)
+            local stroke=filled and 0 or border
+            local text=glyph(action.text,font_size,false,w-2*(pad+stroke),math.max(5,button_h-2*stroke),true)
+            local size=text._fs_font_size or font_size
+            local text_h=text:getSize().h
+            if text.free then text:free() end
+            -- Native Button.height is the LABEL container height, not the
+            -- outer frame height. Its vertical padding and border are added
+            -- afterwards. White must be implicit: explicit background=white
+            -- makes KOReader choose a white border as well.
+            local target=math.max(button_h,text_h+2*stroke)
+            local button=Button:new{text=action.text,id=action.id,width=w,
+                height=target-2*stroke,margin=0,
+                text_font_face=style.name(),text_font_size=size,text_font_bold=false,
+                background=filled and gray or nil,bordersize=stroke,
+                radius=radius,padding_h=pad,padding_v=0,avoid_text_truncation=true,
+                callback=action.callback}
+            if not filled and button.frame then button.frame.color=dark end
+            return button
+        end
+        local status=categories[card.category] or "Learning"
+        if not compact_rect then status=string.upper(status) end
+        local function modelBar()
+            local status_w=math.floor(width*.30)
+            local rule=math.max(1,Size.line.thin)
+            local model_w=width-status_w-rule
+            local left,right
+            if compact_rect then
+                -- Fit painted header glyphs into the existing gray band,
+                -- rather than shrinking to the full font line height.
+                local header_size=math.floor(font_size*1.75+.5)
+                local header_h=math.max(5,band_h-2*pad)
+                -- Use Meaning Recall as the reference for every concrete
+                -- review mode. Its descender must not make it smaller than
+                -- the other modes. Check all three names at the same size
+                -- so narrow displays cannot pick a different font per page.
+                local mode_available=model_w-4*pad
+                local mode_size=header_size
+                for _,label in ipairs{"Meaning Recall","Contextual Retrieval","Sentence Card"} do
+                    local reference=detailGlyph(label,mode_available,header_h,true,mode_size)
+                    mode_size=math.min(mode_size,(reference[1] or reference)._fs_font_size or mode_size)
+                    if reference.free then reference:free() end
+                end
+                -- Keep the established mode font as the shared target.  Size
+                -- both labels against the full band first, not fixed columns.
+                -- Only reduce the common size when their combined measured
+                -- ink and margins cannot fit.  Allocate the status its actual
+                -- width and move the divider, keeping the mode hit region live.
+                local available=width-rule-6*pad
+                local label=card.model_label or "All models"
+                for n=mode_size,5,-1 do
+                    local l=detailGlyph(label,available,header_h,true,n)
+                    local r=detailGlyph(status,available,header_h,false,n)
+                    if l:getSize().w+r:getSize().w<=available then
+                        left,right=l,r
+                        break
+                    end
+                    if l.free then l:free() end
+                    if r.free then r:free() end
+                end
+                if not left then
+                    -- Pathological narrow/localized screens retain the bounded
+                    -- existing fallback instead of overflowing the header.
+                    left=detailGlyph(label,math.max(1,mode_available),header_h,true,mode_size)
+                    right=detailGlyph(status,math.max(1,status_w-2*pad),header_h,false,mode_size)
+                else
+                    status_w=right:getSize().w+2*pad
+                    model_w=width-status_w-rule
+                end
+            else
+                left=glyph(card.model_label or "All models",font_size,true,model_w-4*pad,label_h)
+                right=glyph(status,font_size,false,status_w-2*pad,label_h)
+            end
+            local h=math.max(band_h,left:getSize().h,right:getSize().h)
+            local row=HorizontalGroup:new{align="center",hgap(2*pad),left,
+                hgap(math.max(0,model_w-2*pad-left:getSize().w)),
+                LineWidget:new{dimen=Geom:new{w=rule,h=math.max(1,math.floor(h*.60))},background=dark},
+                center(right,status_w,h)}
+            local header=frame(center(row,width,h),gray,0,radius,0)
+            if compact_rect then header._fs_model_width=model_w end
+            return header
+        end
+        if compact_rect and card.comparison then
+            -- The four-mode page repeats the exact two-column tile layout
+            -- in a second row, with its own taller, centered shell.
+            local entries=card.comparison
+            local n=#entries
+            local H=height_limit
+            -- The normal two-column row is the reference geometry. On a
+            -- short screen only, reduce the row height to fit both rows
+            -- within the safe band; never resize the other pages.
+            local grid_limit=compact_rect.grid_max_h and (compact_rect.grid_max_h-(compact_rect.footer_h or 0)-2*Size.border.window-2*rim) or H
+            local function rowGeometry(h)
+                local header=math.max(1,math.floor(h*.14))
+                local space=math.max(1,math.floor(h*.015))
+                return 2*h-header+math.max(2,math.floor(h*.025))-space
+            end
+            if n==4 then
+                while H>0 and rowGeometry(H)>grid_limit do H=H-1 end
+                if H<50 then return nil end
+            end
+            local header_h=math.max(1,math.floor(H*.14))
+            local names_h=math.max(1,math.floor(H*.10))
+            local space=math.max(1,math.floor(H*.015))
+            local panel_h=H-header_h-names_h-2*space
+            local column_gap=math.max(2,math.floor(width*.035))
+            local columns=n==4 and 2 or n
+            local cw=math.floor((width-(columns-1)*column_gap)/columns)
+            local stroke=math.max(1,Size.line.thin)
+            local inset=math.max(2,math.floor(cw*.075))
+            local iw=cw-2*stroke-2*inset
+            local ih=panel_h-2*stroke
+            if iw<15 or ih<30 then return nil end
+            local comparison_fits=true
+            -- Individual compact statistics define the preferred text sizes.
+            -- Fit painted ink into fixed rows, reducing only for actual constraints.
+            local function height(f,h) return math.max(1,math.floor(f*h+.5)) end
+            local function sized(label,size,bold,w,h,ink_h)
+                local text=detailGlyph(label,w,ink_h,bold,size)
+                local z=text:getSize()
+                if z.w>w or z.h>ink_h or z.h>h then comparison_fits=false end
+                return center(text,w,h)
+            end
+            local title_cap=math.max(5,header_h-2*pad)
+            local title=detailGlyph("Review Comparison",width-4*pad,title_cap,true,math.floor(font_size*1.75+.5))
+            local tz=title:getSize()
+            if tz.w>width-4*pad or tz.h>title_cap then comparison_fits=false end
+            local header=frame(center(HorizontalGroup:new{align="center",hgap(2*pad),title,
+                hgap(math.max(0,width-2*pad-title:getSize().w))},width,header_h),gray,0,radius,0)
+            header._fs_model_width=width -- the full comparison title advances the cycle
+            local cols=HorizontalGroup:new{align="center"}
+            -- All column labels share a common fitted font, including the
+            -- longest name. Keep the percentages visually dominant.
+            local name_cap=math.max(1,names_h-2)
+            local pct_cap=height(.14,ih)
+            local metric_cap=height(.15,ih)
+            local name_size=math.floor(font_size*1.75+.5)
+            local pct_size=math.floor(font_size*2.1+.5)
+            local metric_size=detail_label_size
+            local function sharedSize(label,size,bold,w,h)
+                local fitted=detailGlyph(label,w,h,bold,size)
+                local n=(fitted[1] or fitted)._fs_font_size or size
+                if fitted.free then fitted:free() end
+                return math.min(size,n)
+            end
+            for _,entry in ipairs(entries) do
+                local r=entry.record
+                local count=tonumber(r.total) or 0
+                local frac=math.max(0,math.min(1,(tonumber(r.correct) or 0)/math.max(1,count)))
+                local level=math.max(0,math.min(REQUIRED,tonumber(r.spaced_progress) or 0))
+                name_size=sharedSize(entry.label,name_size,false,cw-2,name_cap)
+                pct_size=sharedSize(count>0 and (tostring(math.floor(frac*100+.5)).."%") or "N/A",pct_size,true,iw,pct_cap)
+                for _,label in ipairs{"Reviews · "..count,"Streak · "..(tonumber(r.success_streak) or 0),"Mastery "..level.."/"..REQUIRED} do
+                    metric_size=sharedSize(label,metric_size,false,iw,metric_cap)
+                end
+            end
+            -- Small rounded grayscale bars drawn as integer scanlines.
+            -- No bitmaps, timers or extra refreshes; widths are exact.
+            local function rounded(bb,x,y,w,h,c)
+                if w<=0 or h<=0 then return end
+                local rad=math.min(math.floor(h/3),math.floor(w/2))
+                for yy=0,h-1 do
+                    local dy=math.max(0,rad-yy-.5,yy+.5-(h-rad))
+                    local cut=math.floor(rad-math.sqrt(math.max(0,rad*rad-dy*dy))+.5)
+                    if w>2*cut then bb:paintRect(x+cut,y+yy,w-2*cut,1,c) end
+                end
+            end
+            local function bar(w,h,fraction)
+                local widget=Center:new{dimen=Geom:new{w=w,h=h},LineWidget:new{dimen=Geom:new{w=w,h=h},background=gray}}
+                widget._fs_comparison_fraction=fraction
+                function widget:paintTo(bb,x,y)
+                    rounded(bb,x,y,w,h,Blitbuffer.Color8(221))
+                    rounded(bb,x,y,math.floor(w*fraction+.5),h,Blitbuffer.Color8(51))
+                end
+                return widget
+            end
+            local function mastery(w,h,level)
+                local widget=Center:new{dimen=Geom:new{w=w,h=h},LineWidget:new{dimen=Geom:new{w=w,h=h},background=white}}
+                widget._fs_comparison_mastery=level
+                function widget:paintTo(bb,x,y)
+                    local g=math.max(1,math.floor(w*.035))
+                    local cell=math.floor((w-(REQUIRED-1)*g)/REQUIRED)
+                    local start=math.floor((w-REQUIRED*cell-(REQUIRED-1)*g)/2)
+                    for j=1,REQUIRED do
+                        rounded(bb,x+start+(j-1)*(cell+g),y,cell,h,Blitbuffer.Color8(j<=level and 51 or 221))
+                    end
+                end
+                return widget
+            end
+            local rows={}
+            for i,entry in ipairs(entries) do
+                local record=entry.record
+                local count=tonumber(record.total) or 0
+                local accuracy=math.max(0,math.min(1,(tonumber(record.correct) or 0)/math.max(1,count)))
+                local streak=tonumber(record.success_streak) or 0
+                local level=math.max(0,math.min(REQUIRED,tonumber(record.spaced_progress) or 0))
+                local pct=count>0 and (tostring(math.floor(accuracy*100+.5)).."%") or "N/A"
+                -- Vertical anchors measured from the approved reference's
+                -- tile: accuracy ~15%, bar 26%, reviews ~40%, separator
+                -- 49%, streak ~58%, mastery ~74%, five blocks 84–92%.
+                -- Separate the text ink budget from the row's vertical span.
+                local metrics=VerticalGroup:new{align="center"}
+                local cursor=0
+                local function place(role,top,child)
+                    local y=height(top,ih)
+                    local z=child:getSize()
+                    if y<cursor or y+z.h>ih then comparison_fits=false end
+                    if y>cursor then metrics[#metrics+1]=vgap(y-cursor) end
+                    child._fs_comparison_role=role
+                    metrics[#metrics+1]=child
+                    cursor=math.max(y,cursor)+z.h
+                end
+                local text_h=height(.155,ih)
+                place("percent",.06,sized(pct,pct_size,true,iw,height(.19,ih),pct_cap))
+                place("bar",.26,bar(iw,height(.055,ih),accuracy))
+                place("reviews",.319,sized("Reviews · "..count,metric_size,false,iw,text_h,metric_cap))
+                place("divider",.485,LineWidget:new{dimen=Geom:new{w=iw,h=stroke},background=gray})
+                place("streak",.501,sized("Streak · "..streak,metric_size,false,iw,text_h,metric_cap))
+                place("mastery",.662,sized("Mastery "..level.."/"..REQUIRED,metric_size,false,iw,text_h,metric_cap))
+                -- Keep blocks close to the reference aspect even with two
+                -- wide columns; the accuracy bar still spans the tile.
+                local blocks_w=math.min(iw,height(.73,ih))
+                place("blocks",.835,mastery(blocks_w,height(.085,ih),level))
+                if cursor<ih then metrics[#metrics+1]=vgap(ih-cursor) end
+                local panel=frame(center(metrics,cw-2*stroke,ih),white,stroke,radius,0)
+                local col=VerticalGroup:new{align="center",sized(entry.label,name_size,false,cw,names_h,name_cap),vgap(space),panel}
+                col._fs_comparison_mode=entry.key
+                if #cols>0 then cols[#cols+1]=hgap(column_gap) end
+                cols[#cols+1]=col
+                if i%columns==0 then
+                    rows[#rows+1]=center(cols,width)
+                    cols=HorizontalGroup:new{align="center"}
+                end
+            end
+            local body=VerticalGroup:new{align="center",header,vgap(space),rows[1]}
+            if n==4 then
+                body[#body+1]=vgap(math.max(2,math.floor(H*.025)))
+                body[#body+1]=rows[2]
+                body._fs_comparison_grid=true
+                -- Match the first row's full height, including its names.
+                body._fs_comparison_row_height=rows[1]:getSize().h
+                body._fs_comparison_reference_height=H
+                if body:getSize().h>grid_limit then comparison_fits=false end
+            end
+            if not comparison_fits then
+                if body.free then body:free() end
+                return nil
+            end
+            body._fs_review_comparison=true
+            return body
+        end
+        if compact_rect and compact then
+            -- Very constrained displays retain all metrics in the same rectangle, without
+            -- reintroducing the removed headword or accuracy action.
+            local symbols={}
+            for _,got in ipairs(r.recent or {}) do symbols[#symbols+1]=got and "✓" or "×" end
+            local lines={
+                string.format("%s Accuracy · %d correct · %d wrong · %d reviews",percent,correct,wrong,total),
+                string.format("Streak %d · Mastery %d/%d",tonumber(r.success_streak) or 0,
+                    math.min(REQUIRED,tonumber(r.spaced_progress) or 0),REQUIRED),
+                "Last review · "..date,
+                #symbols>0 and table.concat(symbols,"  ") or "No recent answers"}
+            local body=VerticalGroup:new{align="center",modelBar(),vgap(1)}
+            for i,line in ipairs(lines) do
+                local item=glyph(line,font_size,i==1,width,height_limit)
+                body[#body+1]=center(item,width)
+            end
+            return body
+        end
+        local function metric(label,value,w)
+            local inside=w-2*(border+pad)
+            local number=glyph(value,big,true,inside,value_h)
+            local space=vy(.008)
+            return VerticalGroup:new{align="center",number,vgap(space),detailGlyph(label,inside,label_h)}
+        end
+        local tile_gap=px(.012)
+        local half=compact_rect and math.floor(width*.32) or math.floor((width-tile_gap)/2)
+        local second=compact_rect and half or width-tile_gap-half
+        local first_metric,second_metric=metric("Streak",tonumber(r.success_streak) or 0,half),
+            metric("Mastery",string.format("%d/%d",math.min(REQUIRED,tonumber(r.spaced_progress) or 0),REQUIRED),second)
+        local mh=math.max(tile_h-2*(border+pad),first_metric:getSize().h,second_metric:getSize().h)
+        local tile1=frame(center(first_metric,half-2*(border+pad),mh),white,border,radius,pad)
+        local tile2=frame(center(second_metric,second-2*(border+pad),mh),white,border,radius,pad)
+        local tiles
+        if compact_rect then
+            tiles=VerticalGroup:new{align="center",tile1,vgap(gap),tile2}
+        else
+            tiles=HorizontalGroup:new{align="center",tile1,hgap(tile_gap),tile2}
+        end
+        -- The circular gauge is drawn with cached horizontal pixel runs. No
+        -- temporary image files, FFI allocations or per-repaint trigonometry.
+        -- The light track remains visible at 0%; 100% is a complete ring.
+        local ring_size=math.max(20,math.min(px(compact_rect and .315 or .306),vy(compact_rect and .35 or .306)))
+        local thickness=math.max(2,math.floor(ring_size*.085+.5))
+        -- TextWidget:getSize() includes the font's full line box, which can
+        -- be much taller than the actual glyphs. Measuring that box and
+        -- shrinking only Accuracy can produce an unreadably small caption.
+        -- Measure the glyph blits used by native TextWidget (both shaping
+        -- paths); no real framebuffer writes or temporary bitmap allocation.
+        local inner_radius=ring_size/2-.7-thickness
+        local safe_radius=inner_radius-math.max(3,math.ceil(ring_size*.04))
+        local c=ring_size/2
+        -- Reference: the visible inter-line gap is about 13% of the ring diameter.
+        local ink_gap=math.max(2,math.floor(ring_size*.13+.5))
+        local function horizontalBounds(m)
+            local x=math.floor(c-(m.left+m.right)/2+.5)
+            local dx=math.max(math.abs(x+m.left-c),math.abs(x+m.right-c))+1
+            if dx>=safe_radius then return end
+            return x,math.sqrt(safe_radius*safe_radius-dx*dx)-1
+        end
+        local function placement(value,label)
+            local vx,vr=horizontalBounds(value)
+            local lx,lr=horizontalBounds(label)
+            if not vx or not lx then return end
+            local vh=value.bottom-value.top
+            local lh=label.bottom-label.top
+            local offset=vh+ink_gap
+            -- Choose a common top position for two separated ink
+            -- rectangles. Move the pair as needed to exploit the wider
+            -- central chord, while keeping both lines horizontally centered.
+            local low=math.ceil(math.max(c-vr,c-lr-offset))
+            local high=math.floor(math.min(c+vr-vh,c+lr-offset-lh))
+            if low>high then return end
+            local y=math.max(low,math.min(high,math.floor(c+ring_size*.035-(offset+lh)/2+.5)))
+            return {{x=vx,y=y-value.top},{x=lx,y=y+offset-label.top}}
+        end
+        local ring_labels,ring_offsets
+        local values,labels={},{}
+        local function candidate(cache,text,size,bold)
+            if not cache[size] then cache[size]=measureInk(text,size,bold,ring_size) end
+            return cache[size]
+        end
+        -- Keep the percentage visually dominant. Maximize the caption first
+        -- within that hierarchy, allowing a modest percentage reduction.
+        -- Only on constrained displays relax the preferred percentage floor.
+        for _,floor in ipairs{math.max(5,math.floor(big*.80)),5} do
+            -- The compact caption can grow independently, but never at the
+            -- expense of the circular ink margin or percentage hierarchy.
+            local caption_max=compact_rect and math.min(detail_label_size,math.floor(big*.90)) or font_size
+            for label_size=math.max(5,caption_max),5,-1 do
+                local label=candidate(labels,"Accuracy",label_size,false)
+                for value_size=big,math.max(floor,label_size+1),-1 do
+                    local value=candidate(values,percent,value_size,true)
+                    local offsets=placement(value,label)
+                    if offsets then
+                        ring_labels=VerticalGroup:new{align="center",value.widget,label.widget}
+                        ring_offsets=offsets
+                        break
+                    end
+                end
+                if ring_labels then break end
+            end
+            if ring_labels then break end
+        end
+        for _,cache in ipairs{values,labels} do
+            for _,m in pairs(cache) do
+                if not ring_labels or (m.widget~=ring_labels[1] and m.widget~=ring_labels[2]) then
+                    if m.widget.free then m.widget:free() end
+                end
+            end
+        end
+        -- An exceptionally constrained font/display must not show a clipped
+        -- gauge. Let the existing layout retry, then use the complete text
+        -- detail fallback if no safe rendering is possible.
+        if not ring_labels then
+            if tiles.free then tiles:free() end
+            return nil
+        end
+        local ring=center(ring_labels,ring_size,ring_size)
+        ring._fs_accuracy_fraction=fraction
+        local runs
+        function ring:paintTo(bb,x,y)
+            x,y=math.floor(x),math.floor(y)
+            if not runs then
+                runs={}
+                local center_at=ring_size/2
+                local outer_r=center_at-.7
+                local inner_r=outer_r-thickness
+                local mid=(outer_r+inner_r)/2
+                local cap=thickness/2
+                local turn=2*math.pi
+                local finish=fraction*turn
+                local ex,ey=mid*math.sin(finish),-mid*math.cos(finish)
+                local atan2=math.atan2 or function(a,b) return math.atan(a,b) end
+                -- The old renderer antialiases only the inner/outer radii;
+                -- the rounded dark caps still switch abruptly to the track.
+                -- For compact cards sample both colors together at geometric
+                -- boundaries, quantized to the 16 e-ink grayscale levels.
+                local sin_end,cos_end=math.sin(finish),math.cos(finish)
+                local outer2,inner2,cap2=outer_r^2,inner_r^2,cap^2
+                local function activeAt(dx,dy)
+                    if fraction>=1 then return true end
+                    if fraction<=0 then return false end
+                    local after_start=dx>=0
+                    local before_end=-cos_end*dx-sin_end*dy>=0
+                    local sector=(fraction<=.5 and after_start and before_end)
+                        or (fraction>.5 and (after_start or before_end))
+                    return sector or dx*dx+(dy+mid)^2<=cap2
+                        or (dx-ex)^2+(dy-ey)^2<=cap2
+                end
+                local function smoothPixel(dx,dy,distance)
+                    -- A unit pixel fits in a radius sqrt(1/2) about its
+                    -- center. Skip fully interior/exterior pixels, sample
+                    -- only near radial, sector or cap boundaries.
+                    local margin=.708
+                    if distance>outer_r+margin or distance<inner_r-margin then return end
+                    local edge=math.abs(distance-outer_r)<margin or math.abs(distance-inner_r)<margin
+                    if fraction>0 and fraction<1 then
+                        edge=edge or math.abs(dx)<margin or math.abs(-cos_end*dx-sin_end*dy)<margin
+                            or math.abs(math.sqrt(dx*dx+(dy+mid)^2)-cap)<margin
+                            or math.abs(math.sqrt((dx-ex)^2+(dy-ey)^2)-cap)<margin
+                    end
+                    local ink
+                    if not edge then
+                        ink=activeAt(dx,dy) and 51 or 221
+                    else
+                        local sum=0
+                        for sy=0,7 do
+                            local py=dy+(sy+.5)/8-.5
+                            for sx=0,7 do
+                                local px=dx+(sx+.5)/8-.5
+                                local d2=px*px+py*py
+                                if d2>outer2 or d2<inner2 then sum=sum+255
+                                else sum=sum+(activeAt(px,py) and 51 or 221) end
+                            end
+                        end
+                        ink=sum/64
+                    end
+                    return math.floor(ink/17+.5)*17
+                end
+                local colors={}
+                local function color(level)
+                    if not colors[level] then colors[level]=Blitbuffer.Color8(level) end
+                    return colors[level]
+                end
+                for yy=0,ring_size-1 do
+                    local prev,start=nil,0
+                    for xx=0,ring_size do
+                        local level
+                        if xx<ring_size then
+                            local dx,dy=xx+.5-center_at,yy+.5-center_at
+                            local distance=math.sqrt(dx*dx+dy*dy)
+                            if compact_rect then
+                                level=smoothPixel(dx,dy,distance)
+                                if level==255 then level=nil end
+                            else
+                                local coverage=math.min(1,outer_r-distance+.5,distance-inner_r+.5)
+                                if coverage>0 then
+                                    local a=atan2(dx,-dy); if a<0 then a=a+turn end
+                                    local active=fraction>=1 or (fraction>0 and (a<=finish
+                                        or dx*dx+(dy+mid)^2<=cap*cap
+                                        or (dx-ex)^2+(dy-ey)^2<=cap*cap))
+                                    local ink=active and 51 or 221
+                                    level=math.max(0,math.min(255,math.floor((255-(255-ink)*coverage)/17+.5)*17))
+                                    if level==255 then level=nil end
+                                end
+                            end
+                        end
+                        if level~=prev then
+                            if prev then runs[#runs+1]={start,yy,xx-start,color(prev)} end
+                            prev,start=level,xx
+                        end
+                    end
+                end
+            end
+            for _,span in ipairs(runs) do bb:paintRect(x+span[1],y+span[2],span[3],1,span[4]) end
+            for i,m in ipairs(ring_offsets) do
+                ring_labels[i]:paintTo(bb,x+m.x,y+m.y)
+            end
+        end
+        local summary_rim=compact_rect and 0 or px(.055)
+        local summary_gap=px(compact_rect and .027 or .075)
+        local counts_width=width-2*summary_rim-ring_size-summary_gap
+        if compact_rect then counts_width=counts_width-half-summary_gap end
+        local counts=VerticalGroup:new{align="center"}
+        local divider=math.max(1,Size.line.thin)
+        for _,pair in ipairs{{"Correct",correct},{"Wrong",wrong},{compact_rect and "Reviews" or "Total reviews",total}} do
+            local value=glyph(pair[2],big,true,math.floor(counts_width*.36),value_h)
+            local available=math.max(1,counts_width-value:getSize().w-pad)
+            local row_h=vy(compact_rect and .114 or .092)-divider
+            local text=detailGlyph(pair[1],available,compact_rect and math.min(row_h,label_h) or label_h)
+            local row=HorizontalGroup:new{align="center",text,
+                hgap(math.max(0,counts_width-text:getSize().w-value:getSize().w)),value}
+            counts[#counts+1]=center(row,counts_width,math.max(row_h,row:getSize().h))
+            counts[#counts+1]=LineWidget:new{dimen=Geom:new{w=counts_width,h=divider},background=gray}
+        end
+        local summary
+        if compact_rect then
+            summary=HorizontalGroup:new{align="center",hgap(summary_rim),ring,hgap(summary_gap),counts,hgap(summary_gap),tiles,hgap(summary_rim)}
+        else
+            summary=HorizontalGroup:new{align="center",hgap(summary_rim),ring,hgap(summary_gap),counts,hgap(summary_rim)}
+        end
+        local recent=r.recent or {}
+        if compact_rect then
+            -- The reference has a single last-review/history row. Reserve
+            -- room for all ten recorded results, not just the six in the image.
+            local history_w=math.floor(width*.40)
+            local date_w=width-history_w-gap
+            local history=HorizontalGroup:new{align="center"}
+            local chip_gap=math.max(1,math.min(px(.012),math.floor(history_w/(math.max(1,#recent)*6))))
+            local chip_size=math.floor(math.min(vy(.067),(history_w-math.max(0,#recent-1)*chip_gap)/math.max(1,#recent)))
+            if #recent>0 and chip_size<=2*border+2 then
+                if summary.free then summary:free() end
+                return nil
+            end
+            for i,got in ipairs(recent) do
+                if i>1 then history[#history+1]=hgap(chip_gap) end
+                local symbol=glyph(got and "✓" or "×",math.max(5,math.floor(font_size*(got and .68 or .92))),false,
+                    chip_size-2*border,chip_size-2*border)
+                local z=symbol:getSize()
+                if z.w>chip_size-2*border or z.h>chip_size-2*border then
+                    if symbol.free then symbol:free() end
+                    if history.free then history:free() end
+                    if summary.free then summary:free() end
+                    return nil
+                end
+                history[#history+1]=frame(center(symbol,chip_size-2*border,chip_size-2*border),
+                    got and gray or white,border,math.floor(chip_size/2),0)
+            end
+            local recent_text=#recent>0 and history or glyph("No recent answers",font_size,false,history_w,label_h)
+            -- Reclaim only the unused leading half of the history area. The
+            -- chips retain their original center, even with one or two answers.
+            local reclaim=math.max(0,math.floor((history_w-recent_text:getSize().w)/2))
+            date_w=date_w+reclaim
+            local date_text=detailGlyph("Last review · "..date,date_w,label_h)
+            local row=HorizontalGroup:new{align="center",date_text,
+                hgap(math.max(gap,date_w-date_text:getSize().w+gap)),
+                center(recent_text,history_w-2*reclaim)}
+            if reclaim>0 then row[#row+1]=hgap(reclaim) end
+            local body=VerticalGroup:new{align="center",
+                modelBar(),vgap(),summary,vgap(),row}
+            return body
+        end
+        local recent_rows=VerticalGroup:new{align="center"}
+        local per_row=math.min(10,#recent)
+        local chip_gap=px(.027)
+        local chip_size=math.floor(math.min(vy(.073),(width-math.max(0,per_row-1)*chip_gap)/math.max(1,per_row)))
+        chip_size=math.max(2*border+1,chip_size)
+        for first=1,#recent,10 do
+            local history=HorizontalGroup:new{align="center"}
+            for i=first,math.min(first+9,#recent) do
+                local got=recent[i]
+                if i>first then history[#history+1]=hgap(chip_gap) end
+                local symbol=glyph(got and "✓" or "×",math.max(9,math.floor(font_size*(got and .68 or .92))),false,
+                    chip_size-2*border,chip_size-2*border)
+                history[#history+1]=frame(center(symbol,chip_size-2*border,chip_size-2*border),
+                    got and gray or white,border,math.floor(chip_size/2),0)
+            end
+            if #recent_rows>0 then recent_rows[#recent_rows+1]=vgap() end
+            recent_rows[#recent_rows+1]=center(history,width)
+        end
+        local recent_widget=#recent>0 and recent_rows or center(glyph("No recent answers",font_size,false,width),width)
+        local body=VerticalGroup:new{align="center",
+            vgap(vy(.016)),center(glyph(card.word,big,true,width,vy(.09)),width),vgap(vy(.025)),
+            labelBar(string.upper(categories[card.category] or "Learning")),vgap(vy(.036)),
+            summary,vgap(vy(.033)),labelBar("LEARNING PROGRESS"),vgap(vy(.016)),tiles,vgap(vy(.023)),
+            center(glyph("Last review · "..date,font_size,false,width,label_h),width),vgap(),recent_widget,vgap(vy(.026)),
+            actionButton(by_id.fs_accuracy,width,true),vgap(vy(.024)),
+            HorizontalGroup:new{align="center",actionButton(by_id.fs_reset,half,false),hgap(tile_gap),actionButton(by_id.fs_delete,second,false)},
+        }
+        if by_id.fs_select then body[#body+1]=vgap();body[#body+1]=actionButton(by_id.fs_select,width,false) end
+        body[#body+1]=vgap(vy(.022))
+        return center(body,outer)
+    end
+    local function configure(dialog)
+        dialog._fs_word=card.word
+        dialog._fs_explicit_owner=owner
+        dialog.modal=true
+        dialog.dismissable=true
+        style.closeDialogWithoutFlash(dialog)
+        -- The shared native outside handler normally closes the retained
+        -- chain. These details must dismiss only themselves.
+        local original_tap=dialog.onTapClose
+        local policy=require("flipside_popup_dismiss")
+        function dialog:onTapClose(arg,ges,...)
+            if ges and policy.outside(ges.pos,self.movable and self.movable.dimen) then
+                if policy.isTop(UIManager,self) then UIManager:close(self) end
+                return true
+            end
+            if original_tap then return original_tap(self,arg,ges,...) end
+        end
+        return dialog
+    end
+    local function fallback()
+        if compact_rect then return nil end -- never overflow the standard compact envelope
+        return minimalDialog(card.word,detailText(card),actions,false,owner,configure)
+    end
+    if compact_rect then
+        -- The headword is tappable only after its parent is painted. Without
+        -- measured bounds we cannot erase/restore that parent region safely.
+        local parent_rect=owner.movable and owner.movable.dimen
+        if not parent_rect or type(parent_rect.x)~="number" or type(parent_rect.y)~="number"
+                or type(parent_rect.w)~="number" or type(parent_rect.h)~="number"
+                or parent_rect.w<=0 or parent_rect.h<=0
+                or parent_rect.x+parent_rect.w<=0 or parent_rect.y+parent_rect.h<=0
+                or parent_rect.x>=screen.w or parent_rect.y>=screen.h then return nil end
+        -- Fit against the standard screen-relative statistics envelope.
+        -- Construct the final shell before showing or measuring native layout.
+        local nominal=math.floor((typography.SIZE or 17)*1.45+.5)
+        if width<90 or height_limit<50 then return nil end
+        local function fits(body)
+            if not body then return false end
+            local limit=height_limit
+            if body._fs_comparison_grid then
+                limit=(compact_rect.grid_max_h or compact_rect.h)-(compact_rect.footer_h or 0)-2*Size.border.window-2*rim
+            end
+            return body:getSize().w<=width and body:getSize().h<=limit
+        end
+        local function fitModel(selected)
+            for _,fallback in ipairs{false,true} do
+                for size=nominal,5,-1 do
+                    local body=build(size,fallback,selected)
+                    if fits(body) then return body,fallback end
+                    if body and body.free then body:free() end
+                end
+            end
+        end
+        for _,text_fallback in ipairs{false,true} do
+        for size=nominal,5,-1 do
+            local body=build(size,text_fallback)
+            if fits(body) then
+                local b=Size.border.window
+                local shell=Frame:new{radius=math.max(1,math.floor(compact_rect.w*12/614+.5)),margin=0,padding=0,
+                    bordersize=b,color=Blitbuffer.COLOR_BLACK,background=white,
+                    Center:new{dimen=Geom:new{w=compact_rect.w-2*b,h=compact_rect.h-2*b},body}}
+                local candidate=ButtonDialog:new{width=compact_rect.w,buttons={},_added_widgets={body},
+                    use_info_style=true,info_padding=0,info_margin=0,dismissable=true}
+                local movable=candidate.movable
+                if movable and movable.setMovedOffset then
+                    movable[1]=shell
+                    local measured=shell:getSize()
+                    if measured.w==compact_rect.w and measured.h==compact_rect.h then
+                        -- Native MovableContainer caches dimen on first paint;
+                        -- explicitly seed the final geometry before showing.
+                        movable.dimen=Geom:new{x=compact_rect.x,y=compact_rect.y,w=measured.w,h=measured.h}
+                        movable.unmovable=true;movable.is_movable_with_keys=false;movable.ges_events={}
+                        if movable.key_events then
+                            movable.key_events.MovePositionTop=nil;movable.key_events.MovePositionBottom=nil
+                        end
+                        movable:setMovedOffset(Geom:new{x=compact_rect.x-math.floor((screen.w-measured.w)/2),
+                            y=compact_rect.y-math.floor((screen.h-measured.h)/2)})
+                        configure(candidate)
+                        candidate._fs_compact_word=true
+                        candidate._fs_review_primary_meaning=true -- keep existing review footer visible
+                        candidate._fs_priority_child=true
+                        candidate._fs_compact_rect=compact_rect
+                        candidate._fs_compact_text_fallback=text_fallback
+                        require("flipside_ai_smooth_frame").attach(shell,nil,nil,nil,true)
+                        local selected_index=1
+                        local active_rect=compact_rect
+                        local tap_policy=require("flipside_popup_dismiss")
+                        -- Omit a comparison that cannot fit this device from the
+                        -- pager itself, so its dots represent reachable pages.
+                        local pages={}
+                        for _,page in ipairs(model_pages or {card}) do
+                            if page.comparison then
+                                local probe=fitModel(page)
+                                if probe then
+                                    pages[#pages+1]=page
+                                    if probe.free then probe:free() end
+                                end
+                            else
+                                pages[#pages+1]=page
+                            end
+                        end
+                        -- A real footer row, outside the original body envelope.
+                        -- Match the AI meaning-card pager: 12pt, two spaces,
+                        -- filled/hollow native font glyphs (not gray tiny dots).
+                        local footer_h=compact_rect.footer_h or 0
+                        local function pageCenter(content,target)
+                            local inner_w=target.w-2*b
+                            local body_center=Center:new{dimen=Geom:new{w=inner_w,h=target.h-2*b-footer_h},content}
+                            local marks={}
+                            for i=1,#pages do marks[i]=i==selected_index and "●" or "○" end
+                            local dots
+                            for n=12,5,-1 do
+                                local text=Text:new{text=table.concat(marks,"  "),face=style.face(n),bold=false,padding=0,fgcolor=Blitbuffer.COLOR_BLACK}
+                                local z=text:getSize()
+                                if z.w<=inner_w and z.h<=footer_h-2 then
+                                    dots=text;dots._fs_word_dot_font=n;break
+                                end
+                                if text.free then text:free() end
+                            end
+                            local footer=Center:new{dimen=Geom:new{w=inner_w,h=footer_h},
+                                dots or VerticalSpan:new{width=0}}
+                            local host=VerticalGroup:new{align="center",body_center,footer}
+                            host._fs_word_pager_count=#pages
+                            host._fs_word_pager_index=selected_index
+                            return host
+                        end
+                        shell[1]=pageCenter(body,compact_rect)
+                        local function modelHit(content)
+                            local z=content:getSize()
+                            local header=content[1]
+                            local hz=header:getSize()
+                            -- The header is the first row of the centered body;
+                            -- only its model column, not the status, is active.
+                            return Geom:new{x=active_rect.x+math.floor((active_rect.w-hz.w)/2),
+                                y=active_rect.y+math.floor((active_rect.h-footer_h-z.h)/2),
+                                w=header._fs_model_width,h=hz.h}
+                        end
+                        candidate._fs_model_hit=modelHit(body)
+                        local function advance(self,delta)
+                            if #pages<2 or not UIManager:isWidgetShown(self) or not tap_policy.isTop(UIManager,self) then return end
+                            safeUI("compact word model",function()
+                                local next_index=(selected_index-1+delta)%#pages+1
+                                local replacement,fallback
+                                -- Both directions use the same wrap rule. If a
+                                -- page unexpectedly cannot fit, continue in the
+                                -- requested direction instead of jumping to 1.
+                                while next_index~=selected_index do
+                                    replacement,fallback=fitModel(pages[next_index])
+                                    if replacement then break end
+                                    next_index=(next_index-1+delta)%#pages+1
+                                end
+                                if not replacement then return end
+                                -- Resize only the four-mode comparison. The
+                                -- same modal and ownership chain remain alive.
+                                local previous_rect=active_rect
+                                local target=compact_rect
+                                if replacement._fs_comparison_grid then
+                                    local h=replacement:getSize().h+2*b+2*rim+footer_h
+                                    target={x=compact_rect.x,y=math.floor((compact_rect.center_y or screen.h/2)-h/2),w=compact_rect.w,h=h}
+                                end
+                                local old_center=shell[1]
+                                selected_index=next_index
+                                shell[1]=pageCenter(replacement,target)
+                                active_rect=target
+                                self._fs_compact_rect=target
+                                -- The movable container caches the measured rectangle.
+                                -- Refresh both its size and center-relative offset before paint.
+                                movable.dimen=Geom:new{x=target.x,y=target.y,w=target.w,h=target.h}
+                                movable:setMovedOffset(Geom:new{x=target.x-math.floor((screen.w-target.w)/2),
+                                    y=target.y-math.floor((screen.h-target.h)/2)})
+                                self._added_widgets[1]=replacement
+                                self._fs_compact_text_fallback=fallback
+                                self._fs_model_hit=modelHit(replacement)
+                                if old_center.free then old_center:free() end
+                                local smooth=require("flipside_ai_smooth_frame")
+                                if smooth.attachPopupTree then smooth.attachPopupTree(self) end
+                                -- Refresh the union so no enlarged-panel ghost remains on e-ink.
+                                local x=math.min(previous_rect.x,target.x)
+                                local y=math.min(previous_rect.y,target.y)
+                                local right=math.max(previous_rect.x+previous_rect.w,target.x+target.w)
+                                local bottom=math.max(previous_rect.y+previous_rect.h,target.y+target.h)
+                                UIManager:setDirty("all","ui",Geom:new{x=x,y=y,w=right-x,h=bottom-y})
+                            end)
+                        end
+                        function candidate:onClose()
+                            -- Back dismisses only this live topmost modal, never
+                            -- the retained meaning or an unrelated window above it.
+                            if UIManager:isWidgetShown(self) and tap_policy.isTop(UIManager,self) then
+                                UIManager:close(self)
+                            end
+                            return true
+                        end
+                        function candidate:onTapClose(_,ges)
+                            if not UIManager:isWidgetShown(self) or not tap_policy.isTop(UIManager,self) then return true end
+                            local pos=ges and ges.pos
+                            if tap_policy.outside(pos,active_rect) then
+                                UIManager:close(self)
+                            elseif pos and type(pos.x)=="number" and type(pos.y)=="number"
+                                and not tap_policy.outside(pos,self._fs_model_hit) then
+                                advance(self,1)
+                            end
+                            return true
+                        end
+                        candidate.ges_events=candidate.ges_events or {}
+                        candidate.ges_events.SwipeWordStatistics={require("ui/gesturerange"):new{
+                            -- GestureRange:match calls range:contains(gs.pos).
+                            -- active_rect is a plain layout table; use the
+                            -- native Geom updated on every page transition.
+                            ges="swipe",range=function() return movable.dimen end,
+                        }}
+                        function candidate:onSwipeWordStatistics(_,ges)
+                            if not UIManager:isWidgetShown(self) or not tap_policy.isTop(UIManager,self) then return true end
+                            local pos=ges and (ges.start_pos or ges.pos)
+                            if not pos or type(pos.x)~="number" or type(pos.y)~="number"
+                                or tap_policy.outside(pos,active_rect) then return true end
+                            if ges.direction=="west" then advance(self,1)
+                            elseif ges.direction=="east" then advance(self,-1) end
+                            return true
+                        end
+                        -- Track descendants of this exact retained parent, so a
+                        -- programmatic close cannot leave an orphaned overlay.
+                        -- The meaning card remains a live modal owner, but
+                        -- must not peek out behind a differently sized stats
+                        -- panel. Suppress only this instance's paint while
+                        -- the child is open; no opaque mask or global hook.
+                        local previous_priority=owner._fs_priority_child
+                        local inherited_paint=rawget(owner,"paintTo")
+                        local previous_paint=owner.paintTo
+                        local restored=false
+                        -- Snapshot the original parent bounds. Every transition
+                        -- uses an explicit clipped region; never fall back to a
+                        -- screen-wide request when geometry is unavailable.
+                        local dirty=Geom:new{x=math.max(0,math.min(parent_rect.x,compact_rect.x)),
+                            y=math.max(0,math.min(parent_rect.y,compact_rect.y)),
+                            w=0,h=0}
+                        dirty.w=math.min(screen.w,math.max(parent_rect.x+parent_rect.w,compact_rect.x+compact_rect.w))-dirty.x
+                        dirty.h=math.min(screen.h,math.max(parent_rect.y+parent_rect.h,compact_rect.y+compact_rect.h))-dirty.y
+                        local function redraw()
+                            local x=math.min(dirty.x,active_rect.x)
+                            local y=math.min(dirty.y,active_rect.y)
+                            local right=math.max(dirty.x+dirty.w,active_rect.x+active_rect.w)
+                            local bottom=math.max(dirty.y+dirty.h,active_rect.y+active_rect.h)
+                            UIManager:setDirty("all","ui",Geom:new{x=x,y=y,w=right-x,h=bottom-y})
+                        end
+                        local hidden_paint=function() end
+                        local function restore()
+                            if restored then return end
+                            restored=true
+                            if owner.paintTo==hidden_paint then owner.paintTo=inherited_paint end
+                            redraw()
+                        end
+                        -- configure() installed a repaint-only native close
+                        -- replacement. restore already includes the child and
+                        -- parent; do not enqueue a second close repaint.
+                        function candidate:onCloseWidget()
+                            restore()
+                        end
+                        if type(previous_paint)=="function" then owner.paintTo=hidden_paint end
+                        owner._fs_priority_child=true
+                        local ok,err=pcall(showAuditWidget,candidate)
+                        owner._fs_priority_child=previous_priority
+                        if not ok then restore();error(err,0) end
+                        if not UIManager:isWidgetShown(candidate) then restore();return nil end
+                        redraw()
+                        return candidate
+                    end
+                end
+                if candidate.free then candidate:free() end
+            elseif body and body.free then body:free() end
+        end
+        end
+        return nil
+    end
+    if width<100 or height_limit<100 then
+        return fallback()
+    end
+    -- Larger text without changing the shared interface setting. Measure every
+    -- glyph against the approved geometry and reduce only on constrained screens.
+    local nominal=math.floor((typography.SIZE or 17)*1.20+.5)
+    local dialog
+    for size=nominal,9,-1 do
+        local body=build(size,size<nominal)
+        if body and body:getSize().h<=height_limit and body:getSize().w<=outer then
+            local candidate=ButtonDialog:new{width=popup_width,buttons={},_added_widgets={body},
+                use_info_style=true,info_padding=0,info_margin=0,dismissable=true}
+            local measured=candidate.movable and candidate.movable[1] and candidate.movable[1]:getSize()
+            if not measured or (measured.h<=screen.h and measured.w<=screen.w) then
+                dialog=candidate;break
+            end
+            if candidate.free then candidate:free() end
+        elseif body and body.free then body:free() end
+    end
+    -- Keep all actions accessible on an exceptionally small display rather
+    -- than creating a clipped or undismissable dialog.
+    if not dialog then
+        warn("Word dashboard cannot fit this display")
+        return fallback()
+    end
+    configure(dialog)
+    showAuditWidget(dialog)
+    return dialog
+end
+
 local function readAllCards(DB)
     local conn = SQ3.open(DB.path)
     local ok, rows = pcall(sqlRows, conn, "SELECT word FROM vocabulary ORDER BY word COLLATE NOCASE;")
@@ -1407,8 +2461,8 @@ local REVIEW_MODE_LABELS = {
 }
 local REVIEW_MODE_ORDER = {"all", "meaning", "contextual", "sentence"}
 -- The previous implementation made one "seen words" dictionary for every
--- model and period (up to sixteen dictionaries). A 16-bit per-word presence
--- mask gives exactly the same unique/first-try results with far less memory
+-- model and period. A 30-bit per-word presence mask (exact in Lua numbers)
+-- gives exactly the same unique/first-try results with far less memory
 -- on small e-ink devices. No review data is removed or approximated.
 local function blankAccuracy()
     return {total = 0, correct = 0, wrong = 0, unique = 0,
@@ -1417,17 +2471,18 @@ end
 local function newAccuracyGroup()
     return {
         today = blankAccuracy(), week = blankAccuracy(),
-        month = blankAccuracy(), overall = blankAccuracy(),
+        month = blankAccuracy(), quarter = blankAccuracy(), year = blankAccuracy(),
+        overall = blankAccuracy(),
         unknown = 0, undated_legacy = 0,
     }
 end
 local ACCURACY_ALL_MODES = {"all", "meaning", "contextual", "sentence", "unknown"}
 local ACCURACY_FLAGS = {
-    all = {overall = 1, today = 2, week = 4, month = 8},
-    meaning = {overall = 16, today = 32, week = 64, month = 128},
-    contextual = {overall = 256, today = 512, week = 1024, month = 2048},
-    unknown = {overall = 4096, today = 8192, week = 16384, month = 32768},
-    sentence = {overall = 65536, today = 131072, week = 262144, month = 524288},
+    all = {overall = 1, today = 2, week = 4, month = 8, quarter = 1048576, year = 2097152},
+    meaning = {overall = 16, today = 32, week = 64, month = 128, quarter = 4194304, year = 8388608},
+    contextual = {overall = 256, today = 512, week = 1024, month = 2048, quarter = 16777216, year = 33554432},
+    unknown = {overall = 4096, today = 8192, week = 16384, month = 32768, quarter = 67108864, year = 134217728},
+    sentence = {overall = 65536, today = 131072, week = 262144, month = 524288, quarter = 268435456, year = 536870912},
 }
 local function unseenFlag(mask, flag)
     return math.floor(mask / flag) % 2 == 0
@@ -1456,6 +2511,8 @@ local function calculateAllAccuracy(events, word_filter)
     local today = startDay(0)
     local week = startDay(6)
     local month = startDay(29)
+    local quarter = startDay(89)
+    local year = startDay(364)
     local seen_mask = {}
     local function add(mode, ev, got, at)
         local group = stats[mode]
@@ -1471,12 +2528,21 @@ local function calculateAllAccuracy(events, word_filter)
         if at >= month and at < next_day then
             mask = addAccuracyEvent(group.month, mask, flags.month, got, false)
         end
+        -- Undated legacy records belong only to overall, never a dated window.
+        if at > 0 and at >= quarter and at < next_day then
+            mask = addAccuracyEvent(group.quarter, mask, flags.quarter, got, false)
+        end
+        if at > 0 and at >= year and at < next_day then
+            mask = addAccuracyEvent(group.year, mask, flags.year, got, false)
+        end
         seen_mask[ev.word] = mask
     end
     -- Events are sorted once by timestamp, then key, by getAccuracySummary.
     for _, ev in ipairs(events or {}) do
         if syncIsVisible(ev) and (not word_filter or ev.word == word_filter) then
             local mode = normalizeReviewMode(ev.review_mode)
+            -- Global accuracy and study time remain presentation-based.
+            mode=mode:match("^adaptive_(.+)$") or mode
             local at = tonumber(ev.review_time) or 0
             local got = ev.got == 1
             add("all", ev, got, at)
@@ -1519,7 +2585,7 @@ end
 -- A small versioned snapshot, separate from BOTH the native Vocabulary Builder
 -- database and the review-history databases. The original events stay the
 -- sole source of truth. A failed cache write cannot affect reviews or sync.
-local ACCURACY_CACHE_VERSION = "accuracy-v2.14.0-sentence-v1"
+local ACCURACY_CACHE_VERSION = "accuracy-v2.14.0-sentence-v3-validated-periods"
 local ACCURACY_CACHE_PATH = DIR .. "/vocabulary_builder_learning_audit_accuracy_cache.lua"
 local accuracy_settings = LuaSettings:open(ACCURACY_CACHE_PATH)
 local accuracy_memory = {}
@@ -1566,33 +2632,64 @@ local function currentAccuracyToken()
         local rows = sqlRows(db, "SELECT revision FROM audit_accuracy_revision WHERE id=1;")
         return tonumber((rows.revision or {})[1])
     end)
-    if not local_revision then return nil, local_err or "local revision counter not available" end
+    if schema_ready ~= true or not local_revision then
+        return nil, local_err or "local revision tracking not available"
+    end
     local remote_revision, remote_err = withSyncDB(function(db)
         local rows = sqlRows(db, "SELECT revision FROM synced_accuracy_revision WHERE id=1;")
         return tonumber((rows.revision or {})[1])
     end)
-    if not remote_revision then return nil, remote_err or "sync revision counter not available" end
+    if sync_schema_ready ~= true or not remote_revision then
+        return nil, remote_err or "sync revision tracking not available"
+    end
     -- Calendar boundaries, not elapsed 24-hour windows: midnight and timezone
     -- changes must invalidate the daily/weekly/monthly statistics.
     return table.concat({ACCURACY_CACHE_VERSION, tostring(local_revision),
         tostring(remote_revision), tostring(startDay(0)), tostring(startDay(-1)),
-        tostring(startDay(6)), tostring(startDay(29)), legacyFileSignature(),
+        tostring(startDay(6)), tostring(startDay(29)),
+        tostring(startDay(89)), tostring(startDay(364)), legacyFileSignature(),
         fileStat(DB_PATH), fileStat(SYNC_DB_PATH)}, "|")
 end
 
 local function validAccuracySnapshot(snapshot)
     if type(snapshot) ~= "table" then return false end
+    local function count(n)
+        return type(n) == "number" and n >= 0 and n < math.huge and n == math.floor(n)
+    end
+    local periods = {"today", "week", "month", "quarter", "year", "overall"}
+    local fields = {"total", "correct", "wrong", "unique", "first_total", "first_correct"}
     for _, mode in ipairs(ACCURACY_ALL_MODES) do
         local group = snapshot[mode]
-        if type(group) ~= "table" or type(group.unknown) ~= "number"
-            or type(group.undated_legacy) ~= "number" then return false end
-        for _, period in ipairs({"today", "week", "month", "overall"}) do
+        if type(group) ~= "table" or not count(group.unknown)
+            or not count(group.undated_legacy) then return false end
+        local previous
+        for _, period in ipairs(periods) do
             local t = group[period]
-            if type(t) ~= "table" or type(t.total) ~= "number"
-                or type(t.correct) ~= "number" or type(t.wrong) ~= "number"
-                or t.total < 0 or t.correct + t.wrong ~= t.total
-                or type(t.unique) ~= "number" or type(t.first_total) ~= "number"
-                or type(t.first_correct) ~= "number" then return false end
+            if type(t) ~= "table" then return false end
+            for _, field in ipairs(fields) do
+                if not count(t[field]) then return false end
+            end
+            if t.correct + t.wrong ~= t.total or t.unique > t.total
+                or t.first_total > t.unique or t.first_correct > t.first_total
+                or t.first_correct > t.correct then return false end
+            if previous then
+                for _, field in ipairs({"total", "correct", "wrong", "unique"}) do
+                    if previous[field] > t[field] then return false end
+                end
+            end
+            previous = t
+        end
+        if group.unknown + group.undated_legacy > group.overall.total then return false end
+    end
+    -- Overall counts partition by model; unique words do not (one word can
+    -- occur in multiple models). Never sum unique words across models.
+    for _, period in ipairs(periods) do
+        for _, field in ipairs({"total", "correct", "wrong"}) do
+            local sum = 0
+            for _, mode in ipairs(ACCURACY_ALL_MODES) do
+                if mode ~= "all" then sum = sum + snapshot[mode][period][field] end
+            end
+            if sum ~= snapshot.all[period][field] then return false end
         end
     end
     return true
@@ -1633,7 +2730,16 @@ local function getAccuracySummary(word_filter)
         end
         -- Refresh metadata before rebuilding: another patch or a prior sync
         -- may have changed the SQLite exclusions while this screen was closed.
-        loadMetadata()
+        local metadata_ok, metadata_err = loadMetadata()
+        if not metadata_ok then return nil, metadata_err or "Review metadata unavailable" end
+        -- Reload the read-only legacy baseline on a cache miss, not just
+        -- its fingerprint: a restored legacy file must not be cached with
+        -- the old in-memory records under a new token.
+        local legacy_ok, records = pcall(function()
+            return LuaSettings:open(LEGACY_PATH):readSetting("records", {})
+        end)
+        if not legacy_ok then return nil, tostring(records) end
+        legacy = type(records) == "table" and records or {}
         local events, err = syncCollect(word_filter, true)
         if not events then return nil, err end
         table.sort(events, function(a, b)
@@ -1641,6 +2747,7 @@ local function getAccuracySummary(word_filter)
             return tostring(a.event_key) < tostring(b.event_key)
         end)
         local snapshot = calculateAllAccuracy(events, word_filter)
+        if not validAccuracySnapshot(snapshot) then return nil, "Invalid review statistics" end
         if not token then return snapshot end
         local after_token = currentAccuracyToken()
         if after_token == token then
@@ -1659,42 +2766,20 @@ local function getAccuracySummary(word_filter)
     end
     return nil, "Review history changed while calculating; open the screen again."
 end
--- Read a separate on-device foreground-study clock from the flashcards
--- patch. This is elapsed *study time*, not elapsed time since a review was
--- scheduled, and it is not derived from the answer count. It includes local
--- practice/reinforcement but excludes menus, dictionary and idle finish UI.
--- This small LuaSettings file is intentionally independent of audit SQLite
--- and the cloud-sync review history; per-word time cannot be inferred.
--- Only genuine rated SRS study time is counted in new Flashcards versions.
-local REVIEW_TIME_PATH = DIR .. "/flipside_review_time.lua"
+-- Read local foreground seconds plus verified per-device cloud snapshots.
+-- Do not reinterpret answer counts as time or mutate the local recorder.
 local function readStudyTime(mode)
-    local zero = { today = 0, week = 0, month = 0, overall = 0 }
-    local ok, saved = pcall(function()
-        local settings = LuaSettings:open(REVIEW_TIME_PATH)
-        return settings:readSetting("clock_v1")
+    local ok, result = pcall(function()
+        return require("lib.sync.flipside_study_clock_sync").readSummary(mode)
     end)
-    if not ok or type(saved) ~= "table" then return zero end
-    local totals = type(saved.totals) == "table" and saved.totals or {}
-    local days = type(saved.days) == "table" and saved.days or {}
-    local key = (mode == "meaning" or mode == "contextual" or mode == "sentence")
-        and mode or "all"
-    local now = os.time()
-    local result = { today = 0, week = 0, month = 0,
-        overall = math.max(0, math.floor(tonumber(totals[key]) or 0)) }
-    for ago = 0, 29 do
-        -- Use calendar-day labels; they remain stable over restarts and DST.
-        local stamp = os.date("%Y-%m-%d", now - ago * 86400)
-        local bucket = days[stamp]
-        local seconds = type(bucket) == "table"
-            and math.max(0, math.floor(tonumber(bucket[key]) or 0)) or 0
-        if ago == 0 then result.today = seconds end
-        if ago < 7 then result.week = result.week + seconds end
-        result.month = result.month + seconds
-    end
-    return result
+    if ok then return result end
+    warn("Study clock unavailable:", result)
+    return {today="unavailable",week="unavailable",month="unavailable",
+        quarter="unavailable",year="unavailable",overall="unavailable"}
 end
 
 local function studyTimeLabel(seconds)
+    if seconds == "unavailable" then return "Unavailable" end
     seconds = math.max(0, math.floor(tonumber(seconds) or 0))
     local hours = math.floor(seconds / 3600)
     local minutes = math.floor((seconds % 3600) / 60)
@@ -1777,162 +2862,289 @@ local function readTodaySchedule()
     return result
 end
 
--- The selected design: three stacked compact information cards. All text
--- (captions, values, period labels and optional historical note) is regular
--- 17pt and uses the Flashcards-selected UI face. Only decorative symbols
--- use icons. Native FrameContainer/IconWidget handle e-ink refresh normally.
-local function accuracyStackedCards(mode_label, period1, period2, stats1, stats2,
-        study1, study2, older, schedule, popup_width, font_size, compactness)
-local AUDIT_CARD_ICONS = {
-    today = [[<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="#000" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="13" width="48" height="43" rx="4"/><path d="M8 25h48M20 7v12M44 7v12"/></g><g fill="#000"><circle cx="20" cy="35" r="2.8"/><circle cx="32" cy="35" r="2.8"/><circle cx="44" cy="35" r="2.8"/><circle cx="20" cy="46" r="2.8"/><circle cx="32" cy="46" r="2.8"/></g></svg>]],
-    overall = [[<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="#000"><rect x="10" y="40" width="10" height="16" rx="1"/><rect x="27" y="28" width="10" height="28" rx="1"/><rect x="44" y="13" width="10" height="43" rx="1"/></g></svg>]],
-    schedule = [[<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><g fill="none" stroke="#000" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"><rect x="5" y="11" width="45" height="41" rx="4"/><path d="M5 23h45M17 6v11M39 6v11"/><circle cx="45" cy="44" r="14" fill="#fff"/><path d="M45 35v9l6 4"/></g><g fill="#000"><circle cx="17" cy="33" r="2.3"/><circle cx="29" cy="33" r="2.3"/></g></svg>]],
-}
-local audit_icon_files = {}
-local function reportIconPath(kind)
-    if audit_icon_files[kind] then return audit_icon_files[kind] end
-    local content = AUDIT_CARD_ICONS[kind]
-    if not content then return nil end
-    local path = require("lib.ui.flipside_icon_store").path("vocab-audit-panel-" .. kind .. ".svg")
-    -- Always compare with desired bytes so a patch update replaces a stale
-    -- icon, but never writes on ordinary dialog refreshes.
-    local existing = io.open(path, "rb")
-    local old = existing and existing:read("*a")
-    if existing then existing:close() end
-    if old ~= content then
-        local file = io.open(path, "wb")
-        if file then
-            local ok = file:write(content)
-            file:close()
-            if not ok then path = nil end
-        else path = nil end
+-- Statistics pages: shared native dashboard for models and periods.
+-- Keep full precision and the existing font preference; widen/wrap before
+-- considering the measured, scrollbar-free body pagination.
+local function accuracyNativeDashboard(period1, period2, stats1, stats2,
+        study1, study2, older, schedule, popup_width, font_size, density,
+        page_height, page_index, open_schedule, open_analysis)
+    local Frame = require("ui/widget/container/framecontainer")
+    local Center = require("ui/widget/container/centercontainer")
+    local Button = require("ui/widget/button")
+    local TextWidget = require("ui/widget/textwidget")
+    local style = package.loaded["flipside_audit_style"]
+    local face_name = style.name()
+    local outer_width = popup_width - 2*(Size.border.window + Size.padding.button) - 8
+    local inset = math.max(2, math.floor(outer_width * .022))
+    local width = outer_width - 2*inset
+    local radius = math.max(Size.radius.window, math.floor(width * .015))
+    local border = math.max(1, Size.line.medium)
+    local pad = density == 0 and math.max(2, Size.padding.small, math.floor(font_size*.16)) or 1
+    local gap = density == 0 and math.max(2, math.floor(font_size*.12)) or 1
+    local vertical_gap = density == 0 and math.max(gap, math.floor(font_size*.32)) or 1
+    -- Keep a visible gap between each gray heading and its metric tiles.
+    local heading_gap = math.max(vertical_gap, math.ceil(font_size * (density == 0 and .65 or density == 1 and .32 or density == 2 and .16 or .06)))
+    local function text(str, w, size, background, bold)
+        local widget = TextBoxWidget:new{
+            text = str, width = math.max(1,w), alignment = "center",
+            face = style.face(size or font_size), bold = bold == true,
+            fgcolor = Blitbuffer.COLOR_BLACK, bgcolor=background or Blitbuffer.COLOR_WHITE,
+        }
+        widget.not_focusable = true
+        return widget
     end
-    audit_icon_files[kind] = path
-    return path
-end
-
-    local small = math.min(Device.screen:getWidth(), Device.screen:getHeight())
-    local dialog_width = popup_width or math.floor(small * .80)
-    -- Matches ButtonDialog with info_padding=0 and info_margin=0.
-    -- Keep 4 pixels on each side for the popup's card corners.
-    local width = math.max(180, dialog_width
-        - 2 * (Size.border.window + Size.padding.button) - 8)
-    font_size = font_size or require("flipside_ai_batch_typography").SIZE or 17
-    compactness = compactness or 1
-    local border = math.max(1, Size.line.thin)
-    local padding = math.max(2, Size.padding.small)
-    local inner_width = width - 2 * (border + padding)
-    local icon_col = math.max(35, math.floor(inner_width * .16))
-    local gap = math.max(4, Size.padding.small)
-    local separator = math.max(1, Size.line.thin)
-    local text_width = math.max(120, inner_width - icon_col - 2 * gap - separator)
-    local function textLine(str)
-        local w = TextBoxWidget:new{
-            text = str, face = Font:getFace(package.loaded["flipside_audit_style"].name(), font_size), bold = false,
-            width = text_width, alignment = "left",
+    local function fits(str, w, size, bold)
+        local probe = TextWidget:new{
+            text = str, face = style.face(size), bold = bold == true,
         }
-        w.not_focusable = true
-        return w
+        local ok = probe:getSize().w <= w
+        if probe.free then probe:free() end
+        return ok
     end
-    local function reportCard(kind, lines)
-        local text_group = VerticalGroup:new{}
-        for _, line in ipairs(lines) do table.insert(text_group, textLine(line)) end
-        local text_h = text_group:getSize().h
-        local icon_size = math.min(icon_col - 4, math.max(35, math.floor(small * .09)))
-        local icon_file = reportIconPath(kind)
-        local icon = icon_file and require("ui/widget/iconwidget"):new{
-            file = icon_file, width = icon_size, height = icon_size,
-        } or TextBoxWidget:new{
-            text = kind == "overall" and "▂▅▇" or "□",
-            face = package.loaded["flipside_audit_style"].face(), width = icon_col, alignment = "center",
+    local function frame(widget, filled, padding)
+        local f = Frame:new{
+            radius = radius, margin = 0, padding = padding or pad,
+            bordersize = filled and 0 or border,
+            color = Blitbuffer.COLOR_DARK_GRAY,
+            background = filled and Blitbuffer.COLOR_LIGHT_GRAY or Blitbuffer.COLOR_WHITE,
+            widget,
         }
-        local icon_cell = require("ui/widget/container/centercontainer"):new{
-            dimen = Geom:new{w = icon_col, h = math.max(text_h, icon_size)},
-            icon,
-        }
-        local height = math.max(text_h, icon_size)
-        local layout = HorizontalGroup:new{
-            icon_cell,
-            HorizontalSpan:new{width=gap},
-            LineWidget:new{dimen=Geom:new{w=separator,h=height},
-                background=Blitbuffer.COLOR_GRAY},
-            HorizontalSpan:new{width=gap},
-            text_group,
-        }
-        local frame = require("ui/widget/container/framecontainer"):new{
-            bordersize = border, padding = padding,
-            radius = Size.radius.window,
-            color = Blitbuffer.COLOR_GRAY, layout,
-        }
-        frame.not_focusable = true
-        return frame
+        f.not_focusable = true
+        return f
     end
-    local function statsLines(heading, stats, seconds, note)
-        local lines = {heading}
+    local heading_height
+    local function heading(label)
+        -- TextBoxWidget paints an opaque white buffer over its parent.
+        -- Use the transparent native glyph renderer on the gray frame.
+        local glyph = TextWidget:new{ text=label,
+            face=style.face(font_size), bold=false, padding=0,
+            fgcolor=Blitbuffer.COLOR_BLACK, }
+        glyph.not_focusable = true
+        local size = glyph:getSize()
+        if size.w > width-2*pad then
+            if glyph.free then glyph:free() end
+            -- Rare extremely narrow screen: wrap on the matching gray fill.
+            local wrapped = text(label, width-2*pad, font_size, Blitbuffer.COLOR_LIGHT_GRAY)
+            return frame(wrapped, true)
+        end
+        local h = size.h
+        local box = frame(Center:new{
+            dimen=Geom:new{w=width-2*pad,h=h+2*pad}, glyph,
+        }, true)
+        heading_height = math.max(heading_height or 0, box:getSize().h)
+        return box
+    end
+    local function metrics(stats, seconds)
+        stats = stats or {total=0,correct=0,wrong=0}
+        return {
+            {tostring(stats.total), "Reviews"},
+            {stats.total > 0 and string.format("%.1f%%",100*stats.correct/stats.total) or "—", "Accuracy",
+                {tostring(stats.correct), tostring(stats.wrong)}},
+            {studyTimeLabel(seconds == nil and "unavailable" or seconds), "Study time"},
+        }
+    end
+    -- Andika/fallback glyphs have very different ink bounds for ✓ and ×.
+    -- Measure each separately; only the checkmark is made smaller.
+    local function countRow(counts, inside)
+        local function glyph(str, size)
+            return TextWidget:new{text=str, face=style.face(size or font_size),
+                bold=false, fgcolor=Blitbuffer.COLOR_BLACK}
+        end
+        local check_size = math.max(1,math.floor(font_size*.65+.5))
+        local left = HorizontalGroup:new{align="center", glyph(counts[1]),
+            HorizontalSpan:new{width=gap}, glyph("✓",check_size)}
+        local right = HorizontalGroup:new{align="center", glyph(counts[2]),
+            HorizontalSpan:new{width=gap}, glyph("×")}
+        local dot = glyph("·")
+        local total = left:getSize().w+right:getSize().w+dot:getSize().w+2*gap
+        if total <= inside then
+            return HorizontalGroup:new{align="center",left,HorizontalSpan:new{width=gap},
+                dot,HorizontalSpan:new{width=gap},right}
+        end
+        if dot.free then dot:free() end
+        -- Keep the counts and their meanings even for unusually large numbers.
+        if left:getSize().w <= inside and right:getSize().w <= inside then
+            return VerticalGroup:new{align="center",left,right}
+        end
+        if left.free then left:free() end
+        if right.free then right:free() end
+        return VerticalGroup:new{align="center",text(counts[1],inside),glyph("✓",check_size),
+            text(counts[2],inside),glyph("×")}
+    end
+    local function tileContent(metric, w)
+        local inside = math.max(1,w-2*(border+pad))
+        local preferred = font_size + math.max(1,math.floor(font_size*.30))
+        local value_size = fits(metric[1],inside,preferred,true) and preferred or font_size
+        local content = VerticalGroup:new{align="center", text(metric[1],inside,value_size,nil,true),
+            text(metric[2],inside)}
+        if metric[3] then
+            content[#content+1] = VerticalSpan:new{width=gap}
+            content[#content+1] = LineWidget:new{
+                dimen=Geom:new{w=math.max(1,inside-2*gap),h=math.max(1,Size.line.thin)},
+                background=Blitbuffer.COLOR_LIGHT_GRAY,
+            }
+            content[#content+1] = VerticalSpan:new{width=gap}
+            content[#content+1] = countRow(metric[3],inside)
+        end
+        return content
+    end
+    local widths, used = {}, 0
+    for i=1,3 do
+        local edge = math.floor((width-2*gap)*i/3)
+        widths[i], used = edge-used, edge
+    end
+    local function metricRows(values, min_height)
+        -- Very narrow screens or large configured fonts: never split an
+        -- unbroken numeric token or shorten a duration to fit three tiles.
+        local horizontal = true
+        for i, metric in ipairs(values) do
+            local inside = widths[i]-2*(border+pad)
+            for field=1,2 do
+                for token in metric[field]:gmatch("%S+") do
+                    if not fits(token,inside,font_size,field == 1) then horizontal = false end
+                end
+            end
+        end
+        if not horizontal then
+            local rows = {}
+            for _, metric in ipairs(values) do rows[#rows+1] = frame(tileContent(metric,width),false) end
+            return rows
+        end
+        local contents, maxh = {}, min_height or 0
+        for i, metric in ipairs(values) do
+            contents[i] = tileContent(metric,widths[i])
+            maxh = math.max(maxh,contents[i]:getSize().h)
+        end
+        if page_height and maxh+2*(border+pad)>page_height then
+            -- A single three-tile row can exceed a very short page. Rebuild
+            -- full-width individual tiles so wrapped values become shorter.
+            for _, content in ipairs(contents) do if content.free then content:free() end end
+            local rows={}
+            for _, metric in ipairs(values) do rows[#rows+1]=frame(tileContent(metric,width),false) end
+            return rows
+        end
+        local row = HorizontalGroup:new{align="center"}
+        for i=1,3 do
+            if i>1 then row[#row+1] = HorizontalSpan:new{width=gap} end
+            row[#row+1] = frame(Center:new{
+                dimen=Geom:new{w=widths[i]-2*(border+pad),h=maxh}, contents[i],
+            },false)
+        end
+        return {row}
+    end
+    local blocks, before = {}, {}
+    local function add(w, spacing)
+        blocks[#blocks+1] = w
+        before[#blocks] = spacing or vertical_gap
+    end
+    local function emptyContent(seconds)
+        local inside = math.max(1,width-2*(border+pad))
+        -- Larger empty-state calendar; compact densities retain enough room on small screens.
+        local icon_scale = density == 0 and 3.2 or density == 1 and 2.8 or density == 2 and 2.4 or 1.6
+        local icon_size = math.max(1,math.min(inside,math.floor(font_size*icon_scale)))
+        local icon = require("ui/widget/iconwidget"):new{
+            file = require("lib.core.flipside_loader").resource("assets/icons/floating-calendar.svg"),
+            width = icon_size, height = icon_size,
+        }
+        return VerticalGroup:new{align="center",
+            Center:new{dimen=Geom:new{w=inside,h=icon_size},icon},
+            VerticalSpan:new{width=vertical_gap},
+            text("No reviews yet",inside),
+            VerticalSpan:new{width=gap},
+            text("Study time · " .. studyTimeLabel(seconds == nil and "unavailable" or seconds),inside),
+        }
+    end
+    -- A shared nominal row height keeps the gray headers aligned even when
+    -- switching between an empty model and one with real review metrics.
+    local empty_probe = emptyContent(0)
+    local nominal_h = empty_probe:getSize().h
+    if empty_probe.free then empty_probe:free() end
+    local sample = tileContent({"100.0%", "Accuracy", {"0","0"}}, widths[2])
+    nominal_h = math.max(nominal_h, sample:getSize().h)
+    if sample.free then sample:free() end
+    local function sectionRows(stats, seconds, minimum)
         if not stats or stats.total == 0 then
-            lines[#lines+1] = "No reviews yet"
-        elseif compactness >= 5 then
-            -- Emergency screen-size fallback, without losing actual totals.
-            lines[#lines+1] = string.format("%.1f%% correct · %.1f%% wrong",
-                100*stats.correct/stats.total, 100*stats.wrong/stats.total)
-            lines[#lines+1] = string.format("%d reviews · %d correct · %d wrong",
-                stats.total, stats.correct, stats.wrong)
-        else
-            lines[#lines+1] = string.format("%.1f%% correct", 100*stats.correct/stats.total)
-            lines[#lines+1] = string.format("%.1f%% wrong", 100*stats.wrong/stats.total)
-            lines[#lines+1] = string.format("%d reviews", stats.total)
-            lines[#lines+1] = string.format("%d correct · %d wrong", stats.correct, stats.wrong)
+            local empty = emptyContent(seconds)
+            return {frame(Center:new{dimen=Geom:new{
+                w=width-2*(border+pad),h=math.max(minimum,empty:getSize().h)},empty},false)}
         end
-        if seconds then lines[#lines+1] = "Study time · " .. studyTimeLabel(seconds) end
-        if note and note > 0 then
-            lines[#lines+1] = string.format("+%d unlabeled older reviews", note)
-        end
-        return lines
+        return metricRows(metrics(stats,seconds),minimum)
     end
-    local schedule_lines = {"TODAY'S SCHEDULE"}
-    if not schedule then
-        schedule_lines[#schedule_lines+1] = "Schedule unavailable"
-    else
-        schedule_lines[#schedule_lines+1] = string.format("%d saved cards", schedule.saved_total)
-        schedule_lines[#schedule_lines+1] = string.format("%d due today", schedule.total)
-        if schedule.overdue > 0 then
-            schedule_lines[#schedule_lines+1] = "Due now · " .. schedule.overdue
-        end
-        for _, key in ipairs({"morning", "afternoon", "night"}) do
-            local group = schedule.sections[key]
-            schedule_lines[#schedule_lines+1] = group.title .. " · " .. group.total
-            for i=1, (compactness >= 4 and 0 or math.min(1, #group.slots)) do
-                local slot = group.slots[i]
-                schedule_lines[#schedule_lines+1] = string.format(
-                    "%s · %d %s", slot.time, slot.count,
-                    slot.count == 1 and "card" or "cards")
-            end
-            if compactness == 1 and #group.slots > 1 then
-                schedule_lines[#schedule_lines+1] =
-                    string.format("+%d more times · see list", #group.slots-1)
-            end
+    local rows1, rows2 = sectionRows(stats1,study1,nominal_h), sectionRows(stats2,study2,nominal_h)
+    -- Align the two periods even if a long actual duration/count wraps.
+    if #rows1 == 1 and #rows2 == 1 then
+        local h1,h2=rows1[1]:getSize().h,rows2[1]:getSize().h
+        local common=math.max(h1,h2)-2*(pad+border)
+        if h1<h2 then
+            if rows1[1].free then rows1[1]:free() end
+            rows1=sectionRows(stats1,study1,common)
+        elseif h2<h1 then
+            if rows2[1].free then rows2[1]:free() end
+            rows2=sectionRows(stats2,study2,common)
         end
     end
-    local stack = VerticalGroup:new{}
-    local function insertCard(kind, lines)
-        if #stack > 0 then
-            table.insert(stack, VerticalSpan:new{width=math.max(3, Size.padding.small)})
+    local function section(label, rows)
+        add(heading(label),heading_gap)
+        for i, row in ipairs(rows) do
+            add(row, i == 1 and heading_gap or nil)
         end
-        table.insert(stack, reportCard(kind, lines))
     end
-    insertCard("today", statsLines(period1, stats1, study1))
-    insertCard("overall", statsLines(period2, stats2, study2, older))
-    insertCard("schedule", schedule_lines)
-    stack.not_focusable = true
-    return {stack}
+    section(period1,rows1)
+    section(period2,rows2)
+    if open_schedule or open_analysis then
+        local action_label = open_analysis and "LEARNING ANALYSIS" or
+            (schedule and string.format("Today's schedule · %d due ›",schedule.total)
+                or "Today's schedule ›")
+        local probe = text(action_label,width-2*(pad+border))
+        local button_h = heading_height or (probe:getSize().h + 2*pad)
+        if not fits(action_label,width-2*pad,font_size,false) then
+            button_h = math.max(button_h,probe:getSize().h+2*pad)
+        end
+        if probe.free then probe:free() end
+        add(Button:new{
+            text=action_label, width=width, height=button_h,
+            callback=open_analysis or open_schedule, text_font_face=face_name, text_font_size=font_size,
+            text_font_bold=false, bordersize=0, radius=radius,
+            background=Blitbuffer.COLOR_LIGHT_GRAY,
+            padding_h=pad, padding_v=pad,
+            avoid_text_truncation=true,
+        },heading_gap)
+    end
+    local pages = {VerticalGroup:new{align="center"}}
+    local used_h = 0
+    for i, block in ipairs(blocks) do
+        local stack = pages[#pages]
+        local h = block:getSize().h
+        local spacing = before[i]
+        if page_height and h > page_height then
+            for _, page in ipairs(pages) do if page.free then page:free() end end
+            for j=i,#blocks do if blocks[j].free then blocks[j]:free() end end
+            return nil,0,0
+        end
+        if page_height and #stack > 0 and used_h+spacing+h > page_height then
+            stack = VerticalGroup:new{align="center"}
+            pages[#pages+1] = stack
+            used_h = 0
+        end
+        if #stack > 0 then stack[#stack+1] = VerticalSpan:new{width=spacing}; used_h=used_h+spacing end
+        stack[#stack+1] = block
+        used_h=used_h+h
+    end
+    local index = math.max(1,math.min(page_index or 1,#pages))
+    for i, page in ipairs(pages) do if i ~= index and page.free then page:free() end end
+    local stack = pages[index]
+    -- The schedule button must receive normal native tap dispatch.
+    return {Center:new{dimen=Geom:new{w=outer_width,h=stack:getSize().h},stack}},#pages,index
 end
 
-local function showExactSchedule(schedule)
+local function showExactSchedule(schedule, dashboard_details, navigation)
     if not schedule then
         minimalInfo("Schedule unavailable")
         return
     end
     local items = {}
+    items[#items+1] = {text=string.format("%d saved cards",schedule.saved_total)}
+    items[#items+1] = {text=string.format("%d due today",schedule.total)}
     if schedule.overdue > 0 then
         table.insert(items, {text="DUE NOW / OVERDUE · " .. schedule.overdue})
     end
@@ -1944,12 +3156,20 @@ local function showExactSchedule(schedule)
         end
     end
     if #items == 0 then items = {{text="No reviews remaining today"}} end
+    local has_exact_times = false
+    for _, key in ipairs({"morning", "afternoon", "night"}) do
+        if #schedule.sections[key].slots > 0 then has_exact_times = true end
+    end
     local menu
     -- Exactly the same capsule, circular X and pager styling as Aa >
     -- Flashcards appearance, with unchanged schedule rows and callbacks.
     menu = require("flipside_rounded_menu").new{
         title = "Today's review times",
         item_table = items,
+        fixed_rect = navigation and navigation.fixed_rect,
+        schedule_grid = schedule,
+        schedule_has_details = has_exact_times,
+        on_close = navigation and navigation.on_close,
         onMenuSelect = function() return true end,
     }
     showAuditWidget(menu)
@@ -1959,8 +3179,8 @@ end
 -- ButtonDialog already implements tap-outside-to-close, centering and e-ink
 -- repaint on dismissal; keep those event paths intact. The only new UI here
 -- is the information cards and a small pager made from native ButtonTable.
--- We deliberately avoid ScrollableContainer and tall off-screen dialogs.
-local function showAccuracyStats(word_filter, from_flashcards)
+-- Compact vertical spacing first; exceptional overflow uses body pages, not scrolling.
+local function showAccuracyStats(word_filter, from_flashcards, owner)
     -- The footer chart has its own model-picker label. Keep the original
     -- Learning analysis / Review accuracy wording and behavior unchanged.
     local function modelLabel(mode)
@@ -1972,26 +3192,44 @@ local function showAccuracyStats(word_filter, from_flashcards)
     local selected_mode = "all"
     local selected_page = 1
     local show_trends = false
+    local period_trends = true
+    local pages = {"Model", "Periods"}
     local dialog
-    local popup_fixed_top
-    -- The global popup stays alive while the user moves between the two
-    -- submenu shortcuts. Use in-place native button labels for their pager:
-    -- there is no reason to query SQLite or rebuild three report cards.
+    local popup_fixed_top, dashboard_fixed_top
+    local body_page = 1
+    -- Keep model selection on page one only; action/trend pages show all models.
+    -- Redraws validate the revision cache; unchanged history is not rescanned.
     local navigator_label, navigator_dots, navigator_dots_box, navigator_row
     local popup_closed = false
     local redraw_pending = false
     local summary_snapshot, schedule_snapshot
     local time_snapshots = {}
-    local preferred_pass
+    local function displayedMode()
+        return selected_page == 1 and selected_mode or "all"
+    end
+    -- The dashboard and its information dialog must use exactly the same
+    -- buckets. Page one remains Today/All time, page two is historical only.
+    local function dashboardPeriods()
+        if selected_page == 2 then
+            if period_trends then
+                return {{"Last 7 days", "week"}, {"Last 30 days", "month"}}
+            end
+            return {{"Last 90 days", "quarter"}, {"Last 365 days", "year"}}
+        end
+        return {{"Today", "today"}, {"All time", "overall"}}
+    end
     local function pageLabel()
         if selected_page == 1 then
             return "Model: " .. modelLabel(selected_mode)
         end
-        return ({"Model", "Last 7 + 30 days", "All review times", "Learning analysis"})[selected_page]
+        if selected_page == 2 then
+            return period_trends and "Last 7 + 30 days" or "Last 90 + 365 days"
+        end
+        return pages[selected_page]
     end
     local function pageDots()
         local dots = {}
-        for i = 1, 4 do dots[i] = i == selected_page and "●" or "○" end
+        for i = 1, #pages do dots[i] = i == selected_page and "●" or "○" end
         return table.concat(dots, "  ")
     end
     local function updatePagerOnly()
@@ -2083,13 +3321,22 @@ local function showAccuracyStats(word_filter, from_flashcards)
                 end}},
             }
             if dialog then UIManager:close(dialog) end
-            dialog=minimalDialog(nil,widgets,buttons)
+            dialog=minimalDialog(nil,widgets,buttons,false,owner,
+                owner and owner._fs_compact_word and function(d)
+                    local native=d.onTapClose
+                    local policy=require("flipside_popup_dismiss")
+                    function d:onTapClose(arg,ges,...)
+                        if policy.outside(ges and ges.pos,self.movable and self.movable.dimen) then
+                            if policy.isTop(UIManager,self) then UIManager:close(self) end
+                            return true
+                        end
+                        if native then return native(self,arg,ges,...) end
+                    end
+                end or nil)
         end
         showWord()
         return
     end
-    local pages = {"Model", "Last 7 + 30 days",
-        "All review times", "Learning analysis"}
     local openDialog
     local function requestRedraw()
         -- Multiple quick taps update the selected page synchronously, but
@@ -2106,19 +3353,18 @@ local function showAccuracyStats(word_filter, from_flashcards)
         end)
     end
     openDialog = function()
-        if not summary_snapshot then
-            local fresh, fresh_err = getAccuracySummary(word_filter)
-            if not fresh then
-                minimalInfo("Cannot refresh reviews: " .. tostring(fresh_err))
-                return
-            end
-            summary_snapshot = fresh
+        local fresh, fresh_err = getAccuracySummary(word_filter)
+        if not fresh then
+            minimalInfo("Cannot refresh reviews: " .. tostring(fresh_err))
+            return
         end
-        local stats = summary_snapshot[selected_mode]
-        if not time_snapshots[selected_mode] then
-            time_snapshots[selected_mode] = readStudyTime(selected_mode)
-        end
-        local times = time_snapshots[selected_mode]
+        if fresh ~= summary_snapshot then schedule_snapshot = nil end
+        summary_snapshot = fresh
+        local display_mode = displayedMode()
+        local stats = summary_snapshot[display_mode]
+        -- Clock sync and elapsed study time can change independently of reviews.
+        time_snapshots[display_mode] = readStudyTime(display_mode)
+        local times = time_snapshots[display_mode]
         local unknown_stats = summary_snapshot.unknown
         if schedule_snapshot == nil then
             local ok_schedule, loaded_schedule = pcall(readTodaySchedule)
@@ -2132,21 +3378,21 @@ local function showAccuracyStats(word_filter, from_flashcards)
         local small = math.min(Device.screen:getWidth(), Device.screen:getHeight())
         local height = Device.screen:getHeight()
         -- 80% leaves a large reliable tap-outside target on both sides.
-        local popup_width = math.floor(small * .80)
-        local inner_width = popup_width - 2*(Size.border.window + Size.padding.button) - 8
+        local normal_width = math.floor(small * .80)
         local style = package.loaded["flipside_audit_style"]
         local current_label = pageLabel()
         local function changePage(delta)
             if popup_closed then return end
+            local old_page = selected_page
             selected_page = (selected_page - 1 + delta) % #pages + 1
-            -- Switching between Today/All time and Last 7/30 changes card
-            -- data and requires a single redraw. Moving over the two action
-            -- pages changes ONLY the native pager's label and dots.
-            local old_trends = show_trends
-            if selected_page == 1 then show_trends = false end
-            if selected_page == 2 then show_trends = true end
-            updatePagerOnly()
-            if old_trends ~= show_trends then requestRedraw() end
+            -- Keep the period toggle independent of the model filter and
+            -- retain it when returning to the second page in this popup.
+            show_trends = selected_page == 2 and period_trends
+            if old_page ~= selected_page then
+                body_page = 1
+                updatePagerOnly()
+                requestRedraw()
+            end
         end
         local function activatePage()
             if selected_page == 1 then
@@ -2163,10 +3409,12 @@ local function showAccuracyStats(word_filter, from_flashcards)
                         end
                     end
                     selected_mode = REVIEW_MODE_ORDER[next_index]
+                    body_page = 1
                     updatePagerOnly()
                     requestRedraw()
                 else
                     showModelPicker(function()
+                        body_page = 1
                         updatePagerOnly()
                         requestRedraw()
                     end)
@@ -2174,162 +3422,221 @@ local function showAccuracyStats(word_filter, from_flashcards)
                 return
             end
             if selected_page == 2 then
-                show_trends = not show_trends
+                period_trends = not period_trends
+                show_trends = period_trends
+                body_page = 1
+                updatePagerOnly()
                 requestRedraw()
                 return
             end
-            -- Keep the native statistics popup in UIManager's window stack.
-            -- The selected submenu (All review times / Learning analysis)
-            -- is displayed ABOVE it. Closing that submenu with its X only
-            -- removes the submenu and reveals this same statistics popup,
-            -- with its active page and review model unchanged. This also
-            -- delegates restoration of the e-ink content to UIManager.
+        end
+        local function submenuNavigation(previous)
+            local frame = previous.movable and previous.movable[1]
+            local size = frame and frame:getSize()
+            local actual = frame and frame.dimen
+            local rect = size and {w=size.w,h=size.h,
+                y=actual and actual.y or dashboard_fixed_top}
+            popup_closed = true
+            dialog = nil
+            UIManager:close(previous)
+            local underlying = UIManager:getTopmostVisibleWidget()
+            local returned = false
+            return {fixed_rect=rect, on_close=function()
+                if returned then return end
+                returned = true
+                UIManager:nextTick(function()
+                    if UIManager:getTopmostVisibleWidget() ~= underlying then return end
+                    popup_closed = false
+                    safeUI("return to Statistics", openDialog)
+                end)
+            end}
+        end
+        local function openDashboardAnalysis()
+            -- Replace Statistics, not stack it. Reject taps queued on stale pages.
+            local previous = dialog
             UIManager:nextTick(function()
-                safeUI("open statistics section", function()
+                if popup_closed or selected_page ~= 2 or not previous or dialog ~= previous
+                    or not UIManager:isWidgetShown(previous)
+                    or UIManager:getTopmostVisibleWidget() ~= previous then return end
+                safeUI("open dashboard analysis", function()
                     local bridge = package.loaded["flipside_learning_audit_bridge"]
-                    if selected_page == 3 then
-                        local ok, schedule_now = pcall(readTodaySchedule)
-                        showExactSchedule(ok and schedule_now or nil)
-                    elseif selected_page == 4 and bridge and bridge.showLearningAnalysis then
-                        bridge.showLearningAnalysis()
+                    if bridge and bridge.showLearningAnalysis then
+                        bridge.showLearningAnalysis(submenuNavigation(previous))
                     else
                         minimalInfo("This section is unavailable.", 3)
                     end
                 end)
             end)
         end
-        -- We build once, then compact only if the real measured widget height
-        -- would exceed 87% of the screen. Unlike an estimate, this also handles
-        -- user-selected UI fonts and different Kindle screen resolutions.
-        local popup
-        -- KOReader ButtonDialog may try to scroll its OUTER ButtonTable when
-        -- the _added_widgets (our three report cards) use all available
-        -- vertical space. This dialog has buttons={}, so the outer table has
-        -- ZERO rows. Its getStepScrollGrid() then dereferences a missing
-        -- row offset (seen on Kindle in buttontable.lua:230).
-        --
-        -- Do NOT construct ButtonDialog until the actual text/card widgets
-        -- fit. Merely measuring candidate.movable after ButtonDialog:new is
-        -- too late, because that constructor can already have crashed.
+        local function openDashboardSchedule()
+            local previous = dialog
+            UIManager:nextTick(function()
+                if popup_closed or selected_page ~= 1 or not previous or dialog ~= previous
+                    or not UIManager:isWidgetShown(previous)
+                    or UIManager:getTopmostVisibleWidget() ~= previous then return end
+                safeUI("open dashboard schedule", function()
+                    local ok, fresh = pcall(readTodaySchedule)
+                    if not ok or not fresh then
+                        minimalInfo("Schedule unavailable")
+                        return
+                    end
+                    showExactSchedule(fresh, true, submenuNavigation(previous))
+                end)
+            end)
+        end
+        -- We build once at the configured UI size, including on the Kindle.
+        -- On overflow, measure progressively tighter spacing, not smaller text.
+        -- Never discard schedule rows, compact the scores, or shrink the font.
+        -- Keep a small tap-outside margin and reserve the native dialog chrome
+        -- BEFORE constructing its empty outer ButtonTable (Kindle crash guard).
+        local font_size = require("flipside_ai_batch_typography").SIZE or 17
         local safe_content_height = math.max(1, math.floor(math.min(
-            height * .82,
+            height * .95,
             height - 2 * Size.padding.buttontable
                 - 2 * Size.margin.default
                 - Size.line.medium
                 - 2 * (Size.border.window + Size.padding.button) - 6)))
-        for pass = preferred_pass or 1, 8 do
-            local font_size = math.max(10,(require("flipside_ai_batch_typography").SIZE or 17)-({0,0,1,2,3,3,4,5})[pass])
-            local compactness = ({1,2,2,3,4,5,5,5})[pass]
-            local content = VerticalGroup:new{}
-            local function statsHelp()
-                showAuditWidget(InfoMessage:new{
-                    text = "Statistics shows your real reviews.\n\n"
-                        .. "Today: answers from today.\n"
-                        .. "All time: answers from all days.\n"
-                        .. "Swipe left or right to see recent days, review times "
-                        .. "or Learning Analysis.\n\n"
-                        .. "CRAM practice does not change these review scores.",
-                    show_icon = false,
-                    width_factor = .82,
-                })
-            end
-            local stats_header_width = popup_width
-                - 2 * (Size.border.window + Size.padding.button) - 8
-            content[#content+1] = require("flipside_popup_header").new(
-                "STATISTICS", stats_header_width, statsHelp, 17)
-            -- Included in the existing height preflight, before the native
-            -- ButtonDialog constructor, to avoid the Kindle empty-table crash.
-            if word_filter == nil then
-                local block = accuracyStackedCards(
-                    modelLabel(selected_mode),
-                    show_trends and "LAST 7 DAYS" or "TODAY",
-                    show_trends and "LAST 30 DAYS" or "ALL TIME",
-                    show_trends and stats.week or stats.today,
-                    show_trends and stats.month or stats.overall,
-                    times and (show_trends and times.week or times.today),
-                    times and (show_trends and times.month or times.overall),
-                    selected_mode == "all" and unknown_stats.overall.total or 0,
-                    schedule, popup_width, font_size, compactness)
-                for _, w in ipairs(block) do content[#content+1] = w end
-            else
-                for _, w in ipairs(accuracyWidgets("TODAY",stats.today,nil)) do
-                    content[#content+1] = w
-                end
-                for _, w in ipairs(accuracyWidgets("ALL TIME",stats.overall,nil)) do
-                    content[#content+1] = w
-                end
-            end
-            content[#content+1] = VerticalSpan:new{width=math.max(2,Size.padding.small)}
+        local function buildReport(popup_width, density)
+            density = density or 0
             local row_width = popup_width - 2*(Size.border.window + Size.padding.button) - 8
-            local rule = LineWidget:new{dimen=Geom:new{
-                w=row_width,h=math.max(1,Size.line.thin)},
-                background=Blitbuffer.COLOR_GRAY}
-            content[#content+1] = rule
-            local pager_h = math.max(48, Device.screen:scaleBySize(44))
-            local controls = ButtonTable:new{
-                width = row_width,
-                buttons = {{
-                    {text=current_label,id="audit_current_section",
-                        width=row_width,height=pager_h,
-                        font_face=style.name(),font_size=font_size,
-                        font_bold=false,callback=activatePage},
-                }},
+            local header = require("flipside_popup_header").new(
+                "STATISTICS", row_width, nil, font_size)
+            local function makeBody(width, page_height, index)
+                if selected_page == 1 then
+                    return accuracyNativeDashboard("TODAY", "ALL TIME",
+                        stats.today, stats.overall,
+                        times and times.today, times and times.overall,
+                        display_mode == "all" and unknown_stats.overall.total or 0,
+                        schedule, width, font_size, density, page_height, index,
+                        openDashboardSchedule)
+                end
+                local periods = dashboardPeriods()
+                local first, second = periods[1], periods[2]
+                return accuracyNativeDashboard(
+                    first[1]:upper(), second[1]:upper(),
+                    stats[first[2]], stats[second[2]],
+                    times and times[first[2]], times and times[second[2]],
+                    0, nil, width, font_size, density, page_height, index, nil,
+                    openDashboardAnalysis)
+            end
+            local body = makeBody(popup_width)[1]
+            local probe = require("ui/widget/textwidget"):new{
+                text=current_label, face=style.face(font_size), bold=false,
             }
-            content[#content+1] = controls
-            -- Use a native TextWidget with setText: no TextBoxWidget reflow
-            -- or construction of a new dialog when the active dot changes.
+            -- Preserve the compact period/model selector below the gray action.
+            local button_height = probe:getSize().h + 2*math.max(1,math.floor(font_size*.08))
+            if probe.free then probe:free() end
+            local control_button = require("ui/widget/button"):new{
+                text=current_label,id="audit_current_section",
+                width=row_width,height=button_height,
+                padding_h=0,padding_v=0,bordersize=0,radius=0,
+                text_font_face=style.name(),text_font_size=font_size,
+                text_font_bold=false,callback=activatePage,avoid_text_truncation=true,
+            }
+            local controls = control_button
             local dots_widget = require("ui/widget/textwidget"):new{
                 text=pageDots(),
-                face=Font:getFace(style.name(), math.max(13, font_size-2)),
+                face=style.face(math.max(13, font_size-5)),
                 bold=false,
             }
             dots_widget.not_focusable = true
             local dots_box = require("ui/widget/container/centercontainer"):new{
-                dimen=Geom:new{w=row_width,h=dots_widget:getSize().h},
-                dots_widget,
+                dimen=Geom:new{w=row_width,h=dots_widget:getSize().h}, dots_widget,
             }
-            content[#content+1] = dots_box
-            content.not_focusable = true
-            -- Measure BEFORE ButtonDialog:new.  With buttons={} the native
-            -- dialog cannot scroll a tall title/_added_widgets area safely.
-            -- This is what failed on the user's Kindle, not the SQLite data.
-            local content_height = content:getSize().h
-            if content_height > safe_content_height then
-                -- Keep trying a smaller version without constructing the
-                -- oversized native dialog (the constructor is the crash).
-                if content.free then content:free() end
-            else
-            local candidate = ButtonDialog:new{
-                width=popup_width,buttons={},_added_widgets={content},
-                -- Keep native touch-outside dismissal and background repaint.
-                dismissable=true,use_info_style=true,
-                info_padding=0,info_margin=0,
-                tap_close_callback=function() popup_closed=true end,
+            local footer = VerticalGroup:new{
+                VerticalSpan:new{width=math.max(1,math.floor(font_size*.16))},
             }
-            local measured = candidate.movable[1]:getSize().h
-            if measured <= height * .87 then
-                if popup and popup.widget ~= candidate and popup.widget.free then
-                    popup.widget:free()
-                end
-                popup = {widget=candidate,height=measured,pass=pass,
-                    controls=controls,dots=dots_widget,dots_box=dots_box}
-                break
-            elseif not popup or measured < popup.height then
-                if popup and popup.widget.free then popup.widget:free() end
-                popup = {widget=candidate,height=measured,pass=pass,
-                    controls=controls,dots=dots_widget,dots_box=dots_box}
-            elseif candidate.free then
-                candidate:free()
-            end
-            end -- passed preflight: the outer zero-row ButtonTable cannot overflow
+            footer[#footer+1] = controls
+            footer[#footer+1] = dots_box
+            local body_limit = safe_content_height - header:getSize().h - footer:getSize().h
+            return {width=popup_width, row_width=row_width, header=header, body=body,
+                footer=footer, body_limit=body_limit, makeBody=makeBody,
+                controls=controls, control_button=control_button, dots=dots_widget, dots_box=dots_box}
         end
-        if not popup then
-            -- Fail gracefully if even the compact report cannot fit. Never
-            -- trigger native empty-table scrolling or alter review data.
-            warn("Stats popup too tall for Kindle screen", safe_content_height)
-            minimalInfo("This screen is too small for the statistics panel. Try a smaller UI font.", 8)
+        local function releaseReport(report)
+            for _, w in ipairs({report.header, report.body, report.footer}) do
+                if w.free then w:free() end
+            end
+        end
+        local report = buildReport(normal_width)
+        -- First grow vertically. If still needed, use more of the screen width
+        -- to avoid wrapping, but keep an outside-tap margin on each side.
+        local wide_width = math.floor(Device.screen:getWidth() * .92)
+        if report.body:getSize().h > report.body_limit and wide_width > normal_width then
+            releaseReport(report)
+            report = buildReport(wide_width)
+        end
+        if report.body_limit < 1 then
+            releaseReport(report)
+            warn("Statistics header/footer exceed screen", safe_content_height)
+            minimalInfo("This screen cannot fit the statistics controls.", 8)
             return
         end
+        -- Preserve normal spacing whenever it fits; on smaller displays only
+        -- tighten leading, card padding and the footer's excess whitespace.
+        local density = 0
+        while report.body:getSize().h > report.body_limit and density < 3 do
+            density = density + 1
+            local width = report.width
+            releaseReport(report)
+            report = buildReport(width, density)
+        end
+        local page_count = 1
+        local page_hint
+        if report.body:getSize().h > report.body_limit then
+            -- No ScrollableContainer: exceptionally large fonts or tiny
+            -- screens get vertical body pages; horizontal swipes retain the
+            -- two Statistics sections. Reserve the hint's real height.
+            local hint = require("ui/widget/textwidget"):new{
+                text="↑ ↓  1/2", face=style.face(font_size), bold=false,
+            }
+            local limit = report.body_limit - hint:getSize().h
+            if hint.free then hint:free() end
+            local pages, count, index = report.makeBody(report.width, limit, body_page)
+            if not pages then
+                releaseReport(report)
+                warn("Statistics screen too small for a single report row", limit)
+                minimalInfo("This screen cannot fit the statistics controls.", 8)
+                return
+            end
+            if report.body.free then report.body:free() end
+            report.body = pages[1]
+            page_count, body_page = count, index
+            local label = require("ui/widget/textwidget"):new{
+                text=string.format("↑ ↓  %d/%d", body_page, page_count),
+                face=style.face(font_size), bold=false,
+            }
+            page_hint = require("ui/widget/container/centercontainer"):new{
+                dimen=Geom:new{w=report.row_width,h=label:getSize().h}, label,
+            }
+        else
+            body_page = 1
+        end
+        local content = VerticalGroup:new{report.header, report.body}
+        if page_hint then table.insert(content, page_hint) end
+        table.insert(content, report.footer)
+        content.not_focusable = true
+        if content:getSize().h > safe_content_height then
+            if content.free then content:free() end
+            warn("Statistics content exceeded measured safe height", safe_content_height)
+            minimalInfo("This screen cannot fit the statistics controls.", 8)
+            return
+        end
+        local candidate = ButtonDialog:new{
+            width=report.width,buttons={},_added_widgets={content},
+            dismissable=true,use_info_style=true,
+            info_padding=0,info_margin=0,
+            tap_close_callback=function() popup_closed=true end,
+        }
+        local measured = candidate.movable[1]:getSize().h
+        if measured > height then
+            if candidate.free then candidate:free() end
+            warn("Statistics native dialog exceeded screen", measured)
+            minimalInfo("This screen cannot fit the statistics controls.", 8)
+            return
+        end
+        local popup = {widget=candidate,height=measured,
+            controls=report.controls,control_button=report.control_button,dots=report.dots,dots_box=report.dots_box}
         if dialog then UIManager:close(dialog) end
         dialog = popup.widget
         -- Keep the same top edge across Statistics pages even if another
@@ -2338,17 +3645,32 @@ local function showAccuracyStats(word_filter, from_flashcards)
         local natural_top = math.floor((height - popup.height) / 2)
         if popup_fixed_top == nil then popup_fixed_top = natural_top end
         local pinned_top = math.max(0, math.min(popup_fixed_top, height - popup.height))
-        -- Within FlipSide, center each measured page in the review area.
-        -- Outside the deck keep the previous pinned-top gesture behavior.
-        local centered = require("flipside_review_popup_position").centerNative(dialog, height)
-        if not centered and dialog.movable and dialog.movable.setMovedOffset then
-            dialog.movable:setMovedOffset(Geom:new{
-                x = 0, y = pinned_top - natural_top,
-            })
+        local position = require("flipside_review_popup_position")
+        if selected_page <= 2 and dialog.movable and dialog.movable.setMovedOffset then
+            -- Keep the dashboard's top edge constant across period/model changes.
+            -- Clamp to the existing safe review band rather than recentering a
+            -- shorter empty state or the page without Today's schedule.
+            local api = package.loaded["flipside_flashcards_menu_api"]
+            local bounds
+            if api and type(api.getMenuSafeBounds)=="function" then
+                local ok, rect=pcall(api.getMenuSafeBounds)
+                if ok then bounds=rect end
+            end
+            local first,last=0,height
+            if type(bounds)=="table" and type(bounds.y)=="number" and type(bounds.h)=="number" then
+                local lo,hi=math.max(0,math.ceil(bounds.y)),math.min(height,math.floor(bounds.y+bounds.h))
+                if hi-lo>=popup.height then first,last=lo,hi end
+            end
+            if not dashboard_fixed_top then
+                dashboard_fixed_top=math.max(first,math.min(natural_top,last-popup.height))
+            end
+            local top=math.max(first,math.min(dashboard_fixed_top,last-popup.height))
+            dialog.movable:setMovedOffset(Geom:new{x=0,y=top-natural_top})
+        elseif not position.centerNative(dialog,height) and dialog.movable and dialog.movable.setMovedOffset then
+            dialog.movable:setMovedOffset(Geom:new{x=0,y=pinned_top-natural_top})
         end
-        preferred_pass = popup.pass
         navigator_row = popup.controls
-        navigator_label = navigator_row:getButtonById("audit_current_section")
+        navigator_label = popup.control_button or navigator_row:getButtonById("audit_current_section")
         navigator_dots = popup.dots
         navigator_dots_box = popup.dots_box
         -- Keep the card visible behind the pinned Statistics panel.
@@ -2379,6 +3701,14 @@ local function showAccuracyStats(word_filter, from_flashcards)
             elseif ges.direction == "east" then
                 changePage(-1)
                 return true
+            elseif page_count > 1 and (ges.direction == "north" or ges.direction == "south") then
+                local delta = ges.direction == "north" and 1 or -1
+                local next_page = math.max(1, math.min(page_count, body_page + delta))
+                if next_page ~= body_page then
+                    body_page = next_page
+                    requestRedraw()
+                end
+                return true
             end
             return false
         end
@@ -2387,7 +3717,7 @@ local function showAccuracyStats(word_filter, from_flashcards)
     openDialog()
 end
 
-local function minimalMenu(title, items, on_select, on_hold)
+local function minimalMenu(title, items, on_select, on_hold, navigation)
     local opts = {
         title = title,
         item_table = items,
@@ -2395,6 +3725,12 @@ local function minimalMenu(title, items, on_select, on_hold)
         is_borderless = true,
         is_popout = false,
         onMenuSelect = on_select,
+        fixed_rect = navigation and navigation.fixed_rect,
+        learning_grid = navigation and navigation.learning_grid,
+        category_progress = navigation and navigation.category_progress,
+        category_width = navigation and navigation.category_width,
+        category_parent = navigation and navigation.category_parent,
+        on_close = navigation and navigation.on_close,
     }
     if on_hold then opts.onMenuHold = on_hold end
     -- Preserve onMenuSelect/onMenuHold, selection and counters. Replace
@@ -2431,7 +3767,45 @@ end
 
 local function showCategory(plugin, DB, kind, cards, dashboard, on_data_changed)
     if type(cards) ~= "table" or #cards == 0 then
-        showAuditWidget(InfoMessage:new{text = _("No words in this category."), timeout = 3})
+        local notice = InfoMessage:new{text = _("No words in this category."), timeout = 3}
+        -- Empty categories use a native InfoMessage, not the regional list
+        -- adapter. Keep the same notice, timeout and concealed dashboard,
+        -- but invalidate the exact two panels on e-ink, including on timeout.
+        if dashboard and dashboard._fs_panel_rect and Device.hasEinkScreen
+                and Device:hasEinkScreen() and UIManager:isWidgetShown(dashboard) then
+            notice._fs_explicit_owner = dashboard
+            notice._fs_category_parent = dashboard
+            local function region()
+                if not UIManager:isWidgetShown(dashboard) then return nil end
+                local a = dashboard._fs_panel_rect
+                if not a then return nil end
+                local b = notice.movable and notice.movable.dimen
+                -- Before the first paint the native notice schedules its own
+                -- measured UI refresh. The parent bounds suffice for erasing
+                -- the dashboard at this point.
+                if not b or not b.x or not b.y or not b.w or not b.h
+                        or b.w <= 0 or b.h <= 0 then return a end
+                local x, y = math.min(a.x,b.x), math.min(a.y,b.y)
+                return Geom:new{x=x,y=y,w=math.max(a.x+a.w,b.x+b.w)-x,
+                    h=math.max(a.y+a.h,b.y+b.h)-y}
+            end
+            notice._fs_category_region = region
+            local native_close = notice.onCloseWidget
+            notice.onCloseWidget = function(self, ...)
+                local r = region()
+                if r then
+                    -- Native CloseWidget precedes stack removal. Tell the
+                    -- retained dashboard not to enqueue a fullscreen repaint
+                    -- when it becomes visible again. The native notice still
+                    -- cancels its timeout and runs its original close hooks.
+                    dashboard._fs_category_return_region = r
+                    self.no_refresh_on_close = true
+                    UIManager:setDirty('all','ui',r)
+                end
+                if native_close then return native_close(self, ...) end
+            end
+        end
+        showAuditWidget(notice)
         return
     end
     local list
@@ -2586,11 +3960,11 @@ local function showCategory(plugin, DB, kind, cards, dashboard, on_data_changed)
             showAuditWidget(choices)
         end
         local buttons = {
-            {{text = _("Close"), callback = function() UIManager:close(dialog) end}},
+            {{id = "fs_close", text = _("Close"), callback = function() UIManager:close(dialog) end}},
         }
         if can_delete then
             table.insert(buttons, 1, {{
-                text = selected[card.word] and _("Deselect") or _("Select"),
+                id = "fs_select", text = selected[card.word] and _("Deselect") or _("Select"),
                 callback = function()
                     safeUI("toggle selection", function()
                         selected[card.word] = not selected[card.word] or nil
@@ -2600,29 +3974,57 @@ local function showCategory(plugin, DB, kind, cards, dashboard, on_data_changed)
                 end,
             }})
         end
-        table.insert(buttons, 1, {{text = "Review accuracy", callback = function()
-            safeUI("word review statistics", function() showAccuracyStats(card.word) end)
+        table.insert(buttons, 1, {{id = "fs_accuracy", text = "Review accuracy", callback = function()
+            safeUI("word review statistics", function() showAccuracyStats(card.word, nil, dialog) end)
         end}})
-        table.insert(buttons, 1, {{text = "Reset reviews", callback = function()
+        table.insert(buttons, 1, {{id = "fs_reset", text = "Reset reviews", callback = function()
             safeUI("reset options", showResetOptions)
         end}})
-        table.insert(buttons, {{text = _("Delete word…"), callback = function()
+        table.insert(buttons, {{id = "fs_delete", text = _("Delete word…"), callback = function()
             safeUI("delete confirmation", function()
-                UIManager:close(dialog)
-                showAuditWidget(ConfirmBox:new{
-                    text = string.format(_("Delete '%s' from Vocabulary Builder?"), card.word),
+                local owner = dialog
+                local policy = require("flipside_popup_dismiss")
+                -- Keep the live details panel painted underneath the modal.
+                -- A second tap must not create another confirmation.
+                if not UIManager:isWidgetShown(owner) or not policy.isTop(UIManager, owner) then return end
+                local rect = owner.movable and owner.movable.dimen
+                if not rect or not rect.x or not rect.y or not rect.w or not rect.h then return end
+                local inset = math.max(2, math.floor(rect.w*.035))
+                local safe = {x=rect.x+inset,y=rect.y+inset,w=rect.w-2*inset,h=rect.h-2*inset,
+                    alternatives={{x=rect.x,y=rect.y,w=rect.w,h=rect.h}}}
+                local confirmed = false
+                local options = {
+                    text = string.format(_("Delete '%s' from FlipSide?"), card.word),
                     ok_text = _("Delete"),
+                    cancel_text = _("Cancel"),
+                    dismissable = true, modal = true,
                     ok_callback = function()
-                        safeUI("delete word", function()
-                            -- DB.remove schedules a refresh of the same open
-                            -- category and dashboard after its confirmed write.
-                            removeWord(card.word)
+                        if confirmed then return end
+                        confirmed = true
+                        -- Native ConfirmBox closes itself AFTER the callback.
+                        -- Do not close its owner until the child is gone.
+                        UIManager:nextTick(function()
+                            safeUI("delete word", function()
+                                if not UIManager:isWidgetShown(owner) or not policy.isTop(UIManager, owner) then return end
+                                if removeWord(card.word) then UIManager:close(owner) end
+                            end)
                         end)
                     end,
-                })
+                }
+                local confirmation = require("flipside_dialog_design").fitReviewConfirm(options, safe, true)
+                if not confirmation then
+                    -- Never display an oversized destructive confirmation.
+                    local notice = InfoMessage:new{text=_("Not enough space to confirm deletion."),timeout=3}
+                    notice._fs_explicit_owner=owner; notice.modal=true
+                    showAuditWidget(notice)
+                    return
+                end
+                confirmation._fs_explicit_owner = owner
+                confirmation.modal = true
+                showAuditWidget(confirmation)
             end)
         end}})
-        dialog = minimalDialog(card.word, detailText(card), buttons)
+        dialog = wordDetailsDialog(card, buttons, list)
     end
 
     -- SortWidget is for rearranging items, not opening vocabulary entries.
@@ -2779,7 +4181,11 @@ local function showCategory(plugin, DB, kind, cards, dashboard, on_data_changed)
                 updateList()
             end)
             return true
-        end)
+        end, not quick_delete and {
+            category_progress = true,
+            category_parent = dashboard,
+            category_width = dashboard and dashboard._fs_panel and dashboard._fs_panel:getSize().w,
+        } or nil)
     showAuditWidget(list)
 end
 
@@ -2844,6 +4250,11 @@ local function showManualSync(refresh_dashboard)
         showAuditWidget(help)
     end
     local function exportData()
+        local activity=package.loaded["flipside_activity_stats_v7"]
+        if type(activity)~="table" or type(activity.recoverCalendar)~="function"
+                or activity.recoverCalendar(true)~=true then
+            error("Calendar recovery incomplete; review-history export cancelled.")
+        end
         if not replayJournal() then
             showAuditWidget(InfoMessage:new{
                 text = "Export cancelled: pending local reviews could not be saved."})
@@ -3056,6 +4467,11 @@ local function cloudServer(plugin, folder_override, use_override)
 end
 
 local function cloudMakeSnapshot(destination)
+    local activity = package.loaded["flipside_activity_stats_v7"]
+    if type(activity) ~= "table" or type(activity.recoverCalendar) ~= "function"
+            or activity.recoverCalendar(true) ~= true then
+        return nil, "Calendar recovery incomplete; review-history upload cancelled."
+    end
     if not replayJournal() then
         return nil, "Pending local review entries could not be persisted."
     end
@@ -3107,12 +4523,16 @@ end
 -- even parsing a remote file. A malformed HTTP 200 is rejected without upload.
 -- Retain KOReader's ETag collision handling with a bounded retry loop.
 local function cloudSyncNow(plugin, refresh_dashboard, silent, completion)
+    pcall(function() require("lib.sync.flipside_study_clock_sync").note("statistics_sync_begin") end)
     -- One-shot callback: the coordinator only advances when upload has
     -- actually finished, never merely when the provider was started.
     local completion_called = false
     local function complete(ok, detail)
         if completion_called then return end
         completion_called = true
+        pcall(function()
+            require("lib.sync.flipside_study_clock_sync").note(ok and "statistics_stage_complete" or "statistics_stage_failed")
+        end)
         if completion then
             local success, reason = pcall(completion, ok, detail)
             if not success then warn("Cloud sync completion callback:", reason) end
@@ -3175,9 +4595,13 @@ local function cloudSyncNow(plugin, refresh_dashboard, silent, completion)
             os.remove(incoming_path)
             local code, etag = provider.downloadFile(
                 server.url:gsub("/+$", "") .. "/" .. basename, incoming_path)
-            local missing = code == 404
-                or (server.type == "dropbox" and code == 409)
-                or (server.type == "ftp" and code == 550)
+            local missing = code == 404 or (server.type == "ftp" and code == 550)
+            if server.type == "dropbox" and code == 409 then
+                local f = io.open(incoming_path, "rb")
+                local body = f and f:read(8192) or ""
+                if f then f:close() end
+                missing = body:match('"error_summary"%s*:%s*"path/not_found') ~= nil
+            end
             if code ~= 200 and not missing then
                 return false, "Download failed (HTTP " .. tostring(code)
                     .. "). Check the cloud account and folder."
@@ -3185,6 +4609,10 @@ local function cloudSyncNow(plugin, refresh_dashboard, silent, completion)
             if code == 200 then
                 -- Both sides contain the exact same verified history: avoid
                 -- re-importing SQL rows and uploading the same file.
+                -- Download can yield to timers/reviews. Refresh before the
+                -- equality shortcut so it cannot acknowledge a stale snapshot.
+                local current, current_err = cloudMakeSnapshot(CLOUD_FILE)
+                if not current then return false, tostring(current_err) end
                 local same = require("lib.sync.flipside_sync_utils").sameFile(
                     incoming_path, CLOUD_FILE)
                 if same then
@@ -3232,7 +4660,17 @@ local function cloudSyncNow(plugin, refresh_dashboard, silent, completion)
     local function executeTransfer()
         -- Keep I/O outside the current input handler, as KOReader itself does.
         require("lib.sync.flipside_sync_utils").runTransfer(provider,function(provider)
-            local ok, success, added, updated = pcall(perform, provider)
+            local ok, success, added, updated = pcall(function()
+                local succeeded, new_count, changed_count = perform(provider)
+                if succeeded then
+                    local clock = require("lib.sync.flipside_study_clock_sync")
+                    clock.note("review_history_complete")
+                    assert(clock.sync(provider, server) == true, "Study clock sync incomplete")
+                else
+                    pcall(function() require("lib.sync.flipside_study_clock_sync").note("review_history_failed") end)
+                end
+                return succeeded, new_count, changed_count
+            end)
             if not ok then
                 reportFailure(success)
                 return
@@ -3333,7 +4771,7 @@ local function showCloudSync(plugin, refresh_dashboard)
     showAuditWidget(dialog)
 end
 
-showDashboard = function(plugin, DB)
+showDashboard = function(plugin, DB, navigation)
     local ok, cards = pcall(readAllCards, DB)
     if not ok then
         warn("Could not read vocabulary:", cards)
@@ -3353,8 +4791,7 @@ showDashboard = function(plugin, DB)
     end
 
     local function dashboardItems()
-        local rows = {{text = "Review accuracy", category = "review_stats"},
-            {text = "Study calendar", category = "streak_calendar"}}
+        local rows = {}
         for _, key in ipairs(CATEGORY_ORDER) do
             rows[#rows + 1] = {
                 text = orderLabel(key),
@@ -3390,32 +4827,27 @@ showDashboard = function(plugin, DB)
             screen:updateItems()
         end
     end
+    local prior_dashboard, prior_refresh = active_dashboard, active_dashboard_refresh
+    local menu_navigation = {learning_grid=true, fixed_rect=navigation and navigation.fixed_rect,
+        on_close=navigation and function()
+            if active_dashboard == screen then
+                active_dashboard, active_dashboard_refresh = prior_dashboard, prior_refresh
+            end
+            navigation.on_close()
+        end}
     active_dashboard_refresh = refreshDashboardCounters
-    screen = minimalMenu(_("Learning analysis"), dashboardItems(),
+    screen = minimalMenu(_("CARD STATUS"), dashboardItems(),
         function(menu_widget, item)
             safeUI("dashboard category", function()
                 if type(item) ~= "table" or item.select_enabled == false
                     or not item.category then return end
-                if item.category == "review_stats" then
-                    showAccuracyStats(nil)
-                    return
-                end
-                if item.category == "streak_calendar" then
-                    local bridge = package.loaded["flipside_learning_audit_bridge"]
-                    if bridge and bridge.showStudyCalendar then bridge.showStudyCalendar() end
-                    return
-                end
                 local bucket = buckets[item.category]
-                if type(bucket) ~= "table" or #bucket == 0 then
-                    showAuditWidget(InfoMessage:new{
-                        text = _("No words in this category."), timeout = 3,
-                    })
-                    return
-                end
+                -- Both populated and empty categories share the same exact
+                -- dashboard ownership and regional transition policy.
                 showCategory(plugin, DB, item.category, bucket, screen, refreshDashboardCounters)
             end)
             return true
-        end)
+        end, nil, menu_navigation)
     active_dashboard = screen
     showAuditWidget(screen)
     -- Cloud transfers are now triggered explicitly in Appearance > Sync settings
@@ -3429,9 +4861,11 @@ local pending = setmetatable({}, {__mode = "k"})
 -- Flashcards explicitly mark the current answer phase for the duration of a
 -- synchronous committed review. Native list reviews remain unidentified.
 local activeAnswerModes = {}
-local function markAnswerMode(word, mode)
+local function markAnswerMode(word, mode, event_key)
     if trimWord(word) then
-        activeAnswerModes[word] = normalizeReviewMode(mode)
+        local key = event_key or nextKey(true)
+        activeAnswerModes[word] = {mode=normalizeReviewMode(mode), key=key}
+        return key
     end
 end
 local function clearAnswerMode(word)
@@ -3451,12 +4885,12 @@ local function wrapStatsUndo()
     if bridge.undoReview == statsUndoWrapper then return end
     local original = bridge.undoReview
     statsUndoOriginal = original
-    statsUndoWrapper = function(word, stamp, ...)
-        local results = {original(word, stamp, ...)}
+    statsUndoWrapper = function(word, stamp, identity, ...)
+        local results = {original(word, stamp, identity, ...)}
         -- External callers of Stats.undoReview still correct Learning Audit.
         -- Our own bridge sets the guard to avoid undoing two matching events.
         if not suppressStatsAuditUndo and results[1] ~= false and results[1] ~= nil then
-            local reverted = undoAttempt(word, stamp)
+            local reverted = undoAttempt(word, stamp, identity)
             if not reverted then
                 warn("Stats Undo did not find a matching Learning Audit event:", word, stamp)
             end
@@ -3468,13 +4902,26 @@ local function wrapStatsUndo()
 end
 wrapStatsUndo()
 
-local function notifyBothUndoHistories(word, stamped)
+local function notifyBothUndoHistories(word, stamped, identity)
     -- Undo affects only a committed attempt. We do not accept an absent stamp
     -- because guessing would accidentally remove an older review.
     if not trimWord(word) or not tonumber(stamped) then
         return false, "missing word or committed timestamp"
     end
-    local corrected = undoAttempt(word, stamped)
+    if identity ~= nil and (type(identity) ~= "string" or not identity:match("^review%-v1:[%w:%-]+$")) then
+        return false, "invalid exact review identity"
+    end
+    local corrected = undoAttempt(word, stamped, identity)
+    if identity and corrected ~= true then
+        -- The activity-only copy can survive an Audit write failure. Recover
+        -- that verified answer before retrying, without guessing a rating.
+        local activity = package.loaded["flipside_activity_stats_v7"]
+        if activity and type(activity.recoverCalendar)=="function" then
+            local ok, saved = pcall(activity.recoverCalendar, true)
+            if ok and saved == true then corrected = undoAttempt(word, stamped, identity) end
+        end
+        if corrected ~= true then return false, "Exact review Undo is pending" end
+    end
     -- The user may still have an older Vocabulary Builder Activity Stats patch
     -- installed. That patch can overwrite vocabulary_builder_stats (v7 -> v6)
     -- after FlipSide loads. Never trust that shared bridge for FlipSide Undo:
@@ -3484,7 +4931,7 @@ local function notifyBothUndoHistories(word, stamped)
     if type(stats) ~= "table" or type(stats.undoReview) ~= "function" then
         return false, "FlipSide Activity Stats v7 handler is unavailable"
     end
-    local called, result, detail = pcall(stats.undoReview, word, stamped)
+    local called, result, detail = pcall(stats.undoReview, word, stamped, identity)
     local stats_ok = called and result == true
     if stats_ok and type(stats.flush) == "function" then
         local flushed, saved = pcall(stats.flush)
@@ -3550,6 +4997,108 @@ auditBridge.showReviewSchedule = function()
     return safeUI("Review schedule shortcut", function()
         showExactSchedule(readTodaySchedule())
     end)
+end
+-- Read-only card overlay. Use the same in-memory merged records and classifier
+-- as readAllCards, keyed by the actual flashcard, not the AI display spelling.
+auditBridge.showCompactWordDetails = function(word, owner, review_mode)
+    if type(word)~="string" or word=="" or not owner then return nil end
+    local policy=require("flipside_popup_dismiss")
+    if not UIManager:isWidgetShown(owner) or not policy.isTop(UIManager,owner) then return nil end
+    -- Reuse the meaning viewer's selected, clipped template interior,
+    -- not the variable height of the current definition.
+    local screen=Device.screen:getSize()
+    local sw,sh=screen.w,screen.h
+    local margin=math.max(2,math.floor(math.min(sw,sh)*.02+.5))
+    local frame=owner._fs_word_statistics_frame
+    local left,right,top,bottom=margin,sw-margin,margin,sh-margin
+    local center_x,center_y=sw/2,sh/2
+    if frame then
+        if type(frame.x)~="number" or type(frame.y)~="number"
+                or type(frame.w)~="number" or type(frame.h)~="number"
+                or frame.w<=0 or frame.h<=0 then return nil end
+        left=math.max(0,math.ceil(frame.x)); right=math.min(sw,math.floor(frame.x+frame.w))
+        top=math.max(0,math.ceil(frame.y)); bottom=math.min(sh,math.floor(frame.y+frame.h))
+        center_x,center_y=(left+right)/2,(top+bottom)/2
+    else
+        -- Center on screen, reducing height symmetrically to protect controls.
+        local api=package.loaded.flipside_flashcards_menu_api
+        if api and type(api.getMenuSafeBounds)=="function" then
+            local ok,band=pcall(api.getMenuSafeBounds)
+            if ok and band and type(band.y)=="number" and type(band.h)=="number" then
+                top=math.max(top,math.ceil(band.y)+margin)
+                bottom=math.min(bottom,math.floor(band.y+band.h)-margin)
+            end
+        end
+        -- An exceptionally displaced band cannot contain screen center.
+        -- Prefer containment over covering controls in that case.
+        if center_y<=top or center_y>=bottom then center_y=(top+bottom)/2 end
+    end
+    local available=math.floor(2*math.min(center_y-top,bottom-center_y))
+    local available_w=math.floor(2*math.min(center_x-left,right-center_x))
+    if available<=0 or available_w<=0 then return nil end
+    -- Preserve the reference proportions and measured font fitting; shrink
+    -- the shell only as needed. Include the dots in the measured envelope.
+    local w=math.min(math.floor(sw*614/709+.5),available_w,math.floor(available*614/378))
+    local body_h,footer_h,h
+    while w>0 do
+        body_h=math.floor(w*334/614+.5)
+        footer_h=math.max(1,math.floor(w*44/614+.5))
+        h=body_h+footer_h
+        if h<=available then break end
+        w=w-1
+    end
+    if w<1 or h<1 then return nil end
+    local rect={x=math.floor(center_x-w/2),y=math.floor(center_y-h/2),w=w,h=h,
+        footer_h=footer_h,grid_max_h=available,center_y=center_y}
+    local child
+    safeUI("compact word details",function()
+        local strategy=type(review_mode)=="table" and review_mode.strategy or nil
+        local mode=normalizeReviewMode(type(review_mode)=="table" and review_mode.mode or review_mode)
+        if strategy=="adaptive" or mode:match("^adaptive_") then mode="adaptive" end
+        local labels={meaning="Meaning Recall",contextual="Contextual Retrieval",sentence="Sentence Card",adaptive="Adaptive"}
+        -- One merged, visible snapshot for every page. Switching pages never
+        -- calls the review provider, changes the scheduler, or writes state.
+        local events,err=syncCollect(word,true)
+        if not events then warn("Compact word history unavailable",err);return end
+        local records={meaning=newRecord(),contextual=newRecord(),sentence=newRecord(),adaptive=newRecord(),unknown=newRecord()}
+        for _,ev in ipairs(events) do
+            if syncIsVisible(ev) then
+                local key=normalizeReviewMode(ev.review_mode)
+                if key:match("^adaptive_") then key="adaptive" end
+                updateRecord(records[key],ev.review_time,ev.got==1)
+            end
+        end
+        local pages={}
+        local function addPage(key,active)
+            local label=labels[key] or "Unclassified"
+            if active and strategy=="off" and key=="unknown" then
+                -- Off and older untagged answers share the same stored tag.
+                label="Original / unknown"
+            end
+            local record=records[key]
+            pages[#pages+1]={word=word,record=record,category=classify(record),model_label=label}
+        end
+        addPage(mode,true) -- always open on the current presentation
+        for _,key in ipairs{"meaning","contextual","sentence","adaptive"} do
+            if key~=mode and records[key].total>0 then addPage(key,false) end
+        end
+        -- Stable column order, independent of which presentation opened the
+        -- dialog. Only compare concrete modes with real visible answers.
+        local comparison={}
+        for _,key in ipairs{"meaning","contextual","sentence","adaptive"} do
+            if records[key].total>0 then
+                comparison[#comparison+1]={key=key,label=labels[key],record=records[key]}
+            end
+        end
+        if #comparison>=2 then
+            pages[#pages+1]={word=word,comparison=comparison}
+        end
+        -- Untagged history is not evidence of any particular historical mode.
+        -- Preserve it in the existing aggregate statistics, not this selector.
+        child=wordDetailsDialog(pages[1],{},owner,rect,pages)
+        if not child then warn("Compact word details cannot fit standard screen envelope") end
+    end)
+    return child
 end
 -- Public read-only bridge for CRAM's seven-day recurring-error selection.
 -- Use the SAME merged/visible dated events as Learning Analysis (local +
@@ -3804,16 +5353,21 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
         end
     end
     local function readHistory()
-        local history={days={},count={},evidence={},checkpoints={},additions={},sync_days={}}
-        local stats=package.loaded["flipside_stats_bridge"]
-        -- Flush FIRST; otherwise a new review is absent from the first SQL
-        -- query and can make the current streak appear to break temporarily.
-        if type(stats)=="table" and type(stats.flush)=="function" then
-            pcall(stats.flush)
+        local history={days={},count={},estimated={},unresolved={},evidence={},checkpoints={},additions={},sync_days={}}
+        local stats=package.loaded["flipside_activity_stats_v7"]
+        -- Recover from durable evidence before reading days, even if a prior
+        -- activity flush was lost. Prefer our own bridge over legacy patches.
+        local ok, ready = false, false
+        if type(stats)=="table" and type(stats.recoverCalendar)=="function" then
+            ok, ready = pcall(stats.recoverCalendar)
         end
+        history.incomplete = not ok or ready ~= true
+        local recorder=stats
+        stats=package.loaded["flipside_stats_bridge"]
         local today=dateKey(os.time())
         local rows=sqlRead(activity_file,
             "SELECT day_key, source FROM activity_days ORDER BY day_key;")
+        if not rows then history.incomplete=true end
         if rows and rows.day_key then
             for i,key in ipairs(rows.day_key) do
                 if validKey(key) and key<=today then
@@ -3825,17 +5379,48 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
         rows=sqlRead(activity_file,
             "SELECT day_key, event_type, COUNT(*) AS n FROM activity_events "
             .. "WHERE event_type IN ('review','add') GROUP BY day_key,event_type;")
+        if not rows then history.incomplete=true end
         if rows and rows.day_key then
             for i,key in ipairs(rows.day_key) do
                 if validKey(key) and key<=today then
                     if rows.event_type and rows.event_type[i]=="review" then
-                        history.count[key]=tonumber(rows.n and rows.n[i]) or 0
+                        -- Day markers remain compatible with legacy history.
+                        -- The raw local count is not an exact merged review count.
                         history.days[key]=true
                     elseif rows.event_type and rows.event_type[i]=="add" then
                         history.additions[key]=true
                     end
                 end
             end
+        end
+        -- One merged projection per calendar opening, no extra network calls
+        -- or work during card answers. On read failure keep historical day
+        -- markers, but do not mislabel the raw Activity count as confirmed.
+        if type(recorder)=="table" and type(recorder.readCalendarReviewCounts)=="function" then
+            local count_ok, projection, problem=pcall(recorder.readCalendarReviewCounts,0,os.time())
+            if count_ok and type(projection)=="table" then
+                history.incomplete=history.incomplete or projection.incomplete
+                for key,day in pairs(projection.days) do
+                    if validKey(key) and key<=today then
+                        if day.confirmed>0 then
+                            history.count[key]=day.confirmed
+                            history.days[key]=true
+                            history.evidence[key]="recorded"
+                        end
+                        if day.estimated>0 then
+                            history.estimated[key]=day.estimated
+                            history.days[key]=true
+                            if not history.count[key] then history.evidence[key]="estimated_legacy" end
+                        end
+                        if day.unresolved>0 then history.unresolved[key]=day.unresolved end
+                    end
+                end
+            else
+                history.incomplete=true
+                warn("Calendar review counts unavailable:",count_ok and problem or projection)
+            end
+        else
+            history.incomplete=true
         end
         -- Native word creations are extra invalidation evidence. Activity
         -- events may have been pruned, but current native words still expose
@@ -4009,7 +5594,7 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
     end
     local function cFace(size)
         local style = package.loaded["flipside_audit_style"]
-        return Font:getFace(style.name(), size or require("flipside_ai_batch_typography").SIZE or 17)
+        return style.face(size)
     end
     local function cText(text, width, size, bold, align)
         local widget = TextBoxWidget:new{
@@ -4074,11 +5659,27 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
         end
         return widths
     end
+    -- Calendar-only typography: measure the real selected face before growing
+    -- a label. Keep column widths and button heights, even on smaller screens.
+    local function cFitSize(text, width, preferred, minimum, height)
+        local TextWidget = require("ui/widget/textwidget")
+        for size = preferred, minimum, -1 do
+            local probe = TextWidget:new{
+                text = text, face = cFace(size), bold = false, italic = false,
+            }
+            local dimen = probe:getSize()
+            local fits = dimen.w <= width and (not height or dimen.h <= height)
+            probe:free()
+            if fits then return size end
+        end
+        return minimum
+    end
     local function cStat(label, n, width)
         local inside = width - 2*(Size.border.window + Size.padding.default)
         local group = VerticalGroup:new{}
-        group[#group+1] = cText(n .. " days", inside, 21, true, "center")
-        group[#group+1] = cText(label, inside, 13, true, "center")
+        local value = n .. " days"
+        group[#group+1] = cText(value, inside, cFitSize(value, inside, 23, 21), true, "center")
+        group[#group+1] = cText(label, inside, cFitSize(label, inside, 15, 13), true, "center")
         return cBox(group, Size.padding.default)
     end
     local function cCell(state, number, width, callback, compact)
@@ -4086,21 +5687,29 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
         -- A fill distinguishes studied dates even when text has poor contrast.
         -- Missing (×), rest (—), and unknown/upcoming (blank) remain white.
         local label = number .. (mark ~= "" and "\n"..mark or "")
+        local height = Device.screen:scaleBySize(compact and 29 or 31)
+        local border = Size.border.button or Size.border.window
+        local inset = 2*(border + Size.padding.small)
+        -- Native button text renders the marker beside the date. Measure the
+        -- combined label conservatively rather than sizing only the numeral.
+        local size = cFitSize(label:gsub("\n", " "), math.max(1,width-inset),
+            compact and 14 or 16, compact and 12 or 14, math.max(1,height-inset))
         return cButton(label, width, callback, {
-            size = compact and 12 or 14,
+            size = size,
             background = state=="studied" and Blitbuffer.COLOR_LIGHT_GRAY or nil,
-            height = Device.screen:scaleBySize(compact and 29 or 31),
+            height = height,
         })
     end
     local function cLegend(inner)
-        return cText("✓ Studied     × Missed     — Rest     □ Future",
-            inner, 12, false, "center")
+        local label = "✓ Studied     × Missed     — Rest     □ Future"
+        return cText(label, inner, cFitSize(label, inner, 14, 12), false, "center")
     end
     local function cPeriodHeading(inner, period, prev, following)
         local arrow = math.max(34, Device.screen:scaleBySize(38))
         return cRow({
             cButton("‹",arrow,prev,{size=20,border=false}),
-            cText(period,inner-arrow*2-2*cGap(),17,true,"center"),
+            cText(period,inner-arrow*2-2*cGap(),
+                cFitSize(period,inner-arrow*2-2*cGap(),18,17),true,"center"),
             cButton("›",arrow,following,{size=20,border=false}),
         })
     end
@@ -4149,6 +5758,20 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
             lines[#lines+1]=cText("Older review details may be unavailable.",
                 text_width,15,false,"left")
         end
+        -- These are evidence-row counts, not extra recorded reviews. Older
+        -- devices may not have sent enough identity information to link them.
+        local estimated=history.estimated[key]
+        local unresolved=history.unresolved[key]
+        if estimated and estimated>0 then
+            lines[#lines+1]=cSpace()
+            lines[#lines+1]=cText(string.format("Estimated review records: %d",estimated),
+                text_width,15,false,"left")
+        end
+        if unresolved and unresolved>0 then
+            lines[#lines+1]=cSpace()
+            lines[#lines+1]=cText(string.format("Unlinked review records: %d",unresolved),
+                text_width,15,false,"left")
+        end
         if history.evidence[key]=="estimated_legacy" then
             lines[#lines+1]=cSpace()
             lines[#lines+1]=cText("Historical study day (estimated from native data).",
@@ -4159,7 +5782,7 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
             width=modal_width,
             use_info_style=true,
             -- Empty button grid: no X, Back, or Close. Outside taps
-            -- dismiss the day detail and the calendar together.
+            -- dismiss only this day detail, keeping the calendar mounted.
             buttons={},
             _added_widgets={lines},
             dismissable=true,
@@ -4169,19 +5792,27 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
                 end
             end,
         }
-        -- Outside dismissal closes the whole calendar session; hardware Back stays native.
+        -- Typography adapts native ButtonDialog outside taps to close an
+        -- owned chain. This overlay is intentionally a single-level exception.
+        -- Native onClose still runs the tap callback and native close lifecycle.
         local Dismiss=require("flipside_popup_dismiss")
-        Dismiss.mark(detail,function()
-            calendar.day_dialog=nil; UIManager:close(detail)
-            if calendar.dialog then local old=calendar.dialog; calendar.dialog=nil; UIManager:close(old) end
-        end)
-        local nativeTap=detail.onTapClose
+        detail.modal=true
         detail.onTapClose=function(self,arg,ges,...)
-            if Dismiss.outside(ges and ges.pos,self.movable and self.movable.dimen) then return Dismiss.dismiss(UIManager,self) end
-            if nativeTap then return nativeTap(self,arg,ges,...) end
+            if calendar.day_dialog~=self or not Dismiss.isTop(UIManager,self) then return true end
+            if Dismiss.outside(ges and ges.pos,self.movable and self.movable.dimen) then
+                return self:onClose()
+            end
+            return true
         end
-        -- Keep the existing regional repaint.
+        -- Clear the exact reference on all close paths, including raw close
+        -- during teardown. Keep the existing regional repaint, no flashui.
         package.loaded["flipside_audit_style"].closeDialogWithoutFlash(detail)
+        local regional_close=detail.onCloseWidget
+        detail.onCloseWidget=function(self,...)
+            if calendar.day_dialog==self then calendar.day_dialog=nil end
+            return regional_close(self,...)
+        end
+        require("flipside_frame_cover").pin(detail)
         calendar.day_dialog=detail
         showAuditWidget(detail)
     end
@@ -4257,7 +5888,7 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
             and {"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}
             or {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"}
         for i, label in ipairs(day_names) do
-            headers[i]=cText(label,widths[i],11,true,"center")
+            headers[i]=cText(label,widths[i],cFitSize(label,widths[i],13,11),true,"center")
         end
         group[#group+1]=cRow(headers,gap)
         group[#group+1]=cSpace()
@@ -4304,9 +5935,16 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
                     blocks[#blocks+1]=value and (b<=math.ceil(value/20) and "■" or "□") or "□"
                 end
                 local text=names[month].."\n"..table.concat(blocks).."\n"..percentage
+                local height=Device.screen:scaleBySize(42)
+                local inset=2*((Size.border.button or Size.border.window)+Size.padding.small)
+                local available=math.max(1,widths[col]-inset)
+                local line_height=math.max(1,math.floor((height-inset)/3))
+                local font_size=math.min(cFitSize(names[month],available,13,11,line_height),
+                    cFitSize(table.concat(blocks),available,13,11,line_height),
+                    cFitSize(percentage,available,13,11,line_height))
                 row[col]=cButton(text,widths[col],function()
                     defer(function()openMonth(t.year,month)end)
-                end,{size=11,height=Device.screen:scaleBySize(42),
+                end,{size=font_size,height=height,
                     background=(t.year==os.date("*t").year and month==os.date("*t").month)
                         and Blitbuffer.COLOR_LIGHT_GRAY or nil})
             end
@@ -4335,21 +5973,8 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
         local history=calendar.history or readHistory()
         local w=calendar_width()
         local widgets={}
-        local function calendarHelp()
-            showAuditWidget(InfoMessage:new{
-                text = "Study Calendar shows the days you studied.\n\n"
-                    .. "✓ Studied: you reviewed cards.\n"
-                    .. "× Missed: a review was due but not done.\n"
-                    .. "— Rest: no review was due.\n"
-                    .. "Blank: not enough data, or a future day.\n\n"
-                    .. "Choose Week, Month or Year. Tap a day for details. "
-                    .. "Your review dates will not change.",
-                show_icon = false,
-                width_factor = .82,
-            })
-        end
         widgets[#widgets+1] = require("flipside_popup_header").new(
-            "STUDY CALENDAR", w, calendarHelp, 17)
+            "REVIEW CALENDAR", w, nil, 17)
         widgets[#widgets+1]=calendarHeader(w,history)
         widgets[#widgets+1]=cSpace()
         widgets[#widgets+1]=calendarTabs(w)
@@ -4376,8 +6001,19 @@ package.loaded["flipside_learning_audit_bridge"] = auditBridge
             calendar.date=os.time()
             calendar.view="Month"
             calendar.return_to_year=false
+            if calendar.day_dialog then
+                local detail=calendar.day_dialog
+                if UIManager:isWidgetShown(detail) then UIManager:close(detail) end
+                if calendar.day_dialog==detail then calendar.day_dialog=nil end
+            end
             if calendar.dialog then UIManager:close(calendar.dialog);calendar.dialog=nil end
             render()
+            if calendar.history.incomplete then
+                showAuditWidget(InfoMessage:new{
+                    text=_("Review Calendar could not verify all saved activity. Please reopen it to retry."),
+                    timeout=5,
+                })
+            end
         end)
     end
     auditBridge.recordStreakScheduleSnapshot=function()
@@ -4392,12 +6028,12 @@ local function registerAccuracyAction()
     local ok, err = pcall(function()
         require("dispatcher"):registerAction("learning_audit_streak_calendar", {
             category = "none", event = "ShowLearningAuditStreakCalendar",
-            title = "Study Calendar", general = true,
+            title = "Review Calendar", general = true,
             -- General actions work in BOTH ReaderUI and FileManager.
             -- reader=true would disable the action in the file browser.
         })
     end)
-    if not ok then warn("Could not register Study calendar gesture:", err) end
+    if not ok then warn("Could not register Review calendar gesture:", err) end
     ok, err = pcall(function()
         require("dispatcher"):registerAction("learning_audit_review_accuracy", {
             category = "none", event = "ShowLearningAuditReviewAccuracy",
@@ -4502,15 +6138,15 @@ local function attach(plugin)
     -- The compact statistics dialog can open the exact same Learning analysis
     -- dashboard used by the native Vocabulary Builder menu. Never create a
     -- second database, statistics engine or detached copy of the records.
-    auditBridge.showLearningAnalysis = function()
+    auditBridge.showLearningAnalysis = function(navigation)
         return safeUI("Learning analysis shortcut", function()
-            if active_dashboard and UIManager:isWidgetShown(active_dashboard) then
+            if not navigation and active_dashboard and UIManager:isWidgetShown(active_dashboard) then
                 -- A previous dashboard can remain behind the flashcards popup.
                 -- Update cached counts before returning to that same menu.
                 refreshOpenLearningMenus()
                 return
             end
-            showDashboard(plugin, DB)
+            showDashboard(plugin, DB, navigation)
         end)
     end
 
@@ -4531,9 +6167,12 @@ local function attach(plugin)
             DB.gotOrForgot = function(self, item, got, ...)
                 local result = {orig(self, item, got, ...)}
                 if type(item) == "table" and trimWord(item.word) then
+                    local context = activeAnswerModes[item.word]
+                    local key = context and context.key or nextKey(true)
+                    item._flipside_review_key = key
                     pending[item] = {word = item.word, time = tonumber(item.review_time),
-                        got = got == true,
-                        review_mode = normalizeReviewMode(activeAnswerModes[item.word])}
+                        got = got == true, key = key,
+                        review_mode = normalizeReviewMode(context and context.mode)}
                 end
                 return unpack(result)
             end
@@ -4570,7 +6209,7 @@ local function attach(plugin)
                         if c.item.review_time == nil then
                             pending[c.item] = nil
                             local ok, err = pcall(storeAttempt, c.op.word, c.op.got,
-                                c.op.time, c.op.review_mode)
+                                c.op.time, c.op.review_mode, c.op.key)
                             if not ok then warn("Could not record committed review:", err) end
                         end
                     end
@@ -4615,6 +6254,7 @@ local function attach(plugin)
             if not item or not item.last_due_time then return orig(self, ...) end
             local word = item.word
             local had_pending = pending[item] ~= nil
+            local identity = item._flipside_review_key
             local old_due = tonumber(item.last_due_time)
             local old_review_time = tonumber(item.last_review_time)
             local old_count = tonumber(item.last_review_count) or 0
@@ -4644,7 +6284,7 @@ local function attach(plugin)
             if persisted then
                 pending[item] = nil
                 if not had_pending then
-                    local notified, reason = notifyBothUndoHistories(word, stamped)
+                    local notified, reason = notifyBothUndoHistories(word, stamped, identity)
                     if not notified then
                         warn("Could not synchronize native Undo statistics:", reason)
                     end
@@ -4794,7 +6434,7 @@ local RETENTION_DAYS = 730      -- review/add events older than this are pruned
 local FLUSH_DELAY = 0.4         -- seconds; coalesces bursts (imports, review sessions)
 local FLUSH_NOW_ROWS = 400      -- flush immediately when this many events are queued
 local RETRY_DELAY = 30          -- seconds before retrying a failed flush
-local MAX_FLUSH_FAILURES = 5    -- drop a batch after this many failed attempts
+local FLUSH_WARNING_INTERVAL = 5 -- report repeated failures, never discard the batch
 local STARTUP_DELAY = 6         -- seconds after plugin load before maintenance runs
 local RECONCILE_DELAY = 2       -- seconds after a delete/purge before reconciling
 
@@ -4881,10 +6521,14 @@ local function openActivity()
 end
 
 local function runStatement(conn, sql, ...)
-    local stmt = conn:prepare(sql)
-    if select("#", ...) > 0 then stmt:bind(...) end
-    local row = stmt:step()
-    stmt:close()
+    local stmt = assert(conn:prepare(sql), "Cannot prepare activity SQL")
+    local n, params = select("#", ...), {...}
+    local ok, row = pcall(function()
+        if n > 0 then stmt:bind(unpack(params, 1, n)) end
+        return stmt:step()
+    end)
+    pcall(stmt.close, stmt)
+    if not ok then error(row, 0) end
     return row
 end
 
@@ -4905,10 +6549,11 @@ end
 
 local function inTransaction(conn, fn)
     conn:exec("BEGIN IMMEDIATE;")
-    local ok, err = pcall(fn)
-    if ok then
+    local ok, err = pcall(function()
+        fn()
         conn:exec("COMMIT;")
-    else
+    end)
+    if not ok then
         pcall(conn.exec, conn, "ROLLBACK;")
         error(err, 0)
     end
@@ -4955,10 +6600,6 @@ local function ensureSchema(conn)
             day_key TEXT PRIMARY KEY,
             source TEXT NOT NULL
         );
-        CREATE TRIGGER IF NOT EXISTS flipside_calendar_clear_removal
-            AFTER INSERT ON activity_days BEGIN
-                DELETE FROM flipside_calendar_day_removals WHERE day_key=NEW.day_key;
-            END;
         CREATE TABLE IF NOT EXISTS activity_meta (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
@@ -4970,7 +6611,19 @@ local function ensureSchema(conn)
             review_time INTEGER NOT NULL,
             PRIMARY KEY (word, review_time)
         );
+        CREATE TABLE IF NOT EXISTS activity_undo_identities (
+            event_key TEXT PRIMARY KEY,
+            word TEXT NOT NULL,
+            review_time INTEGER NOT NULL
+        );
     ]])
+
+    -- ljsqlite3 exec splits on semicolons. A trigger body must be prepared
+    -- as ONE statement, just like the Learning Audit cache triggers above.
+    runStatement(conn, [[CREATE TRIGGER IF NOT EXISTS flipside_calendar_clear_removal
+        AFTER INSERT ON activity_days BEGIN
+            DELETE FROM flipside_calendar_day_removals WHERE day_key=NEW.day_key;
+        END;]])
 
     -- Upgrade activity databases created by v3 without touching the stock DB.
     if not hasColumn(conn, "activity_events", "event_key") then
@@ -5058,11 +6711,11 @@ end
 local schema_ready = false
 
 flush = function()
-    if #queue == 0 then return end
+    if #queue == 0 then return true end
     local batch = queue
     queue = {}
 
-    local conn
+    local conn, insert_event, insert_day, delete_word
     local ok, err = pcall(function()
         conn = openActivity()
         if not schema_ready then
@@ -5070,24 +6723,32 @@ flush = function()
             schema_ready = true
         end
         inTransaction(conn, function()
-            -- Skips the row when a snapshot already recovered this very event
-            -- (same word, timestamps within MATCH_WINDOW): no double counting.
-            local insert_event = conn:prepare([[
+            -- Legacy rows retain their existing snapshot heuristic for now.
+            -- Canonical review keys are never deduplicated by proximity;
+            -- legacy aliases will be reconciled separately in Stage 4.2.
+            insert_event = conn:prepare([[
                 INSERT OR IGNORE INTO activity_events
                     (event_time, day_key, event_type, word, outcome, event_key)
                 SELECT ?1, ?2, ?3, ?4, ?5, ?6
-                WHERE NOT EXISTS (
+                WHERE (?6 LIKE 'review-v1:%' OR NOT EXISTS (
                     SELECT 1 FROM activity_events
                     WHERE event_type = ?3 AND word = ?4
-                      AND event_key LIKE 'snapshot:%'
-                      AND event_time BETWEEN ?1 - ]] .. MATCH_WINDOW .. [[ AND ?1 + ]] .. MATCH_WINDOW .. [[
+                      AND day_key = ?2
+                      AND ((event_key LIKE 'snapshot:%'
+                        AND event_time BETWEEN ?1 - ]] .. MATCH_WINDOW .. [[ AND ?1 + ]] .. MATCH_WINDOW .. [[)
+                        OR (event_key LIKE 'audit-recovered:%' AND event_time=?1))
+                )) AND NOT EXISTS (
+                    SELECT 1 FROM activity_undo_events
+                    WHERE ?3='review' AND word=?4 AND review_time=?1
+                ) AND NOT EXISTS (
+                    SELECT 1 FROM activity_undo_identities WHERE event_key=?6
                 );
             ]])
-            local insert_day = conn:prepare([[
+            insert_day = conn:prepare([[
                 INSERT OR IGNORE INTO activity_days (day_key, source)
                 VALUES (?, 'recorded');
             ]])
-            local delete_word = conn:prepare("DELETE FROM activity_events WHERE word = ?;")
+            delete_word = conn:prepare("DELETE FROM activity_events WHERE word = ?;")
             for _, event in ipairs(batch) do
                 if event.type == "delete" then
                     delete_word:bind(event.word)
@@ -5100,37 +6761,49 @@ flush = function()
                         event.outcome or "", event.key)
                     insert_event:step()
                     insert_event:clearbind():reset()
-                    if event.type == "review" then
+                    if event.type == "review" and scalar(conn, [[SELECT EXISTS(SELECT 1 FROM activity_events
+                        WHERE event_type='review' AND day_key=?);]], day_key) > 0 then
                         insert_day:bind(day_key)
                         insert_day:step()
                         insert_day:clearbind():reset()
                     end
                 end
             end
-            insert_event:close()
-            insert_day:close()
-            delete_word:close()
+            insert_event:close(); insert_event=nil
+            insert_day:close(); insert_day=nil
+            delete_word:close(); delete_word=nil
         end)
     end)
+    if insert_event then pcall(insert_event.close, insert_event) end
+    if insert_day then pcall(insert_day.close, insert_day) end
+    if delete_word then pcall(delete_word.close, delete_word) end
     if conn then pcall(conn.close, conn) end
 
     if ok then
         flush_failures = 0
         touch()
-        return
+        return true
     end
 
     logger.warn("[vocabulary stats] Could not record activity:", err)
     flush_failures = flush_failures + 1
-    if flush_failures >= MAX_FLUSH_FAILURES then
-        logger.warn("[vocabulary stats] Dropping", #batch, "events after repeated failures")
-        flush_failures = 0
-        return
+    schema_ready = false
+    if flush_failures == 1 or flush_failures % FLUSH_WARNING_INTERVAL == 0 then
+        Diag.report("ERROR", "ACTIVITY_FLUSH_FAILED", {attempt=flush_failures,
+            queued=#batch}, tostring(err))
     end
-    -- keep the batch (and its order) for the next attempt
+    -- Preserve the batch and ordering. Confirmed reviews also have the
+    -- independent durable Learning Audit record for recovery after restart.
     for _, event in ipairs(queue) do batch[#batch + 1] = event end
     queue = batch
-    scheduleFlush(RETRY_DELAY)
+    -- Do not recurse synchronously if UIManager scheduling is unavailable.
+    if not flush_scheduled then
+        flush_scheduled = scheduleIn(RETRY_DELAY, function()
+            flush_scheduled = false
+            flush()
+        end)
+    end
+    return false
 end
 
 -- Deterministic key: the same review/addition reported twice produces the same
@@ -5146,6 +6819,13 @@ end
 local function enqueue(event)
     if event.type ~= "delete" and not event.key then
         event.key = liveEventKey(event)
+    end
+    -- The explicit post-commit confirmation and native hook can report the
+    -- same event. Keep only one queued copy (SQLite also enforces the key).
+    if event.key then
+        for i = #queue, 1, -1 do
+            if queue[i].key == event.key then return end
+        end
     end
     queue[#queue + 1] = event
     if #queue >= FLUSH_NOW_ROWS then
@@ -5192,10 +6872,13 @@ local function backfillTodayFromVocabulary(conn, timestamp)
           -- A real review: the word was reviewed before, or review_time moved past
           -- create_time. A word that was only looked up has review_time == create_time.
           AND (v.review_count > 0 OR v.review_time > v.create_time)
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_events u
+              WHERE u.word=v.word AND u.review_time=CAST(v.review_time AS INTEGER))
           AND NOT EXISTS (
               SELECT 1 FROM main.activity_events AS e
               WHERE e.event_type = 'review'
                 AND e.word = v.word
+                AND e.day_key = strftime('%Y-%m-%d', v.review_time, 'unixepoch', 'localtime')
                 AND e.event_time BETWEEN CAST(v.review_time AS INTEGER) - ]] .. MATCH_WINDOW .. [[
                                      AND CAST(v.review_time AS INTEGER) + ]] .. MATCH_WINDOW .. [[
           );
@@ -5229,6 +6912,471 @@ local function backfillTodayFromVocabulary(conn, timestamp)
     ]], first, next_day, timestamp)
     additions = scalar(conn, "SELECT changes();")
     return reviews, additions
+end
+
+----------------------------------------------------------------------------
+-- Reconcile confirmed local history before displaying the calendar, at
+-- startup and around Sync. The source is the committed Learning Audit DB;
+-- no Practice/CRAM-only attempts, guessed timestamps or SRS mutations.
+----------------------------------------------------------------------------
+local function recoverAuditEvents(conn, timestamp)
+    -- Learning Analysis resets hide events from accuracy only, not Calendar.
+    -- Deleted/archived words are not restored. Undo markers are authoritative.
+    runStatement(conn, [[
+        INSERT OR IGNORE INTO main.activity_events
+            (event_time,day_key,event_type,word,outcome,event_key)
+        SELECT CAST(a.review_time AS INTEGER),
+            strftime('%Y-%m-%d', a.review_time, 'unixepoch','localtime'),
+            'review', a.word, CASE WHEN a.got=1 THEN 'got' ELSE 'forgot' END,
+            'audit-recovered:' || MIN(a.seq)
+        FROM la.audit_events a JOIN vb.vocabulary v ON v.word=a.word
+        WHERE a.undone=0 AND a.archived=0
+          AND a.review_time>=? AND a.review_time<=?
+          AND a.got IN (0,1) AND a.event_key NOT LIKE 'review-v1:%'
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_events u
+              WHERE u.word=a.word AND u.review_time=a.review_time)
+          AND NOT EXISTS (SELECT 1 FROM main.activity_events e
+              WHERE e.event_type='review' AND e.word=a.word
+                AND e.event_time=a.review_time)
+        GROUP BY a.word,a.review_time;
+    ]], timestamp - RETENTION_DAYS * 86400, timestamp)
+    local legacy_count = scalar(conn, "SELECT changes();")
+    -- New answers already have a shared identity. No grouping by word/time,
+    -- and no new recovery-local sequence identifier for those events.
+    runStatement(conn, [[
+        INSERT OR IGNORE INTO main.activity_events
+            (event_time,day_key,event_type,word,outcome,event_key)
+        SELECT CAST(a.review_time AS INTEGER),
+            strftime('%Y-%m-%d', a.review_time, 'unixepoch','localtime'),
+            'review', a.word, CASE WHEN a.got=1 THEN 'got' ELSE 'forgot' END,
+            a.event_key
+        FROM la.audit_events a JOIN vb.vocabulary v ON v.word=a.word
+        WHERE a.undone=0 AND a.archived=0
+          AND a.review_time>=? AND a.review_time<=?
+          AND a.got IN (0,1) AND a.event_key LIKE 'review-v1:%'
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_identities u WHERE u.event_key=a.event_key)
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_events u
+              WHERE u.word=a.word AND u.review_time=a.review_time);
+    ]], timestamp - RETENTION_DAYS * 86400, timestamp)
+    return legacy_count + scalar(conn, "SELECT changes();")
+end
+
+-- Before a merge replaces a card's last review timestamp, retain the
+-- same legacy day evidence that startup maintenance normally seeds. Never
+-- infer a day from creation alone, future timestamps, or an explicit removal.
+local function preserveNativeReviewDays(conn, timestamp)
+    runStatement(conn, [[
+        INSERT OR IGNORE INTO main.activity_days(day_key,source)
+        SELECT DISTINCT strftime('%Y-%m-%d',v.review_time,'unixepoch','localtime'),
+            'estimated_legacy'
+        FROM vb.vocabulary v
+        WHERE v.review_time IS NOT NULL AND v.review_time>0 AND v.review_time<=?
+          AND (v.review_count>0 OR v.review_time>v.create_time)
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_events u
+              WHERE u.word=v.word AND u.review_time=v.review_time)
+          AND NOT EXISTS (SELECT 1 FROM main.flipside_calendar_day_removals r
+              WHERE r.day_key=strftime('%Y-%m-%d',v.review_time,'unixepoch','localtime'));
+    ]], timestamp)
+    return scalar(conn, "SELECT changes();")
+end
+
+-- Stage 4.2: lossless local evidence projection. Never rewrite legacy IDs,
+-- delete rows, or infer two attempts are identical merely from their timing.
+-- Only explicit shared IDs and verified local audit-sequence aliases are
+-- treated as duplicates. This API is consumed by the Stage 4.3 calendar;
+-- the existing display/Sync/Undo paths are intentionally unchanged here.
+local REVIEW_EVIDENCE_SQL = [[
+WITH activity AS (
+    SELECT e.*,
+        CASE WHEN EXISTS (SELECT 1 FROM activity_undo_events u
+            WHERE u.word=e.word AND u.review_time=e.event_time)
+            OR (e.event_key LIKE 'live:review:%' AND EXISTS (
+                SELECT 1 FROM activity_undo_identities u
+                WHERE u.word=e.word AND u.review_time=e.event_time))
+            THEN 1 ELSE 0 END AS legacy_undo
+    FROM main.activity_events e
+    WHERE e.event_type='review' AND e.event_time>=?1 AND e.event_time<=?2
+), linked AS (
+    SELECT e.*, a.event_key AS audit_key, a.word AS audit_word,
+        a.review_time AS audit_time, a.got AS audit_got,
+        a.undone AS audit_undone, a.archived AS audit_archived,
+        CASE WHEN EXISTS (SELECT 1 FROM la.audit_events b
+            WHERE b.word=e.word AND b.review_time=e.event_time
+                AND b.got IN (0,1) AND b.undone=0 AND b.archived=0) THEN 1 ELSE 0 END AS audit_overlap,
+        CASE WHEN e.event_key LIKE 'snapshot:%' AND EXISTS (
+            SELECT 1 FROM main.activity_events b
+            WHERE b.event_type='review' AND b.word=e.word AND b.event_time=e.event_time
+                AND b.event_key NOT LIKE 'snapshot:%' AND b.outcome IN ('got','forgot')
+                AND NOT EXISTS (SELECT 1 FROM activity_undo_events u
+                    WHERE u.word=b.word AND u.review_time=b.event_time)) THEN 1 ELSE 0 END AS rated_overlap
+    FROM activity e
+    LEFT JOIN la.audit_events a ON a.seq=COALESCE(
+        (SELECT b.seq FROM la.audit_events b WHERE b.event_key=e.event_key),
+        CASE WHEN e.event_key LIKE 'audit-recovered:%'
+            AND e.event_key='audit-recovered:' || CAST(CAST(substr(e.event_key,17) AS INTEGER) AS TEXT)
+            THEN CAST(substr(e.event_key,17) AS INTEGER) END)
+), classified AS (
+    SELECT e.*,
+        CASE
+        WHEN audit_key IS NOT NULL THEN CASE
+            WHEN audit_word<>word OR audit_time<>event_time
+                OR audit_got NOT IN (0,1) OR outcome IS NULL
+                OR outcome<>CASE WHEN audit_got=1 THEN 'got' ELSE 'forgot' END
+                THEN 'conflict'
+            WHEN audit_undone<>0 OR audit_archived<>0 THEN 'excluded'
+            ELSE 'alias' END
+        WHEN legacy_undo=1 THEN 'ambiguous_undo'
+        WHEN word IS NULL OR word='' OR event_key IS NULL OR event_key='' THEN 'conflict'
+        WHEN event_key LIKE 'review-v1:%' AND outcome IN ('got','forgot') THEN 'confirmed'
+        WHEN event_key LIKE 'snapshot:%' THEN CASE
+            WHEN audit_overlap=1 OR rated_overlap=1 THEN 'snapshot_overlap'
+            ELSE 'estimated' END
+        WHEN event_key LIKE 'audit-recovered:%' THEN 'ambiguous'
+        WHEN outcome IN ('got','forgot') THEN CASE
+            WHEN audit_overlap=1 THEN 'ambiguous' ELSE 'legacy' END
+        ELSE 'ambiguous' END AS disposition
+    FROM linked e
+)
+SELECT 'audit' AS origin, a.event_key, a.word, a.review_time AS event_time,
+    strftime('%Y-%m-%d',a.review_time,'unixepoch','localtime') AS day_key,
+    CASE WHEN a.got=1 THEN 'got' WHEN a.got=0 THEN 'forgot' ELSE '' END AS outcome,
+    CASE WHEN a.undone<>0 OR a.archived<>0 THEN 'excluded'
+         WHEN a.got NOT IN (0,1) OR a.word='' OR a.event_key='' THEN 'conflict'
+         ELSE 'confirmed' END AS disposition,
+    '' AS related_key
+FROM la.audit_events a WHERE a.review_time>=?1 AND a.review_time<=?2
+UNION ALL
+SELECT 'activity', event_key, word, event_time, day_key, outcome, disposition,
+    CASE WHEN disposition='alias' OR disposition='excluded' THEN audit_key ELSE '' END
+FROM classified
+ORDER BY event_time, origin, event_key;
+]]
+
+-- Remote Learning Analysis rows have globally exchanged identities. Hidden is
+-- an accuracy-view reset, not a study deletion; archived/undone retain the
+-- existing evidence projection exclusion rules. Do not initialize or modify
+-- the remote database merely to open the calendar.
+local REMOTE_REVIEW_EVIDENCE_SQL = [[
+SELECT 'remote', event_key, word, review_time,
+    strftime('%Y-%m-%d',review_time,'unixepoch','localtime'),
+    CASE WHEN got=1 THEN 'got' WHEN got=0 THEN 'forgot' ELSE '' END,
+    CASE WHEN got NOT IN (0,1) OR word='' OR event_key='' THEN 'conflict'
+         WHEN undone<>0 OR archived<>0 THEN 'excluded'
+         ELSE 'confirmed' END, ''
+FROM synced_events WHERE review_time>=?1 AND review_time<=?2;
+]]
+
+local function readReviewEvidence(first, last, include_remote)
+    first, last = tonumber(first), tonumber(last)
+    if not first or not last or first<0 or last<first or last>os.time() then
+        return nil, "Invalid evidence time range"
+    end
+    if not fileExists(activity_path) or not fileExists(DB_PATH) then
+        return nil, "Review evidence database unavailable"
+    end
+    local conn, stmt
+    local ok, result = pcall(function()
+        conn = SQ3.open(activity_path, "ro")
+        conn:exec("PRAGMA busy_timeout=500;")
+        runStatement(conn, "ATTACH DATABASE ? AS la;", DB_PATH)
+        -- Both attached stores are read-only for the remainder of this call.
+        conn:exec("PRAGMA query_only=ON;")
+        local evidence = {rows={}, days={}}
+        local function collect(sql)
+            stmt = assert(conn:prepare(sql))
+            stmt:bind(math.floor(first), math.floor(last))
+            while true do
+                local row = stmt:step()
+                if not row then break end
+                local item = {origin=row[1], key=row[2], word=row[3],
+                    time=tonumber(row[4]), day=row[5], outcome=row[6],
+                    disposition=row[7], related_key=row[8]}
+                evidence.rows[#evidence.rows+1] = item
+                if item.day then
+                    local day = evidence.days[item.day] or {}
+                    day[item.disposition] = (day[item.disposition] or 0) + 1
+                    evidence.days[item.day] = day
+                end
+            end
+            stmt:close(); stmt=nil
+        end
+        collect(REVIEW_EVIDENCE_SQL)
+        if include_remote then
+            -- A missing store means no imported events yet. An existing but
+            -- unreadable store must not masquerade as an empty remote history.
+            local mode, attr_err, errno = lfs.attributes(SYNC_DB_PATH, "mode")
+            if mode == "file" then
+                conn:close(); conn=nil
+                conn = SQ3.open(SYNC_DB_PATH, "ro")
+                conn:exec("PRAGMA busy_timeout=500;")
+                conn:exec("PRAGMA query_only=ON;")
+                collect(REMOTE_REVIEW_EVIDENCE_SQL)
+            elseif mode or (errno and errno~=2) then
+                error(attr_err or "Remote review evidence database unavailable")
+            end
+        end
+        return evidence
+    end)
+    if stmt then pcall(stmt.close, stmt) end
+    if conn then pcall(conn.close, conn) end
+    if not ok then return nil, tostring(result) end
+    return result
+end
+
+-- Stage 4.3: calendar-only projection. A historical snapshot or an unlinked
+-- legacy activity row is evidence, not a proven unique answer. It must never
+-- be added to the exact count. No changes to native schedules or source rows.
+local function projectCalendarReviewCounts(evidence)
+    local days, identities, incomplete = {}, {}, false
+    local estimates, covered = {}, {}
+    local legacy_slots = {}
+    -- A snapshot records the last native review timestamp, not a distinct
+    -- answer. Compare it with the final valid local/remote identities only.
+    -- Never use word/time to collapse two confirmed review IDs.
+    local function snapshotSlot(row, create)
+        if type(row.word)~="string" or row.word=="" or type(row.time)~="number"
+                or row.time<=0 or row.time~=math.floor(row.time) then return nil end
+        local by_day=covered[row.day]
+        if not by_day then
+            if not create then return nil end
+            by_day={}; covered[row.day]=by_day
+        end
+        local by_word=by_day[row.word]
+        if not by_word then
+            if not create then return nil end
+            by_word={}; by_day[row.word]=by_word
+        end
+        if create and by_word[row.time]==nil then by_word[row.time]=false end
+        return by_word
+    end
+    local function dayFor(key)
+        if type(key) ~= "string" or not key:match("^%d%d%d%d%-%d%d%-%d%d$") then
+            incomplete=true; return nil
+        end
+        local d=days[key]
+        if not d then d={confirmed=0, estimated=0, unresolved=0}; days[key]=d end
+        return d
+    end
+    -- Older native and audit writers recorded the same committed answer with
+    -- independent IDs. Reconcile only their known formats and a unique local
+    -- correspondence, never two confirmed identities. This is a display-only
+    -- inference; all source rows remain intact, including ambiguous evidence.
+    local function legacySlotKey(row)
+        if type(row.day)~="string" or type(row.word)~="string" or row.word==""
+                or type(row.time)~="number" or row.time<=0 or row.time~=math.floor(row.time) then return nil end
+        return row.day .. ":" .. tostring(row.time) .. ":" .. row.word
+    end
+    local function isLegacyLive(row)
+        if row.origin~="activity" or row.disposition~="ambiguous"
+                or type(row.key)~="string" or not legacySlotKey(row)
+                or (row.outcome~="got" and row.outcome~="forgot") then return false end
+        local prefix="live:review:" .. row.word .. ":" .. tostring(row.time) .. ":"
+        if row.key:sub(1,#prefix)~=prefix then return false end
+        local serial=row.key:sub(#prefix+1)
+        return serial=="0" or serial:match("^[1-9]%d*$")~=nil
+    end
+    for _, row in ipairs(evidence.rows) do
+        local day=dayFor(row.day)
+        local disposition=row.disposition
+        local shared=type(row.key)=="string" and row.key~="" and
+            (row.origin=="audit" or row.origin=="remote" or
+             (row.origin=="activity" and row.key:match("^review%-v1:")))
+        -- Verified local aliases are already represented by the audit row.
+        -- A legacy sequence key is never treated as global across devices.
+        if disposition=="alias" then
+            -- skip exact alias
+        elseif shared and (disposition=="confirmed" or disposition=="excluded"
+                or disposition=="conflict" or disposition=="ambiguous_undo") then
+            local old=identities[row.key]
+            if not old then
+                old={row=row, days={}, excluded=false, conflict=false, ambiguous=false, confirmed=false}
+                identities[row.key]=old
+            elseif old.row.word~=row.word or old.row.time~=row.time
+                    or old.row.outcome~=row.outcome or old.row.day~=row.day then
+                old.conflict=true
+            end
+            if day then old.days[row.day]=true end
+            if disposition=="excluded" then old.excluded=true end
+            if disposition=="conflict" then old.conflict=true end
+            if disposition=="ambiguous_undo" then old.ambiguous=true end
+            if disposition=="confirmed" then old.confirmed=true end
+        elseif day then
+            if disposition=="estimated" then
+                estimates[#estimates+1]=row
+                snapshotSlot(row,true)
+            elseif disposition=="snapshot_overlap" or disposition=="excluded" then
+                -- Overlapping snapshots are neither confirmed nor additional estimates.
+            elseif isLegacyLive(row) then
+                local key=legacySlotKey(row)
+                local slot=legacy_slots[key]
+                if not slot then slot={candidates={},rows={}}; legacy_slots[key]=slot end
+                slot.candidates[#slot.candidates+1]=row
+            else
+                day.unresolved=day.unresolved+1
+                if disposition=="conflict" then incomplete=true end
+            end
+        end
+    end
+    for _, entry in pairs(identities) do
+        local day=dayFor(entry.row.day)
+        if entry.conflict then
+            incomplete=true
+            -- A conflicting ID may claim different days. Report uncertainty
+            -- on every affected day, independent of database/import order.
+            for key in pairs(entry.days) do
+                local affected=dayFor(key)
+                affected.unresolved=affected.unresolved+1
+            end
+        elseif day then
+            if entry.ambiguous and not entry.confirmed and not entry.excluded then
+                day.unresolved=day.unresolved+1
+            elseif not entry.excluded and entry.confirmed then
+                day.confirmed=day.confirmed+1
+                local slot=snapshotSlot(entry.row,false)
+                if slot and slot[entry.row.time]~=nil then slot[entry.row.time]=true end
+            end
+        end
+    end
+    -- Inspect every local/remote answer in each candidate's exact slot. A
+    -- different outcome, extra ID, ambiguous alias, archive or Undo prevents
+    -- reconciliation. Remote copies of the same local ID are not competitors.
+    if next(legacy_slots) then
+        for _, row in ipairs(evidence.rows) do
+            local key=legacySlotKey(row)
+            local slot=key and legacy_slots[key]
+            if slot then slot.rows[#slot.rows+1]=row end
+        end
+        for _, slot in pairs(legacy_slots) do
+            local candidate=slot.candidates[1]
+            local local_key, local_count, safe=nil,0,#slot.candidates==1
+            for _, row in ipairs(slot.rows) do
+                if row.origin=="audit" then
+                    local_count=local_count+1
+                    local_key=row.key
+                end
+            end
+            if local_count~=1 or type(local_key)~="string"
+                    or not local_key:match("^learning%-v2:%d+%-0x[%da-fA-F]+:[1-9]%d*$") then safe=false end
+            local entry=local_key and identities[local_key]
+            if not entry or not entry.confirmed or entry.excluded or entry.conflict or entry.ambiguous then safe=false end
+            for _, row in ipairs(slot.rows) do
+                if row==candidate then
+                    -- The single legacy live record under consideration.
+                elseif row.origin=="activity" and type(row.key)=="string"
+                        and row.key:match("^snapshot:review:") and row.outcome=="synced"
+                        and (row.disposition=="estimated" or row.disposition=="snapshot_overlap") then
+                    -- Native snapshots are not separate rated answers.
+                elseif (row.origin=="audit" or row.origin=="remote") and row.key==local_key
+                        and row.disposition=="confirmed" and row.outcome==candidate.outcome then
+                    -- Same valid historical audit ID, locally and/or imported.
+                else safe=false end
+            end
+            if not safe then
+                local day=dayFor(candidate.day)
+                day.unresolved=day.unresolved+#slot.candidates
+            end
+        end
+    end
+    -- Keep unmatched historical evidence visible. A matching snapshot is
+    -- redundant evidence only; its database row is deliberately retained.
+    -- A conflict or an undone-only identity cannot cover a snapshot.
+    for _, row in ipairs(estimates) do
+        local slot=snapshotSlot(row,false)
+        if not slot or slot[row.time]~=true then
+            local day=dayFor(row.day)
+            day.estimated=day.estimated+1
+        end
+    end
+    return {days=days,incomplete=incomplete}
+end
+
+local function readCalendarReviewCounts(first,last)
+    local evidence, err=readReviewEvidence(first,last,true)
+    if not evidence then return nil,err end
+    return projectCalendarReviewCounts(evidence)
+end
+
+-- Exact, rated Activity-only rows are a durable fallback after a failed
+-- Audit write. Only promote the canonical identity, never a snapshot or legacy
+-- guess; the original event remains intact and the exchange format stays v2.
+local function recoverSharedAuditEvents(conn, now)
+    runStatement(conn, [[INSERT OR IGNORE INTO la.audit_events
+        (event_key,word,review_time,got,review_mode,undone)
+        SELECT e.event_key,e.word,e.event_time,
+            CASE WHEN e.outcome='got' THEN 1 ELSE 0 END,'unknown',0
+        FROM main.activity_events e
+        WHERE e.event_type='review' AND e.event_key LIKE 'review-v1:%'
+          AND e.word<>'' AND e.event_time>0 AND e.event_time<=?
+          AND e.outcome IN ('got','forgot')
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_events u
+              WHERE u.word=e.word AND u.review_time=e.event_time)
+          AND NOT EXISTS (SELECT 1 FROM main.activity_undo_identities u WHERE u.event_key=e.event_key);]], now)
+    return scalar(conn, "SELECT changes();")
+end
+
+local function recoverCalendar(preserve_history)
+    local flushed = flush()
+    local replayed = replayJournal()
+    local conn, recovered, snapshots, preserved, promoted = nil, 0, 0, 0, 0
+    local ok, err = pcall(function()
+        conn = openActivity()
+        if not schema_ready then ensureSchema(conn); schema_ready = true end
+        if not attachVocabulary(conn) then error("Vocabulary database unavailable") end
+        if not fileExists(DB_PATH) then error("Learning Audit database unavailable") end
+        runStatement(conn, "ATTACH DATABASE ? AS la;", DB_PATH)
+        if scalar(conn, "SELECT COUNT(*) FROM la.sqlite_master WHERE type='table' AND name='audit_events';") ~= 1 then
+            error("Learning Audit history unavailable")
+        end
+        local now = os.time()
+        inTransaction(conn, function()
+            -- A restored older Audit DB must not resurrect a known exact Undo.
+            -- Re-create only from a matching, rated row if it is still available.
+            runStatement(conn, [[INSERT OR IGNORE INTO la.audit_events
+                (event_key,word,review_time,got,review_mode,undone)
+                SELECT e.event_key,e.word,e.event_time,CASE WHEN e.outcome='got' THEN 1 ELSE 0 END,'unknown',1
+                FROM main.activity_events e JOIN main.activity_undo_identities u
+                    ON u.event_key=e.event_key AND u.word=e.word AND u.review_time=e.event_time
+                WHERE e.event_type='review' AND e.outcome IN ('got','forgot') AND e.event_time<=?;]], now)
+            promoted = scalar(conn,"SELECT changes();")
+            runStatement(conn, [[UPDATE la.audit_events SET undone=1 WHERE undone=0 AND EXISTS (
+                SELECT 1 FROM main.activity_undo_identities u WHERE u.event_key=audit_events.event_key
+                    AND u.word=audit_events.word AND u.review_time=audit_events.review_time);]])
+            promoted = promoted + scalar(conn,"SELECT changes();")
+            if preserve_history == true then
+                if flushed ~= true or replayed ~= true then error("Pending review writes not saved") end
+                -- Do not publish an identity whose two durable copies disagree.
+                if scalar(conn, [[SELECT COUNT(*) FROM main.activity_events e
+                    JOIN la.audit_events a ON a.event_key=e.event_key
+                    WHERE e.event_type='review' AND e.event_key LIKE 'review-v1:%'
+                    AND (e.word<>a.word OR e.event_time<>a.review_time OR e.outcome IS NULL
+                         OR e.outcome<>CASE WHEN a.got=1 THEN 'got' WHEN a.got=0 THEN 'forgot' ELSE '' END);]])>0 then
+                    error("Conflicting shared review identity; sync cancelled")
+                end
+                promoted = promoted + recoverSharedAuditEvents(conn, now)
+            end
+            recovered = recoverAuditEvents(conn, now)
+            snapshots = backfillTodayFromVocabulary(conn, now)
+            if preserve_history == true then
+                preserved = preserveNativeReviewDays(conn, now)
+            end
+            -- Restore day markers for proven events, including older rows.
+            runStatement(conn, [[INSERT OR IGNORE INTO activity_days(day_key,source)
+                SELECT DISTINCT day_key,'recorded' FROM activity_events
+                WHERE event_type='review' AND event_time<=?;]], now)
+        end)
+    end)
+    if conn then pcall(conn.close, conn) end
+    if not ok then
+        schema_ready = false
+        Diag.report("ERROR", "ACTIVITY_RECOVERY_FAILED", {}, tostring(err))
+        return false
+    end
+    if promoted>0 then rebuildAll() end
+    if recovered>0 or snapshots>0 or preserved>0 or promoted>0 then
+        touch()
+        Diag.event("activity", "calendar_recovered", {audit=recovered, native=snapshots, days=preserved})
+    end
+    return flushed == true and replayed == true
 end
 
 ----------------------------------------------------------------------------
@@ -5452,8 +7600,10 @@ maintenance = function()
                     FROM vb.vocabulary
                     WHERE review_time IS NOT NULL AND review_time > 0
                       AND review_time <= ?
-                      AND (review_count > 0 OR review_time > create_time);
-                ]], os.time() + FUTURE_TOLERANCE)
+                        AND (review_count > 0 OR review_time > create_time)
+                        AND NOT EXISTS (SELECT 1 FROM main.activity_undo_events u
+                            WHERE u.word=vb.vocabulary.word AND u.review_time=vb.vocabulary.review_time);
+                ]], os.time())
                 setMeta(conn, "legacy_seed_day", today)
             end)
 
@@ -5493,13 +7643,27 @@ maintenance = function()
     else
         logger.info("[vocabulary stats] Maintenance finished")
     end
+    recoverCalendar()
     touch()
 end
 
 ----------------------------------------------------------------------------
 -- Bridge for the micro-module
 ----------------------------------------------------------------------------
-bridge.flush = function() flush(); return #queue == 0 end
+bridge.flush = function() return flush() == true and #queue == 0 end
+bridge.recoverCalendar = recoverCalendar
+-- Only called after the flashcard's native commit was read back and verified.
+bridge.confirmReview = function(word, stamp, got, count, audit_ok, event_key)
+    if type(word) ~= "string" or word == "" or type(got) ~= "boolean"
+            or not tonumber(stamp) or not tonumber(count) then return false end
+    enqueue({type="review", word=word, time=tonumber(stamp), count=tonumber(count),
+        key=event_key, outcome=got and "got" or "forgot"})
+    -- Ordinary answers already have a durable Audit record. Keep batching to
+    -- avoid another blocking SQLite transaction on every Kindle touch. If
+    -- Audit was not confirmed, try to save the activity immediately instead.
+    if not audit_ok then return bridge.flush() end
+    return true
+end
 bridge.getBestStreak = function()
     return readBestStreakFromPath(vocabulary_path)
 end
@@ -5512,7 +7676,7 @@ end
 -- A confirmed native Flashcards Undo is relayed by Learning Audit with its
 -- exact committed timestamp. Correct only the corresponding Activity event;
 -- never reverse a review in the stock Vocabulary Builder here.
-bridge.undoReview = function(word, stamped)
+bridge.undoReview = function(word, stamped, identity)
     if type(word) ~= "string" or not tonumber(stamped) then return false end
     flush()
     -- Never mark Undo as complete while the matching original attempt could
@@ -5528,6 +7692,29 @@ bridge.undoReview = function(word, stamped)
         ensureSchema(conn)
         local ts = math.floor(tonumber(stamped))
         inTransaction(conn, function()
+            if identity then
+                if type(identity) ~= "string" or not identity:match("^review%-v1:[%w:%-]+$") then error("Invalid Undo identity") end
+                local prior = runStatement(conn, [[SELECT word,review_time FROM activity_undo_identities WHERE event_key=?;]], identity)
+                if prior then
+                    if prior[1]~=word or tonumber(prior[2])~=ts then error("Conflicting Undo identity") end
+                    return
+                end
+                local row = runStatement(conn, [[SELECT id,day_key,word,event_time FROM activity_events
+                    WHERE event_key=? AND event_type='review';]], identity)
+                if row then
+                    if row[3]~=word or tonumber(row[4])~=ts then error("Conflicting Activity review identity") end
+                    runStatement(conn, "DELETE FROM activity_events WHERE id=?;", tonumber(row[1]))
+                    removed=scalar(conn,"SELECT changes();")
+                    local remaining=scalar(conn, [[SELECT COUNT(*) FROM activity_events WHERE event_type='review' AND day_key=?;]],row[2])
+                    if removed>0 and remaining==0 then
+                        runStatement(conn, [[INSERT OR REPLACE INTO flipside_calendar_day_removals
+                            SELECT day_key,source FROM activity_days WHERE day_key=? AND source='recorded';]],row[2])
+                        runStatement(conn, [[DELETE FROM activity_days WHERE day_key=? AND source='recorded';]],row[2])
+                    end
+                end
+                runStatement(conn, [[INSERT INTO activity_undo_identities(event_key,word,review_time) VALUES(?,?,?);]],identity,word,ts)
+                return
+            end
             local applied = scalar(conn, [[SELECT COUNT(*) FROM activity_undo_events
                 WHERE word=? AND review_time=?;]], word, ts)
             if applied > 0 then return end
@@ -5582,6 +7769,10 @@ package.loaded["flipside_activity_stats_v7"] = {
     version = VERSION,
     undoReview = bridge.undoReview,
     flush = bridge.flush,
+    recoverCalendar = recoverCalendar,
+    readReviewEvidence = readReviewEvidence,
+    readCalendarReviewCounts = readCalendarReviewCounts,
+    confirmReview = bridge.confirmReview,
 }
 
 bridge.sync = function()
@@ -5651,6 +7842,7 @@ userpatch.registerPatchPluginFunc("flipside", function(_plugin)
                             time = reviewed,
                             word = item.word,
                             count = count,
+                            key = item._flipside_review_key,
                             outcome = (tonumber(item.streak_count) or 0) > 0 and "got" or "forgot",
                         }
                     end
@@ -5726,6 +7918,13 @@ userpatch.registerPatchPluginFunc("flipside", function(_plugin)
                 readBestStreakFromPath(local_path),
                 readBestStreakFromPath(cached_path),
                 readBestStreakFromPath(income_path))
+            local recovery_ok, recovered = pcall(recoverCalendar, true)
+            if not recovery_ok or recovered ~= true then
+                logger.warn("[vocabulary stats] Pre-sync calendar recovery incomplete; merge cancelled")
+                Diag.report("ERROR", "ACTIVITY_SYNC_RECOVERY_FAILED", {stage="before_merge"},
+                    "Calendar evidence could not be preserved; card merge cancelled")
+                return false
+            end
             local results = packReturns(originalOnSync(local_path, cached_path, income_path, ...))
             if results[1] then
                 local ok, value, err = pcall(writeBestStreakToPath, local_path, shared_best)
@@ -5740,6 +7939,18 @@ userpatch.registerPatchPluginFunc("flipside", function(_plugin)
                 end
                 if type(auditBridge.captureStreakScheduleQuietly)=="function" then
                     scheduleIn(2,auditBridge.captureStreakScheduleQuietly)
+                end
+            end
+            if results[1] then
+                -- A committed merge is not rolled back here. If recovery fails,
+                -- keep the merged local DB and pre-sync backup; the caller must
+                -- not publish it as a successful cloud sync. A retry is safe.
+                local post_ok, post_recovered = pcall(recoverCalendar, true)
+                if not post_ok or post_recovered ~= true then
+                    Diag.report("ERROR", "ACTIVITY_SYNC_RECOVERY_FAILED", {stage="after_merge"},
+                        "Cards merged locally; calendar recovery incomplete; upload cancelled")
+                    scheduleReconcile()
+                    return false
                 end
             end
             scheduleReconcile()

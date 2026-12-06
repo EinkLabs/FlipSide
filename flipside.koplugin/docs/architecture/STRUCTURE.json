@@ -10,12 +10,12 @@
     },
     "README.md": {
       "path": "README.md",
-      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.; 2.1.0 release preparation: Describe current version.",
       "status": "edited"
     },
     "_meta.lua": {
       "path": "_meta.lua",
-      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.; 2.1.0 release preparation: Public version metadata only.",
       "status": "edited"
     },
     "ai/AUTO-STAGE-3-QUEUE-RECOVERY.md": {
@@ -1919,7 +1919,7 @@
     },
     "flipside_ai_batch_typography.lua": {
       "path": "ai/batch/flipside_ai_batch_typography.lua",
-      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stage 06: local question icon removal for native confirmation instances only.",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Stage 06: local question icon removal for native confirmation instances only. Stage 4.5.6: local antialiased native popup frame painting; no global widget or refresh changes.",
       "status": "move_edit"
     },
     "flipside_ai_batch_worker.lua": {
@@ -2074,7 +2074,7 @@
     },
     "flipside_ai_smooth_frame.lua": {
       "path": "ai/definitions/flipside_ai_smooth_frame.lua",
-      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Approved popup/dictionary corner fixes: compositing protection after child painting, antialiasing and stable repeated paints.",
+      "reason": "Stage 04: relocate to documented AI domain; bytes identical to stage 03. Approved popup/dictionary corner fixes: compositing protection after child painting, antialiasing and stable repeated paints. Stage 4.5.6: local antialiased native popup frame painting; no global widget or refresh changes.",
       "status": "move_edit"
     },
     "flipside_ai_transport.lua": {
@@ -2084,7 +2084,7 @@
     },
     "flipside_calendar_cloud.lua": {
       "path": "lib/sync/flipside_calendar_cloud.lua",
-      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks.",
+      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks. Review persistence stage 3: guard calendar evidence before/after cards merge and refresh before calendar upload.",
       "status": "move_edit"
     },
     "flipside_card_meanings.lua": {
@@ -2099,17 +2099,17 @@
     },
     "flipside_cram_cloud.lua": {
       "path": "lib/sync/flipside_cram_cloud.lua",
-      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks. Final quality stage 3: verified temporary copies, checked I/O and fail-closed backups.",
+      "reason": "Use asynchronous network transport during coordinated cloud sync, preserve stage logic and callbacks. Final quality stage 3: verified temporary copies, checked I/O and fail-closed backups. Stage 4.5.1: Repair only corroborated missing completions before original restoration guard; defer UI rebuild.",
       "status": "move_edit"
     },
     "flipside_cram_store.lua": {
       "path": "lib/review/flipside_cram_store.lua",
-      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stage 4 complement: explicit CRAM Undo/reset evidence and checkpoint recovery. Stage 8 records this earlier change; runtime bytes unchanged.",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stage 4 complement: explicit CRAM Undo/reset evidence and checkpoint recovery. Stage 8 records this earlier change; runtime bytes unchanged. Stage 4.5.1: Read-only exact card incarnation/deletion proof for safe recovery.",
       "status": "move_edit"
     },
     "flipside_db.lua": {
       "path": "lib/database/flipside_db.lua",
-      "reason": "Stage 08: byte-identical domain relocation. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules.",
+      "reason": "Stage 08: byte-identical domain relocation. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules.; Review persistence stage 1: exact SRS write verification and transactional batch; no scheduling or schema changes.",
       "status": "move_edit"
     },
     "flipside_diagnostics.lua": {
@@ -2139,17 +2139,17 @@
     },
     "flipside_engine.lua": {
       "path": "lib/core/flipside_engine.lua",
-      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stability 01: opt-in passive tracing only. Stability 03: Use original native dictionary query for manual add and pin removal identity; resolve live button safely. Preserve Auto AI hooks. Stability 3.1: opt-in dictionary lifecycle trace only. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules.",
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stability 01: opt-in passive tracing only. Stability 03: Use original native dictionary query for manual add and pin removal identity; resolve live button safely. Preserve Auto AI hooks. Stability 3.1: opt-in dictionary lifecycle trace only. Stage 2 final audit: bind card-sync baseline to selected destination, invalidate legacy or changed binding before merge; retain existing merge rules. Stage 4.5.65: serialize synchronous and deferred opening attempts, releasing on success, cancellation or failure.",
       "status": "move_edit"
     },
     "flipside_flashcards.lua": {
       "path": "lib/cards/flipside_flashcards.lua",
-      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.; Review persistence stage 1: exact SRS write verification and transactional batch; no scheduling or schema changes.; Review persistence Stage 4.1: shared canonical review identity across native commit, audit, activity and recovery. Stage 4.4: exact review Undo identity, durable retry, and compatible review event exchange. Stage 4.5.1: Defer checkpoint rebuild until fresh catalog reload and protect saved CRAM state when identity cannot be verified. Stage 4.5.4: expose existing local clock flush for Statistics export. Stage 4.5.8: fixed popup movement only, native positioning and dismissal preserved. Stage 4.5.10: retain existing previously-reviewed counter during the exact inspection Undo confirmation only; no review state or geometry changes. Stage 4.5.42: remove explicitly requested informational shortcuts and instruction overlays; preserve all underlying actions and data. Stage 4.5.48: Provide a live card-bound strategy and actual presentation; reject stale or unprepared phases. Stage 4.5.60: temporary release notes in the floating menu footer. Stage 4.5.65: serialize synchronous and deferred opening attempts, releasing on success, cancellation or failure.; 2.1.0 release preparation: Version in existing log only.",
       "status": "move_edit"
     },
     "flipside_floating_review_menu.lua": {
       "path": "lib/ui/flipside_floating_review_menu.lua",
-      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text.; Stage 1 local tap-area correction. White menus: reversible decorative palette or directly related regression coverage. White menus: include both toggle-row decorative backgrounds; preserve selection colors.",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text.; Stage 1 local tap-area correction. White menus: reversible decorative palette or directly related regression coverage. White menus: include both toggle-row decorative backgrounds; preserve selection colors. Stage 4.5.60: temporary release notes in the floating menu footer.",
       "status": "move_edit"
     },
     "flipside_font_picker.lua": {
@@ -2159,7 +2159,7 @@
     },
     "flipside_frame_cover.lua": {
       "path": "lib/ui/flipside_frame_cover.lua",
-      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations.",
+      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations. Stage 4.5.8: fixed popup movement only, native positioning and dismissal preserved.",
       "status": "move_edit"
     },
     "flipside_full_sentence.lua": {
@@ -2174,12 +2174,12 @@
     },
     "flipside_intensive.lua": {
       "path": "lib/review/flipside_intensive.lua",
-      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04.",
-      "status": "moved"
+      "reason": "Stage 05: relocation to documented domain; identical bytes to stage 04. Stage 4.5.1: Reject unverified missing/replaced catalog entries before checkpoint restoration; do not treat missing creation ID as an exact match.",
+      "status": "move_edit"
     },
     "flipside_learning_audit.lua": {
       "path": "lib/statistics/flipside_learning_audit.lua",
-      "reason": "Learning Analysis cloud network off main UI thread, keep SQLite merge on parent.",
+      "reason": "Learning Analysis cloud network off main UI thread, keep SQLite merge on parent. Review persistence stage 3: guard calendar evidence before/after cards merge and refresh before calendar upload.; Review persistence Stage 4.1: shared canonical review identity across native commit, audit, activity and recovery.; Stage 4.2: non-destructive local evidence classification and exact alias verification. Stage 4.3: read-only unified local and cached remote calendar counts. Stage 4.4: exact review Undo identity, durable retry, and compatible review event exchange. Stage 4.5: strict mixed local/remote ordering within a timestamp. Stage 4.5.3: conservative display-only correspondence for legacy dual-writer evidence; exact Undo slots remain unresolved. Stage 4.5.4: synchronize study clock snapshots in Statistics stage; scope page model filter and replace Statistics when opening Learning Analysis. Stage 4.5.5: trace Statistics and study clock sync boundaries and verify completion. Stage 4.5.8: fixed popup movement only, native positioning and dismissal preserved. Stage 4.5.9: larger Review Calendar labels and numeric fonts with bounded native font measurement; no review logic changes. Stage 4.5.11: full Statistics rows and configured font, expand native dialog within measured screen, body-only scroll fallback. Stage 4.5.12: measured Statistics-only vertical spacing reduction without font changes or discarded rows; replace scrollbar with exceptional bounded body pagination. Stage 4.5.13: native metric dashboard on first Statistics page only, all four model filters and full schedule shortcut. Stage 4.5.14: transparent header labels, reference spacing and clean footer; secondary accuracy and historical detail in info. Stage 4.5.15: increase only the gray heading-to-metric gap, measured in layout preflight. Stage 4.5.16: full-width minimal empty state per dashboard period, preserving actual duration and all populated metrics. Stage 4.5.20: consolidate redundant schedule page into period toggle and existing full schedule shortcut; three pager positions, preserve all period data. Stage 4.5.21 step 1: add 90/365-day review aggregation and invalidate incompatible accuracy snapshots; no UI or time aggregation change.; Stage 4.5.21 step 2: extend unavailable study-time fields, no UI changes. Stage 4.5.32: opt-in category progress list, live accuracy indicators and parent-only dismissal; quick deletion and storage unchanged. Stage 4.5.35: measured per-word Mastery Dashboard, native actions and one-level dismissal; review data unchanged. Stage 4.5.36: match reference word dashboard proportions, centered margins, uniform bands and native outlined action frames. Stage 4.5.37: enlarge measured word dashboard typography; keep a fitted modal delete confirmation above its live detail owner, dismiss without navigation on cancel, and defer confirmed deletion until the modal closes. Stage 4.5.38: fit measured accuracy gauge text inside the circular opening with explicit radial clearance; no other UI changes. Stage 4.5.39: fit actual native glyph blit bounds, enlarge bold Accuracy caption, and position both lines inside the safe circle. Stage 4.5.40: reference-proportional 13% inter-line ink gap, regular caption and optical centering within the existing safety radius. Stage 4.5.41: word details delete confirmation uses FlipSide branding only. Stage 4.5.42: remove explicitly requested informational shortcuts and instruction overlays; preserve all underlying actions and data. Stage 4.5.46: compact word statistics header uses measured ink fitting; grayscale subpixel coverage smooths both accuracy cap edges without changing dimensions or review state. Stage 4.5.47: global screen-relative compact statistics envelope, independent of meaning-card geometry; temporarily suppress only the retained parent paint and restore on close. Stage 4.5.48: Distinguish adaptive strategy and original mode in header while preserving actual-mode statistics. Stage 4.5.49: Cycle compact word statistics through active and historically identified modes using one visible event snapshot and a stable modal. Stage 4.5.50: shared compact review mode header font based on Meaning Recall, bounded by concrete mode widths; status and all other typography unchanged. Stage 4.5.51: add a read-only two/three-column Review Comparison page to the compact word selector using existing per-mode history; preserve modal geometry and review state. Stage 4.5.52: fit comparison ink independently from row height, align tile rows to approved reference anchors, and preserve grayscale bar and mastery proportions in two and three columns. Stage 4.5.59: compact status sentence case, dynamically measured divider and shared header font with bounded fallback. Stage 4.5.73: show N/A instead of an em dash for word accuracy with zero reviews. Stage 4.5.74: temporary, read-only Card Status UI fixtures, explicitly TEST-labeled. Stage 4.5.76: remove temporary fixtures and TEST labels; restore normal Card Status behavior. Stage 4.5.97: share measured meaning frame bounds with compact word statistics; center each page and fit within safe bounds.",
       "status": "move_edit"
     },
     "flipside_mainmenu_style.lua": {
@@ -2194,7 +2194,7 @@
     },
     "flipside_meanings_popup.lua": {
       "path": "lib/dictionary/flipside_meanings_popup.lua",
-      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Hitbox stage 2: scoped horizontal swipe routing or associated regression coverage. Framed meaning pickers: shared circular horizontal swipe routing and endpoint regressions. Saved flashcard meaning fit: adaptive body typography and lossless overflow pages without scrollbars in all card templates.; Local white/gray card and AI-generation color preference. Replace vertical disclosure swipes with header taps, preserving arrows and horizontal navigation; guard stale/covered dialogs. Full card interior tap disclosure, preserving child controls, outside dismissal and guarded no-detail state. Kindle review meaning settings and lists: bounded local font boost and actual wrapped native label sizing.; Use common gear settings safe bounds. Stage 10 physical feedback: use shared destructive-confirmation typography and retain review counter for the fitted Delete ALL confirmation in Default.",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Hitbox stage 2: scoped horizontal swipe routing or associated regression coverage. Framed meaning pickers: shared circular horizontal swipe routing and endpoint regressions. Saved flashcard meaning fit: adaptive body typography and lossless overflow pages without scrollbars in all card templates.; Local white/gray card and AI-generation color preference. Replace vertical disclosure swipes with header taps, preserving arrows and horizontal navigation; guard stale/covered dialogs. Full card interior tap disclosure, preserving child controls, outside dismissal and guarded no-detail state. Kindle review meaning settings and lists: bounded local font boost and actual wrapped native label sizing.; Use common gear settings safe bounds. Stage 10 physical feedback: use shared destructive-confirmation typography and retain review counter for the fitted Delete ALL confirmation in Default. Stage 4.5.48: Do not open card statistics when the live mode provider is unavailable. Stage 4.5.97: share measured meaning frame bounds with compact word statistics; center each page and fit within safe bounds.",
       "status": "move_edit"
     },
     "flipside_migrate.lua": {
@@ -2204,12 +2204,12 @@
     },
     "flipside_popup_dismiss.lua": {
       "path": "lib/ui/flipside_popup_dismiss.lua",
-      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations. Stability 07.4: hide the review footer only under the visible owned main menu. Stability 07.5: Keep pure stack visibility valid during suspended review; no change to dirty guards. Work follow-up 9.2: all review overlays hide answer controls; guard taps and extend existing native touch feedback scope; regression for untagged modal. Stability 09.3: dictionary viewer footer exceptions; preserve modal input barrier and center policy; test nested viewer menus and wake. Stability 09.4: restore prompt-only paint for native card dictionary. Stability 09.5: separate result selector, selection handles and native lookup progress paint policies. Stability 09.5.2: Preserve footer for exact native/custom results selector; maintain modal barrier. Stability 09.5.3: owned meaning settings and transitional shield footer exception only. Stability 09.5.4: owned Delete ALL confirmation lifecycle, footer scope and cancellation regression. Stability 09.5.4 Delete card footer only: exact owner exception and regression. Cloud sync progress: exact floating parent paint exception with modal input barrier and regression. Cloud sync completion: preserve exact initiating menu for timed result and failure status; regression covers dismissal and stale parent.",
+      "reason": "Scoped review menu rendering policy: suppress center at paint origin, preserve primary meaning viewer; update affected regression expectations. Stability 07.4: hide the review footer only under the visible owned main menu. Stability 07.5: Keep pure stack visibility valid during suspended review; no change to dirty guards. Work follow-up 9.2: all review overlays hide answer controls; guard taps and extend existing native touch feedback scope; regression for untagged modal. Stability 09.3: dictionary viewer footer exceptions; preserve modal input barrier and center policy; test nested viewer menus and wake. Stability 09.4: restore prompt-only paint for native card dictionary. Stability 09.5: separate result selector, selection handles and native lookup progress paint policies. Stability 09.5.2: Preserve footer for exact native/custom results selector; maintain modal barrier. Stability 09.5.3: owned meaning settings and transitional shield footer exception only. Stability 09.5.4: owned Delete ALL confirmation lifecycle, footer scope and cancellation regression. Stability 09.5.4 Delete card footer only: exact owner exception and regression. Cloud sync progress: exact floating parent paint exception with modal input barrier and regression. Cloud sync completion: preserve exact initiating menu for timed result and failure status; regression covers dismissal and stale parent. Stage 4.5.10: retain existing previously-reviewed counter during the exact inspection Undo confirmation only; no review state or geometry changes.",
       "status": "move_edit"
     },
     "flipside_popup_header.lua": {
       "path": "lib/ui/flipside_popup_header.lua",
-      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text.",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Stage 4.5.42: remove explicitly requested informational shortcuts and instruction overlays; preserve all underlying actions and data.",
       "status": "move_edit"
     },
     "flipside_quick_cefr.lua": {
@@ -2259,7 +2259,7 @@
     },
     "flipside_standard_menu.lua": {
       "path": "lib/ui/flipside_standard_menu.lua",
-      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Setup submenu size: apply existing level only to Setup-owned panels/lists; preserve default geometry and navigation.",
+      "reason": "Global interface preference: measure actual layout, preserve controls and card sizes, and page framed font choices before reducing text. Setup submenu size: apply existing level only to Setup-owned panels/lists; preserve default geometry and navigation. Stage 4.5.32: opt-in category progress list, live accuracy indicators and parent-only dismissal; quick deletion and storage unchanged. Stage 4.5.74: temporary, read-only Card Status UI fixtures, explicitly TEST-labeled. Stage 4.5.76: remove temporary fixtures and TEST labels; restore normal Card Status behavior. Stage 4.5.75: N/A for missing accuracy in Card Status lists; omit the unreviewed bar without changing row geometry.",
       "status": "move_edit"
     },
     "flipside_sync.lua": {
@@ -2269,8 +2269,8 @@
     },
     "flipside_undo_recovery.lua": {
       "path": "lib/database/flipside_undo_recovery.lua",
-      "reason": "Stage 08: byte-identical domain relocation.",
-      "status": "moved"
+      "reason": "Stage 08: byte-identical domain relocation. Stage 4.4: exact review Undo identity, durable retry, and compatible review event exchange.",
+      "status": "move_edit"
     },
     "flipside_virtual_filters.lua": {
       "path": "lib/review/flipside_virtual_filters.lua",
@@ -2308,7 +2308,7 @@
     },
     "lib/sync/flipside_cram_merge.lua": {
       "path": "lib/sync/flipside_cram_merge.lua",
-      "reason": "Stage 4 and complement: guard ambiguous progress reductions and recognize intentional Undo/reset. Stage 8 records this earlier change; runtime bytes unchanged.",
+      "reason": "Stage 4 and complement: guard ambiguous progress reductions and recognize intentional Undo/reset. Stage 8 records this earlier change; runtime bytes unchanged. Stage 4.5.1: Conservative missing-completion repair without changing counters or reset/Undo evidence.",
       "status": "edited"
     },
     "lib/sync/flipside_sync_utils.lua": {
@@ -2327,7 +2327,7 @@
     },
     "main.lua": {
       "path": "main.lua",
-      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.",
+      "reason": "Authorized 2.0.0 version labels and documentation preparation; functional behavior preserved.; 2.1.0 release preparation: Version in startup logs only.",
       "status": "edited"
     }
   },
@@ -2598,7 +2598,11 @@
     "tests/regression/ui/stability_trace.lua",
     "tests/regression/ui/standard_menu.lua",
     "tests/regression/ui/tap_bounds.lua",
-    "tests/regression/ui/transparent_review_panels.lua"
+    "tests/regression/ui/transparent_review_panels.lua",
+    "tests/tools/test_bookshelf_opening_integrated.lua",
+    "tests/tools/test_cram_recovery.lua",
+    "tests/tools/test_refresh_isolation.lua",
+    "tests/tools/test_statistics_full_layout.lua"
   ],
   "distribution": "compact",
   "expected_files": [
@@ -2802,6 +2806,7 @@
     "lib/sync/flipside_calendar_merge.lua",
     "lib/sync/flipside_cram_cloud.lua",
     "lib/sync/flipside_cram_merge.lua",
+    "lib/sync/flipside_study_clock_sync.lua",
     "lib/sync/flipside_sync.lua",
     "lib/sync/flipside_sync_utils.lua",
     "lib/ui/flipside_dialog_design.lua",
@@ -2818,14 +2823,43 @@
     "lib/ui/flipside_settings_panel.lua",
     "lib/ui/flipside_standard_menu.lua",
     "lib/ui/flipside_tap_bounds.lua",
+    "lib/ui/flipside_whats_new.lua",
     "main.lua",
     "tests/README.md",
     "tests/tools/regression_bootstrap.lua",
     "tests/tools/run_regression.py",
+    "tests/tools/test_bookshelf_opening_integrated.lua",
+    "tests/tools/test_calendar_review_counts.lua",
+    "tests/tools/test_calendar_review_counts_sql.py",
+    "tests/tools/test_calendar_typography.lua",
+    "tests/tools/test_cram_recovery.lua",
+    "tests/tools/test_first_paint_guard.lua",
+    "tests/tools/test_fixed_popups.lua",
     "tests/tools/test_module_loader.lua",
     "tests/tools/test_module_registry.py",
+    "tests/tools/test_opening_guard.lua",
+    "tests/tools/test_opening_notifications.lua",
+    "tests/tools/test_popup_smooth_frames.lua",
     "tests/tools/test_questionless_confirm.lua",
+    "tests/tools/test_refresh_isolation.lua",
+    "tests/tools/test_review_commit.lua",
+    "tests/tools/test_review_evidence_sql.py",
+    "tests/tools/test_review_identity.lua",
+    "tests/tools/test_review_identity_sql.py",
+    "tests/tools/test_review_integration.lua",
+    "tests/tools/test_review_integration.py",
+    "tests/tools/test_review_sync_undo.lua",
+    "tests/tools/test_review_sync_undo_sql.py",
+    "tests/tools/test_session_ownership.lua",
+    "tests/tools/test_statistics_cache.lua",
+    "tests/tools/test_statistics_extended_accuracy.lua",
+    "tests/tools/test_statistics_full_layout.lua",
+    "tests/tools/test_statistics_navigation.lua",
     "tests/tools/test_structure.py",
+    "tests/tools/test_study_clock_extended_periods.lua",
+    "tests/tools/test_study_clock_sync.lua",
+    "tests/tools/test_undo_inspection_counter.lua",
+    "tests/tools/test_whats_new.lua",
     "tests/tools/validate_luajit.py",
     "tests/tools/validate_structure.lua",
     "tests/tools/validate_structure.py"
@@ -2936,6 +2970,7 @@
     "flipside_sync": "lib/sync/flipside_sync.lua",
     "flipside_undo_recovery": "lib/database/flipside_undo_recovery.lua",
     "flipside_virtual_filters": "lib/review/flipside_virtual_filters.lua",
+    "flipside_whats_new": "lib/ui/flipside_whats_new.lua",
     "lib.cards.flipside_card_buttons": "lib/cards/flipside_card_buttons.lua",
     "lib.cards.flipside_card_content_layout": "lib/cards/flipside_card_content_layout.lua",
     "lib.cards.flipside_card_style_angular": "lib/cards/flipside_card_style_angular.lua",
@@ -2944,6 +2979,7 @@
     "lib.core.flipside_loader": "lib/core/flipside_loader.lua",
     "lib.sync.flipside_calendar_merge": "lib/sync/flipside_calendar_merge.lua",
     "lib.sync.flipside_cram_merge": "lib/sync/flipside_cram_merge.lua",
+    "lib.sync.flipside_study_clock_sync": "lib/sync/flipside_study_clock_sync.lua",
     "lib.sync.flipside_sync_utils": "lib/sync/flipside_sync_utils.lua",
     "lib.ui.flipside_icon_store": "lib/ui/flipside_icon_store.lua",
     "lib.ui.flipside_pager_bounds": "lib/ui/flipside_pager_bounds.lua",

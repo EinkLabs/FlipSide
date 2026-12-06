@@ -3,6 +3,26 @@
 local UIManager = require("ui/uimanager")
 local M = {}
 
+-- Lock only this popup's movable wrapper. The parent dialog's gestures,
+-- buttons, original anchor/offset and outside-dismiss path remain intact.
+function M.pin(dialog)
+    local movable = dialog and dialog.movable
+    if not movable then return end
+    movable.unmovable = true
+    movable.is_movable_with_keys = false
+    movable.ges_events = {}
+    if movable.key_events then
+        -- Avoid editing an inherited/shared native key-event table.
+        local keys = {}
+        for name, event in pairs(movable.key_events) do
+            if name ~= "MovePositionTop" and name ~= "MovePositionBottom" then
+                keys[name] = event
+            end
+        end
+        movable.key_events = keys
+    end
+end
+
 -- Preserve the existing attachment API. Review concealment is now owned
 -- by the flashcard renderer, not by painting over a card from a popup.
 function M.attach(dialog, options)
@@ -11,29 +31,12 @@ function M.attach(dialog, options)
     if type(old_paint) ~= "function" then return end
     dialog._flipside_frame_cover = true
     local pin_popup = options and options.pin_popup == true
+    if pin_popup then M.pin(dialog) end
     -- Calendar/Statistics keep native transparency and pinning. Their
     -- foreground presence now hides the review center through its renderer.
     if options and options.preserve_card == true then
-        if pin_popup and dialog.movable then
-            dialog.movable.unmovable = true
-            dialog.movable.is_movable_with_keys = false
-            dialog.movable.ges_events = {}
-            if dialog.movable.key_events then
-                dialog.movable.key_events.MovePositionTop = nil
-                dialog.movable.key_events.MovePositionBottom = nil
-            end
-        end
         dialog.covers_fullscreen = false
         return
-    end
-    if pin_popup and dialog.movable then
-        dialog.movable.unmovable = true
-        dialog.movable.is_movable_with_keys = false
-        dialog.movable.ges_events = {}
-        if dialog.movable.key_events then
-            dialog.movable.key_events.MovePositionTop = nil
-            dialog.movable.key_events.MovePositionBottom = nil
-        end
     end
 
     local function refreshCoveredArea()
